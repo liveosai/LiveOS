@@ -171,6 +171,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
   let modelSetupPreflightPromise = null;
   let modelSetupPreflightDone = false;
   let modelSetupViewOpened = false;
+  let modelSetupCachedModelId = "";
   const activePlanTier = Object.prototype.hasOwnProperty.call(TIER_RANK, planTier) ? planTier : "free";
 
   function assertNotDisposed() {
@@ -258,6 +259,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
     modelSetupPreflightPromise = (async () => {
       const cacheState = await inspectLocalModelCache();
       assertNotDisposed();
+      modelSetupCachedModelId = cacheState.cached ? cacheState.modelId : "";
       if (!cacheState.cached && typeof onFirstDownload === "function") {
         const accepted = await onFirstDownload({
           modelId:cacheState.modelId || "",
@@ -291,7 +293,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
       setStatus(onStatus, "loading", "Prüfe WebGPU …", "LiveOS prüft, ob Safari diesen Grafikprozessor für die lokale KI freigeben kann.");
       const adapter = await getAdapter();
       assertNotDisposed();
-      const preferredModelId = recoveryModelId || cacheState.modelId || chooseModel(adapter, modelOverride, activePlanTier);
+      const preferredModelId = recoveryModelId || modelSetupCachedModelId || chooseModel(adapter, modelOverride, activePlanTier);
       recoveryModelId = "";
       selectedModel = compatibleModelId(preferredModelId, adapter);
       const requestedModelId = selectedModel;
@@ -517,6 +519,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
       try { localStorage.setItem(MODEL_READY_KEY, activeModel || requestedModelId); } catch { /* Modell kann auch ohne Bereitschaftsmarker erneut aus dem Cache geladen werden. */ }
       modelSetupViewOpened = false;
       modelSetupPreflightDone = false;
+      modelSetupCachedModelId = activeModel || requestedModelId;
       setStatus(onStatus, "local", "KI auf Gerät", "Antworten werden direkt im Browser berechnet: " + activeModel);
       return engine;
     })().catch(error => {

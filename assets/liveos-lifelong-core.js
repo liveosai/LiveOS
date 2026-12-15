@@ -314,12 +314,30 @@ export function createLiveOSLifelongCore() {
       const found = await retrieve(userId, match[1], 1);
       if (!found.length) return { handled: true, answer: "Ich habe keine passende aktive Erinnerung gefunden. Du kannst die neue Angabe stattdessen mit „Merke dir: …“ speichern." };
       const previous = found[0].memory;
-      await archiveMemory(userId, previous.id);
-      const saved = await saveMemory(userId, match[2], "Korrektur einer älteren Erinnerung", previous.type);
+      const replacementText = String(match[2] || "").replace(/\s+/g, " ").trim();
+      if (replacementText.length < 5) {
+        return { handled: true, answer: "Die korrigierte Erinnerung ist zu kurz. Die bisherige Erinnerung bleibt unverändert gespeichert." };
+      }
+      if (normalizeText(replacementText) === normalizeText(previous.content)) {
+        return { handled: true, answer: "Diese Information ist bereits in der aktuellen Erinnerung enthalten. Es war keine Änderung nötig." };
+      }
+      // Persist the replacement first. Never archive the valid original until the new
+      // record exists (or an equivalent active record was found).
+      const saved = await saveMemory(userId, replacementText, "Korrektur einer älteren Erinnerung", previous.type);
+      if (!saved?.memory?.id) {
+        return { handled: true, answer: "Die neue Erinnerung konnte nicht sicher gespeichert werden. Die bisherige Erinnerung bleibt aktiv." };
+      }
+      const archived = await archiveMemory(userId, previous.id);
+      if (!archived) {
+        return {
+          handled: true,
+          answer: "Die neue Fassung wurde gespeichert. Die alte Fassung konnte noch nicht archiviert werden; prüfe die Erinnerungen bitte in den Einstellungen."
+        };
+      }
       return {
         handled: true,
         answer: saved.duplicate
-          ? "Die ältere Erinnerung wurde archiviert. Die korrigierte Information war bereits gespeichert."
+          ? "Die korrigierte Information war bereits als aktive Erinnerung vorhanden. Die ältere Fassung wurde archiviert."
           : "Korrektur übernommen. Die alte Fassung bleibt im lokalen Archiv; die neue Angabe ist jetzt aktiv."
       };
     }

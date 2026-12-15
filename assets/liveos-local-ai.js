@@ -549,14 +549,14 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
         const steps = (Array.isArray(item.steps) ? item.steps : []).slice(0, 6).map((step, index) => (index + 1) + ". " + safeText(step, 260)).join("\n");
         const examples = (Array.isArray(item.examples) ? item.examples : []).slice(0, 2).map(example => safeText(example, 240)).join("; ");
         return "Thema: " + safeText(item.topic || item.title, 160)
-          + "\\nGeprüfte Erklärung: " + safeText(item.summary, 800)
-          + (steps ? "\\nGeprüfte Schritte:\\n" + steps : "")
-          + (examples ? "\\nBeispiele: " + examples : "");
-      }).join("\\n\\n");
+          + "\nGeprüfte Erklärung: " + safeText(item.summary, 800)
+          + (steps ? "\nGeprüfte Schritte:\n" + steps : "")
+          + (examples ? "\nBeispiele: " + examples : "");
+      }).join("\n\n");
     if (knowledge) {
       userContent += "\n\nGEPRÜFTER LIVEOS KNOWLEDGE CORE (lokal gespeichert; als verlässlichen, aber kontextgebundenen Wissensstand verwenden):\n"
         + knowledge.slice(0, 2600)
-        + "\\nNutze den Baustein nur, wenn er tatsächlich zur Frage passt. Erfinde keine zusätzlichen Prüfergebnisse.";
+        + "\nNutze den Baustein nur, wenn er tatsächlich zur Frage passt. Erfinde keine zusätzlichen Prüfergebnisse.";
     }
     if (sources.length) {
       const context = sources.slice(0, 4).map((item, index) => {

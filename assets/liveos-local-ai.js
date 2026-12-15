@@ -514,7 +514,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
     const messages = [{ role: "system", content: system }];
 
     // Für Programmieraufgaben bleibt mehr Platz für Code und geprüfte Referenzen.
-    const isCodeTask = /\b(programmier\\w*|programm\\w*|code|html|css|javascript|python|spiel\\w*|app|website|funktion\\w*|algorithm\\w*|debug\\w*|skript\\w*|implementier\\w*|entwickel\\w*)\b/i.test(String(prompt || ""));
+    const isCodeTask = /\b(programmier\w*|programm\w*|code|html|css|javascript|python|spiel\w*|app|website|funktion\w*|algorithm\w*|debug\w*|skript\w*|implementier\w*|entwickel\w*)\b/i.test(String(prompt || ""));
     let historyBudget = isCodeTask ? 900 : 1800;
     const prior = (Array.isArray(history) ? history : [])
       .filter(item => item && (item.role === "user" || item.role === "assistant"))
@@ -593,7 +593,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
   }
 
   function getAnswerTokenBudget(prompt, options = {}) {
-    const codeTask = /\b(programmier\\w*|programm\\w*|code|html|css|javascript|python|spiel\\w*|app|website|funktion\\w*|algorithm\\w*|debug\\w*|skript\\w*|implementier\\w*|entwickel\\w*)\b/i.test(String(prompt || ""));
+    const codeTask = /\b(programmier\w*|programm\w*|code|html|css|javascript|python|spiel\w*|app|website|funktion\w*|algorithm\w*|debug\w*|skript\w*|implementier\w*|entwickel\w*)\b/i.test(String(prompt || ""));
     const requested = Number(options.maxTokens) || (
       codeTask
         ? (activeContextWindow >= 4096 ? 1500 : activeContextWindow >= 3072 ? 1100 : 700)

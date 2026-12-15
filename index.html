@@ -2950,6 +2950,8 @@
           createdAt: Number.isFinite(created) ? created : Date.now(),
           updatedAt: Number.isFinite(updated) ? updated : Date.now(),
           messages: cleanMessages(row.messages),
+          // Retained only so old external sessions can still be cleaned up on deletion.
+          geminiInteractionId: typeof row.gemini_interaction_id === 'string' ? row.gemini_interaction_id : (row.geminiInteractionId || null),
           pending: false
         };
       }
@@ -3864,6 +3866,7 @@
           user_id: currentUser.id,
           title: chat.title.slice(0,120),
           messages: cleanMessages(chat.messages),
+          gemini_interaction_id: chat.geminiInteractionId || null,
           created_at: new Date(chat.createdAt).toISOString(),
           updated_at: new Date(chat.updatedAt).toISOString()
         };
@@ -3889,6 +3892,27 @@
           return false;
         }
       }
+      // Legacy-only cleanup: new LiveOS answers never use the old Gemini service.
+      // Keep this path so deleting older conversations also removes their remote session.
+      async function deleteGeminiInteraction(chat) {
+        if (!chat?.geminiInteractionId) return true;
+        const { data, error } = await supabase.functions.invoke('liveos-chat', {
+          body: { action: 'delete', conversationId: chat.id }
+        });
+        if (error) {
+          let message = error.message || 'Die gespeicherte Sitzung des bisherigen KI-Dienstes konnte nicht gelöscht werden.';
+          try {
+            if (error.context && typeof error.context.json === 'function') {
+              const body = await error.context.json();
+              message = body.error || message;
+            }
+          } catch {}
+          showToast(message);
+          return false;
+        }
+        if (data?.error) { showToast(data.error); return false; }
+        return true;
+      }
       async function deleteCloudChat(id) {
         if (!currentUser) return true;
         const { error } = await supabase.from(CHAT_TABLE).delete().eq('id', id).eq('user_id', currentUser.id);
@@ -3902,7 +3926,7 @@
         try {
           result = await withTimeout(
             supabase.from(CHAT_TABLE)
-              .select('id,user_id,title,messages,created_at,updated_at')
+              .select('id,user_id,title,messages,gemini_interaction_id,created_at,updated_at')
               .eq('user_id', userId).order('updated_at', { ascending:false }).limit(100),
             15000,
             'Zeitüberschreitung beim Laden des Cloud-Verlaufs.'
@@ -4060,7 +4084,7 @@
         if (chatBusy || typingRevealState) { realtimeRefreshQueued = true; return; }
         const activeId = activeChatId;
         const { data, error } = await supabase.from(CHAT_TABLE)
-          .select('id,user_id,title,messages,created_at,updated_at')
+          .select('id,user_id,title,messages,gemini_interaction_id,created_at,updated_at')
           .eq('user_id', userId).order('updated_at', { ascending:false }).limit(100);
         if (error || currentUser?.id !== userId) {
           if (error) console.warn('LiveOS realtime chat refresh failed:', error.message);
@@ -4507,6 +4531,7 @@
         const chat = chats.find(item => item.id === id);
         if (!chat) return;
         if (!window.confirm(`Unterhaltung „${chat.title}“ wirklich löschen?`)) return;
+        if (!(await deleteGeminiInteraction(chat))) return;
         if (!(await deleteCloudChat(id))) return;
         chats = chats.filter(item => item.id !== id);
         if (activeChatId === id) activeChatId = null;
@@ -4515,6 +4540,12 @@
       async function deleteAllChats() {
         if (!chats.length) { showToast('Es gibt noch keine Unterhaltungen.'); return; }
         if (!window.confirm('Möchtest du wirklich alle LiveOS-Unterhaltungen aus deinem Konto löschen?')) return;
+        for (const chat of chats) {
+          if (!(await deleteGeminiInteraction(chat))) {
+            showToast('Eine ältere externe KI-Sitzung konnte nicht gelöscht werden. Die Chatdaten wurden deshalb nicht entfernt.');
+            return;
+          }
+        }
         const { error } = await supabase.from(CHAT_TABLE).delete().eq('user_id', currentUser.id);
         if (error) { showToast(`Chats konnten nicht vollständig gelöscht werden: ${error.message}`); return; }
         chats = []; activeChatId = null; persistLocalCache(); renderAll(); closeSettings();

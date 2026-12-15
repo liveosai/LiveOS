@@ -548,10 +548,14 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
       .map(item => {
         const steps = (Array.isArray(item.steps) ? item.steps : []).slice(0, 6).map((step, index) => (index + 1) + ". " + safeText(step, 260)).join("\n");
         const examples = (Array.isArray(item.examples) ? item.examples : []).slice(0, 2).map(example => safeText(example, 240)).join("; ");
+        const exercises = (Array.isArray(item.exercises) ? item.exercises : []).slice(0, 3).map(exercise => safeText(exercise, 320)).join("\n");
+        const code = (Array.isArray(item.codeExamples) ? item.codeExamples : []).slice(0, 2).map(sample => safeText(sample.language || "code", 30) + ":\n" + safeText(sample.code, 900)).join("\n\n");
         return "Thema: " + safeText(item.topic || item.title, 160)
           + "\nGeprüfte Erklärung: " + safeText(item.summary, 800)
           + (steps ? "\nGeprüfte Schritte:\n" + steps : "")
-          + (examples ? "\nBeispiele: " + examples : "");
+          + (examples ? "\nBeispiele: " + examples : "")
+          + (exercises ? "\nAufgaben und Lösungswege:\n" + exercises : "")
+          + (code ? "\nGeprüfte Codebeispiele:\n" + code : "");
       }).join("\n\n");
     if (knowledge) {
       userContent += "\n\nGEPRÜFTER LIVEOS KNOWLEDGE CORE (lokal gespeichert; als verlässlichen, aber kontextgebundenen Wissensstand verwenden):\n"

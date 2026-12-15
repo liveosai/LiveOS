@@ -24,6 +24,8 @@ function normalizeArtifact(raw, topic, teacherModel) {
     summary: cleanText(raw.summary || raw.explanation || "", 1800),
     steps: asList(raw.steps, 10),
     examples: asList(raw.examples, 5),
+    exercises: asList(raw.exercises, 6),
+    codeExamples: Array.isArray(raw.codeExamples) ? raw.codeExamples.slice(0, 5).map(sample => ({ language:cleanText(sample?.language || "text", 40), code:cleanText(sample?.code || "", 6000) })).filter(sample => sample.code.length >= 5) : [],
     triggers: asList(raw.triggers || raw.keywords || [], 14),
     limitations: asList(raw.limitations || raw.caveats || [], 8),
     testPlan: asList(raw.testPlan || raw.tests || [], 8),
@@ -38,6 +40,13 @@ function runIndependentChecks(artifact, sources) {
   add("Erklärung ausreichend", artifact.summary.length >= 60, "Die Erklärung muss mindestens 60 Zeichen umfassen.");
   add("Mehrere nachvollziehbare Schritte", artifact.steps.length >= 2, "Mindestens zwei Arbeitsschritte müssen vorhanden sein.");
   add("Beispiel vorhanden", artifact.examples.length >= 1, "Mindestens ein konkretes Beispiel muss enthalten sein.");
+  add("Programmier-/Übungsaufgabe vorhanden", artifact.exercises.length >= 1, "Mindestens eine Aufgabe mit Lösungsweg muss vorhanden sein.");
+  const programmingTopic = /\b(programm|javascript|python|html|css|code|skript|funktion|algorithmus|software)\b/i.test(artifact.topic);
+  const syntaxChecks = artifact.codeExamples.filter(sample => sample.language.toLowerCase() === "javascript" || sample.language.toLowerCase() === "js").map(sample => {
+    try { new Function(sample.code); return true; } catch { return false; }
+  });
+  const codeCheckPassed = !programmingTopic || (artifact.codeExamples.length > 0 && syntaxChecks.length > 0 && syntaxChecks.every(Boolean));
+  add("Codebeispiel und JavaScript-Syntax", codeCheckPassed, "Bei Programmier-Themen muss Code vorhanden sein; JavaScript-Beispiele werden auf Syntax geprüft, aber nicht ausgeführt.");
   add("Abrufbegriffe vorhanden", artifact.triggers.length >= 2, "Mindestens zwei Begriffe müssen den späteren Wissensabruf ermöglichen.");
   add("Prüfkriterien vorhanden", artifact.testPlan.length >= 2, "Mindestens zwei konkrete Prüfkriterien müssen angegeben sein.");
   const validSourceRefs = artifact.sourceRefs.filter(index => index >= 1 && index <= sources.length);
@@ -67,6 +76,8 @@ export function createLiveOSTeacherPipeline({ knowledgeCore } = {}) {
       ' "summary":"verständliche Erklärung mit mindestens 60 Zeichen",',
       ' "steps":["konkreter Schritt 1","konkreter Schritt 2"],',
       ' "examples":["konkretes Beispiel"],',
+      ' "exercises":["Aufgabe: ... | Lösungsweg: ..."],',
+      ' "codeExamples":[{"language":"javascript","code":"function example() { return 1; }"}],',
       ' "triggers":["Suchbegriff 1","Suchbegriff 2"],',
       ' "limitations":["Grenzen, Bedingungen oder Unsicherheiten"],',
       ' "testPlan":["prüfbares Kriterium 1","prüfbares Kriterium 2"],',

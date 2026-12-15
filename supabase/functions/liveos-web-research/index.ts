@@ -1,6 +1,15 @@
 const ALLOWED_ORIGINS = new Set(["https://urlaub-assistent.github.io","https://liveos.github.io","https://urlaub-assistent.netlify.app","https://liveosai.github.io"]);
 const rateState = new Map<string,{start:number;count:number}>();
 const WINDOW_MS = 5 * 60 * 1000;
+function readSecretMap(raw:string|undefined){
+  if(!raw)return "";
+  try{
+    const keys=JSON.parse(raw);
+    if(typeof keys.default==="string")return keys.default;
+    const first=Object.values(keys).find(value=>typeof value==="string");
+    return typeof first==="string"?first:"";
+  }catch{return "";}
+}
 function corsHeaders(origin:string){return {
   "Access-Control-Allow-Origin":ALLOWED_ORIGINS.has(origin)?origin:"null",
   "Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type",
@@ -104,9 +113,21 @@ Deno.serve(async(req:Request)=>{
   if(req.method==="OPTIONS")return new Response("ok",{headers:corsHeaders(origin)});
   if(req.method!=="POST")return reply({error:"Method not allowed"},405,origin);
   if(!ALLOWED_ORIGINS.has(origin))return reply({error:"Origin not allowed"},403,origin);
-  const ip=(req.headers.get("x-forwarded-for")||"").split(",")[0].trim()||"unknown";
-  const now=Date.now();const state=rateState.get(ip)||{start:now,count:0};
-  if(now-state.start>WINDOW_MS){state.start=now;state.count=0;}state.count++;rateState.set(ip,state);
+  const supabaseUrl=Deno.env.get("SUPABASE_URL")||"";
+  const publishableKey=Deno.env.get("SUPABASE_ANON_KEY")||readSecretMap(Deno.env.get("SUPABASE_PUBLISHABLE_KEYS"));
+  const authorization=req.headers.get("authorization")||"";
+  if(!supabaseUrl||!publishableKey)return reply({error:"Die Auth-Konfiguration fehlt."},500,origin);
+  if(!authorization.startsWith("Bearer "))return reply({error:"Bitte melde dich zuerst bei LiveOS an."},401,origin);
+  let user:any=null;
+  try{
+    const authResponse=await fetch(supabaseUrl+"/auth/v1/user",{headers:{apikey:publishableKey,Authorization:authorization}});
+    if(!authResponse.ok)return reply({error:"Deine LiveOS-Anmeldung ist abgelaufen. Bitte melde dich erneut an."},401,origin);
+    user=await authResponse.json();
+  }catch{return reply({error:"Die LiveOS-Anmeldung konnte gerade nicht geprüft werden."},503,origin);}
+  if(!user?.id)return reply({error:"Bitte melde dich zuerst bei LiveOS an."},401,origin);
+  const rateKey=String(user.id);
+  const now=Date.now();const state=rateState.get(rateKey)||{start:now,count:0};
+  if(now-state.start>WINDOW_MS){state.start=now;state.count=0;}state.count++;rateState.set(rateKey,state);
   if(state.count>22)return reply({error:"Zu viele Anfragen. Bitte warte einige Minuten."},429,origin);
   try{
     const body=await req.json();

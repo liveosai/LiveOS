@@ -4331,14 +4331,17 @@
             let knowledgeCore = null;
             let knowledgeMatches = [];
             let directKnowledge = null;
+            const timeSensitiveQuestion = /\b(aktuell\w*|heute|gestern|morgen|neueste|neuesten|neuester|jetzt|momentan|derzeit|preis\w*|öffnung\w*|stand|news|nachrichten|wetter|recherch\w*|quelle\w*|gesetz\w*|regelung\w*|präsident\w*|minister\w*|kurs\w*|wechselkurs\w*|verfügbarkeit|spielplan|ergebnis\w*|version\w*|update\w*|wahl\w*|regierung|börsenkurs|termin\w*|fahrplan|flugstatus|sportergebnis)\b/i.test(clean);
             if (lifelong) {
               try { memories = await lifelong.retrieve(currentUser.id, clean, 4); }
               catch (error) { console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error); }
             }
             try {
               knowledgeCore = await getKnowledgeCore();
-              directKnowledge = attachments.length ? null : await knowledgeCore.getDirectAnswer(currentUser.id, clean);
-              if (!directKnowledge) knowledgeMatches = await knowledgeCore.findRelevant(currentUser.id, clean, 3);
+              if (!attachments.length && !timeSensitiveQuestion) {
+                directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
+                if (!directKnowledge) knowledgeMatches = await knowledgeCore.findRelevant(currentUser.id, clean, 3);
+              }
             } catch (error) {
               console.warn('LiveOS Knowledge Core konnte nicht durchsucht werden:', error);
             }
@@ -5231,7 +5234,7 @@
         updateThinkingMenu();
         initialize();
       }
-      void bootLiveOSAfterGpuCheck();
+      void bootLiveOS();
     })();
   </script>
 

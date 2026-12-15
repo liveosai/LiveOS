@@ -4371,11 +4371,17 @@
                 console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error);
               }
             }
+            const needsQwenComposition = /\b(schreib\w*|formulier\w*|erstell\w*|programmier\w*|entwickel\w*|bau\w*|implementier\w*|generier\w*|entwerf\w*|entwirf|kombinier\w*|bearbeit\w*|analysier\w*|vergleich\w*|übersetz\w*|zusammenfass\w*|optimier\w*|debugg\w*|reparier\w*|erweiter\w*|plan\w*|gestalt\w*|schreib mir|mach mir)\b/i.test(clean)
+              || memories.some(row => Number(row.score) >= 0.22);
+
             try {
               knowledgeCore = await getKnowledgeCore();
               if (!attachments.length && !timeSensitiveQuestion) {
                 directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
-                if (!directKnowledge) {
+                if (directKnowledge) {
+                  // Give the exact verified card to Qwen whenever it needs to compose or personalize.
+                  knowledgeMatches = [directKnowledge];
+                } else {
                   const knowledgeBatches = await Promise.all(contextQueries.map(query =>
                     knowledgeCore.findRelevant(currentUser.id, query, 4).catch(error => {
                       console.warn('LiveOS Knowledge-Core-Abruf für einen Kontextbegriff fehlgeschlagen:', error);
@@ -4398,9 +4404,10 @@
               console.warn('LiveOS Knowledge Core konnte nicht durchsucht werden:', error);
             }
 
+            const answerDirectlyFromKnowledge = Boolean(directKnowledge && !needsQwenComposition && !attachments.length && !timeSensitiveQuestion);
             let citations = [];
             let answerText = '';
-            if (directKnowledge) {
+            if (answerDirectlyFromKnowledge) {
               answerText = directKnowledge.answer;
               citations = (Array.isArray(directKnowledge.item.sources) ? directKnowledge.item.sources : [])
                 .map(source => ({ title:source.title, url:source.url }));

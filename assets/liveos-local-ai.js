@@ -168,6 +168,8 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
   let recoveryModelId = "";
   let unrecoverableLoadError = null;
   let disposed = false;
+  let modelSetupPreflightPromise = null;
+  let modelSetupViewOpened = false;
   const activePlanTier = Object.prototype.hasOwnProperty.call(TIER_RANK, planTier) ? planTier : "free";
 
   function assertNotDisposed() {
@@ -247,17 +249,11 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
     return adapter;
   }
 
-  async function initializeModel() {
+  async function ensureModelSetupView() {
     assertNotDisposed();
-    if (engine) return engine;
-    if (unrecoverableLoadError) throw unrecoverableLoadError;
-    if (enginePromise) return await enginePromise;
-
-    enginePromise = (async () => {
-      // The first user send is the explicit request to prepare the local model.
-      // Show the installation screen before requesting WebGPU so unsupported devices
-      // still receive a clear setup/error view instead of a silent chat failure.
-      let setupViewOpened = false;
+    if (modelSetupViewOpened) return true;
+    if (modelSetupPreflightPromise) return await modelSetupPreflightPromise;
+    modelSetupPreflightPromise = (async () => {
       const cacheState = await inspectLocalModelCache();
       assertNotDisposed();
       if (!cacheState.cached && typeof onFirstDownload === "function") {
@@ -270,9 +266,22 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
         });
         assertNotDisposed();
         if (!accepted) throw new Error("Die lokale KI-Einrichtung wurde abgebrochen. Sende deine Nachricht erneut, um sie zu starten.");
-        setupViewOpened = true;
+        modelSetupViewOpened = true;
       }
+      return modelSetupViewOpened;
+    })().finally(() => { modelSetupPreflightPromise = null; });
+    return await modelSetupPreflightPromise;
+  }
 
+  async function initializeModel() {
+    assertNotDisposed();
+    if (engine) return engine;
+    if (unrecoverableLoadError) throw unrecoverableLoadError;
+    if (enginePromise) return await enginePromise;
+
+    enginePromise = (async () => {
+      // The first send checks the actual cache and opens the setup view before WebGPU or research delays.
+      const setupViewOpened = await ensureModelSetupView();
       setStatus(onStatus, "loading", "Prüfe WebGPU …", "LiveOS prüft, ob Safari diesen Grafikprozessor für die lokale KI freigeben kann.");
       const adapter = await getAdapter();
       assertNotDisposed();
@@ -500,10 +509,12 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
 
       try { await navigator.storage?.persist?.(); } catch { /* Cache bleibt auch ohne persist() nutzbar. */ }
       try { localStorage.setItem(MODEL_READY_KEY, activeModel || requestedModelId); } catch { /* Modell kann auch ohne Bereitschaftsmarker erneut aus dem Cache geladen werden. */ }
+      modelSetupViewOpened = false;
       setStatus(onStatus, "local", "KI auf Gerät", "Antworten werden direkt im Browser berechnet: " + activeModel);
       return engine;
     })().catch(error => {
       enginePromise = null;
+      modelSetupViewOpened = false;
       throw error;
     });
 
@@ -714,6 +725,8 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
   }
 
   async function ask(prompt, history = [], options = {}) {
+    assertNotDisposed();
+    await ensureModelSetupView();
     assertNotDisposed();
     let research = await retrieveSources(prompt);
     assertNotDisposed();

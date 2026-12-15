@@ -4332,15 +4332,61 @@
             let knowledgeMatches = [];
             let directKnowledge = null;
             const timeSensitiveQuestion = /\b(aktuell\w*|heute|gestern|morgen|neueste|neuesten|neuester|jetzt|momentan|derzeit|preis\w*|öffnung\w*|stand|news|nachrichten|wetter|recherch\w*|quelle\w*|gesetz\w*|regelung\w*|präsident\w*|minister\w*|kurs\w*|wechselkurs\w*|verfügbarkeit|spielplan|ergebnis\w*|version\w*|update\w*|wahl\w*|regierung|börsenkurs|termin\w*|fahrplan|flugstatus|sportergebnis)\b/i.test(clean);
+
+            // Current question first, then the two most recent user prompts.
+            // This lets "mach es kürzer" or "baue darauf auf" retrieve the context
+            // that the current wording alone does not contain.
+            const contextQueries = [...new Set([
+              clean,
+              ...history.filter(item => item?.role === 'user').slice(-2).map(item => String(item.content || '').trim())
+            ].filter(query => query.length >= 3))].slice(0, 3);
+
             if (lifelong) {
-              try { memories = await lifelong.retrieve(currentUser.id, clean, 4); }
-              catch (error) { console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error); }
+              try {
+                const memoryBatches = await Promise.all(contextQueries.map(query =>
+                  lifelong.retrieve(currentUser.id, query, 5).catch(error => {
+                    console.warn('LiveOS Erinnerungsabruf für einen Kontextbegriff fehlgeschlagen:', error);
+                    return [];
+                  })
+                ));
+                const memoryMap = new Map();
+                for (const row of memoryBatches.flat()) {
+                  const id = row?.memory?.id;
+                  if (!id) continue;
+                  const previous = memoryMap.get(id);
+                  if (!previous || (Number(row.rankScore) || Number(row.score) || 0) > (Number(previous.rankScore) || Number(previous.score) || 0)) {
+                    memoryMap.set(id, row);
+                  }
+                }
+                memories = [...memoryMap.values()]
+                  .sort((a, b) => (Number(b.rankScore) || Number(b.score) || 0) - (Number(a.rankScore) || Number(a.score) || 0))
+                  .slice(0, 5);
+              } catch (error) {
+                console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error);
+              }
             }
             try {
               knowledgeCore = await getKnowledgeCore();
               if (!attachments.length && !timeSensitiveQuestion) {
                 directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
-                if (!directKnowledge) knowledgeMatches = await knowledgeCore.findRelevant(currentUser.id, clean, 3);
+                if (!directKnowledge) {
+                  const knowledgeBatches = await Promise.all(contextQueries.map(query =>
+                    knowledgeCore.findRelevant(currentUser.id, query, 4).catch(error => {
+                      console.warn('LiveOS Knowledge-Core-Abruf für einen Kontextbegriff fehlgeschlagen:', error);
+                      return [];
+                    })
+                  ));
+                  const knowledgeMap = new Map();
+                  for (const row of knowledgeBatches.flat()) {
+                    const id = row?.item?.id;
+                    if (!id) continue;
+                    const previous = knowledgeMap.get(id);
+                    if (!previous || (Number(row.score) || 0) > (Number(previous.score) || 0)) knowledgeMap.set(id, row);
+                  }
+                  knowledgeMatches = [...knowledgeMap.values()]
+                    .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
+                    .slice(0, 4);
+                }
               }
             } catch (error) {
               console.warn('LiveOS Knowledge Core konnte nicht durchsucht werden:', error);

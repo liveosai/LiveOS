@@ -542,6 +542,30 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
         + memories.map((item, index) => (index + 1) + ". " + item).join("\n")
         + "\nNutze diese Angaben nur, wenn sie zur Frage passen. Erfinde keine weiteren persönlichen Details.";
     }
+    const knowledge = (Array.isArray(options?.knowledge) ? options.knowledge : []).slice(0, 3)
+      .map(row => row?.item ? row.item : row)
+      .filter(item => item && typeof item.summary === "string")
+      .map(item => {
+        const steps = (Array.isArray(item.steps) ? item.steps : []).slice(0, 6).map((step, index) => (index + 1) + ". " + safeText(step, 260)).join("\n");
+        const examples = (Array.isArray(item.examples) ? item.examples : []).slice(0, 2).map(example => safeText(example, 240)).join("; ");
+        const exercises = (Array.isArray(item.exercises) ? item.exercises : []).slice(0, 3).map(exercise => safeText(exercise, 320)).join("\n");
+        const code = (Array.isArray(item.codeExamples) ? item.codeExamples : []).slice(0, 2).map(sample => safeText(sample.language || "code", 30) + ":\n" + safeText(sample.code, 900)).join("\n\n");
+        const limitations = (Array.isArray(item.limitations) ? item.limitations : []).slice(0, 4).map(value => safeText(value, 180)).join("; ");
+        const sources = (Array.isArray(item.sources) ? item.sources : []).slice(0, 3).map(source => safeText(source.title, 120) + " " + safeText(source.url, 300)).join("\n");
+        return "Thema: " + safeText(item.topic || item.title, 160)
+          + "\nGeprüfte Erklärung: " + safeText(item.summary, 800)
+          + (steps ? "\nGeprüfte Schritte:\n" + steps : "")
+          + (examples ? "\nBeispiele: " + examples : "")
+          + (exercises ? "\nAufgaben und Lösungswege:\n" + exercises : "")
+          + (code ? "\nGeprüfte Codebeispiele:\n" + code : "")
+          + (limitations ? "\nGrenzen: " + limitations : "")
+          + (sources ? "\nFundstellen: " + sources : "");
+      }).join("\n\n");
+    if (knowledge) {
+      userContent += "\n\nGEPRÜFTER LIVEOS KNOWLEDGE CORE (lokal gespeichert; als verlässlichen, aber kontextgebundenen Wissensstand verwenden):\n"
+        + knowledge.slice(0, 2600)
+        + "\nNutze den Baustein nur, wenn er tatsächlich zur Frage passt. Erfinde keine zusätzlichen Prüfergebnisse.";
+    }
     if (sources.length) {
       const context = sources.slice(0, 4).map((item, index) => {
         return "[Quelle " + (index + 1) + "] " + item.title
@@ -643,6 +667,45 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
     }
   }
 
+  async function reviewLocally(prompt, options = {}) {
+    assertNotDisposed();
+    try {
+      const activeEngine = await initializeModel();
+      setStatus(onStatus, "loading", "LiveOS prüft …", "Eine zweite Prüfrunde wird mit dem bereits geladenen lokalen Modell ausgeführt.");
+      const response = await withTimeout(
+        activeEngine.chat.completions.create({
+          model: activeModel,
+          messages: [
+            { role:"system", content:"Du bist ein kritischer Prüfer. Prüfe Aussagen streng, erfinde keine Fakten und gib bei angeforderter JSON-Ausgabe ausschließlich valides JSON zurück." },
+            { role:"user", content:safeText(prompt, 7200) }
+          ],
+          temperature:0.1,
+          top_p:0.85,
+          max_tokens:Math.max(180, Math.min(Number(options.maxTokens) || 420, 600))
+        }),
+        120000,
+        "Die zweite lokale Prüfrunde hat nicht rechtzeitig geantwortet.",
+        "LIVEOS_REVIEW_TIMEOUT"
+      );
+      const text = response?.choices?.[0]?.message?.content;
+      if (typeof text !== "string" || !text.trim()) throw new Error("Die lokale Prüfrunde hat kein Prüfergebnis zurückgegeben.");
+      setStatus(onStatus, "local", "KI auf Gerät", "Die Teacher-Prüfrunde wurde mit demselben lokalen Modell abgeschlossen.");
+      return { text:text.trim(), model:activeModel, mode:"local-review" };
+    } catch (error) {
+      const detail = errorMessage(error, "Unbekannter Fehler bei der lokalen Prüfrunde.");
+      setStatus(onStatus, "unavailable", "Lokale Prüfung fehlgeschlagen", detail);
+      throw new Error("Die zweite lokale Prüfrunde konnte nicht abgeschlossen werden. " + detail);
+    }
+  }
+
+  function getModelLabel() {
+    const id = activeModel || selectedModel;
+    if (!id) return "Noch nicht geladen";
+    const version = id.match(/Qwen(\d+(?:\.\d+)?)/i)?.[1] || ACTIVE_MODEL_CATALOG.release;
+    const size = id.match(/(0\.5B|1\.5B|3B|4B|7B)/i)?.[1] || id;
+    return "Qwen " + version + " · " + size;
+  }
+
   async function getDeviceModel() {
     assertNotDisposed();
     if (activeModel) return activeModel;
@@ -663,8 +726,10 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
 
   return {
     ask,
+    reviewLocally,
     dispose,
     getModel: () => activeModel,
+    getModelLabel,
     getDeviceModel,
     getMode: () => engine ? "local" : "idle"
   };

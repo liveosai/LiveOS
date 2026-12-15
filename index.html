@@ -2053,6 +2053,18 @@
   }
 </style>
 
+
+<style id="teacher-pipeline-styles">
+  .teacher-pipeline-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px}
+  .teacher-pipeline-form .setting-input{min-width:0}
+  .teacher-pipeline-form .done-btn{white-space:nowrap}
+  .teacher-model-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 11px;border:1px solid #e6ebf2;border-radius:11px;background:rgba(255,255,255,.72);font-size:10px;color:#8190a3}
+  .teacher-model-line strong{color:#0f172a;font-size:10px;text-align:right}
+  .teacher-pipeline-status{margin-top:9px;padding:10px 11px;border:1px solid #e6ebf2;border-radius:11px;background:#f8fafc;color:#6b788b;font-size:10px;line-height:1.55;white-space:pre-wrap}
+  .teacher-knowledge-meta{display:block;color:#8b98a9;font-size:8px;line-height:1.5;margin-top:3px}
+  @media(max-width:520px){.teacher-pipeline-form{grid-template-columns:1fr}.teacher-pipeline-form .done-btn{width:100%}}
+</style>
+
 </head>
 <body class="auth-booting">
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -2374,9 +2386,21 @@
         <div class="lifelong-memory-heading">Vorschläge zur Bestätigung</div>
         <div class="lifelong-memory-list" id="lifelongSuggestionList" aria-live="polite"><div class="lifelong-memory-empty">Noch keine offenen Vorschläge.</div></div>
       </div>
+      <div class="setting-group teacher-pipeline-panel">
+        <div class="setting-label">LiveOS Teacher Pipeline</div>
+        <div class="setting-help">Das aktuell aktive lokale Qwen-Modell erarbeitet Wissen. Ein separater Prüfcode kontrolliert Struktur und echte Recherche-Fundstellen; danach folgt eine zweite kritische Modellprüfung. Nur freigegebene Bausteine gelangen in den Knowledge Core.</div>
+        <div class="teacher-model-line"><span>Aktives Teacher-Modell</span><strong id="teacherModelName">Wird beim ersten Lernlauf erkannt</strong></div>
+        <form id="teacherPipelineForm" class="teacher-pipeline-form">
+          <input class="setting-input" id="teacherTopicInput" type="text" maxlength="220" placeholder="Welches Wissen oder welche Fähigkeit soll LiveOS lernen?" aria-label="Lernthema">
+          <button class="done-btn" id="teacherStartButton" type="submit">Wissen erarbeiten</button>
+        </form>
+        <div class="teacher-pipeline-status" id="teacherPipelineStatus" role="status" aria-live="polite">Noch kein Lernlauf gestartet. Der Knowledge Core kann geprüfte Inhalte später direkt bereitstellen, ohne das Teacher-Modell zu laden.</div>
+        <div class="lifelong-memory-heading">Geprüftes Wissen im Knowledge Core</div>
+        <div class="lifelong-memory-list" id="teacherKnowledgeList" aria-live="polite"><div class="lifelong-memory-empty">Der lokale Knowledge Core wird geladen …</div></div>
+      </div>
       <div class="setting-group">
         <div class="setting-label">KI-Verbindung</div>
-        <div class="setting-status" id="aiConnectionStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg><span>Qwen antwortet lokal über WebGPU. Bei aktuellen Fragen durchsucht LiveOS zuerst den eigenen Quellenindex und danach öffentliche Webseiten über Web Research. Es wird kein externer KI-Anbieter für Antworten verwendet. Bilder und PDFs werden nicht visuell ausgewertet.</span></div>
+        <div class="setting-status" id="aiConnectionStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg><span>Geprüfte Treffer aus dem lokalen Knowledge Core können direkt ohne Qwen und ohne WebGPU beantwortet werden. Für neue, nicht abgedeckte Antworten nutzt LiveOS das lokal aktive Qwen-Modell über WebGPU. Teacher Pipeline und Web-Recherche bauen den Knowledge Core schrittweise aus. Es gibt keinen externen KI-Chat-Fallback.</span></div>
       </div>
       <div class="modal-actions">
         <button class="text-danger" id="clearChatsBtn" type="button">Alle Unterhaltungen löschen</button>
@@ -2578,6 +2602,8 @@
       let localAIClientPromise = null;
       let localAIClientGeneration = 0;
       let lifelongCorePromise = null;
+      let knowledgeCorePromise = null;
+      let teacherPipelinePromise = null;
       let aiEngineState = { mode:'idle', label:'Lokale KI', detail:'' };
 
       async function getLifelongCore() {
@@ -2590,6 +2616,29 @@
             .catch(error => { lifelongCorePromise = null; throw error; });
         }
         return await lifelongCorePromise;
+      }
+
+      async function getKnowledgeCore() {
+        if (!knowledgeCorePromise) {
+          knowledgeCorePromise = import('./assets/liveos-knowledge-core.js')
+            .then(({ createLiveOSKnowledgeCore }) => {
+              if (typeof createLiveOSKnowledgeCore !== 'function') throw new Error('Der lokale Knowledge Core konnte nicht geladen werden.');
+              return createLiveOSKnowledgeCore();
+            })
+            .catch(error => { knowledgeCorePromise = null; throw error; });
+        }
+        return await knowledgeCorePromise;
+      }
+
+      async function getTeacherPipeline() {
+        if (!teacherPipelinePromise) {
+          teacherPipelinePromise = getKnowledgeCore().then(async knowledgeCore => {
+            const module = await import('./assets/liveos-teacher-pipeline.js');
+            if (typeof module.createLiveOSTeacherPipeline !== 'function') throw new Error('Die Teacher Pipeline konnte nicht geladen werden.');
+            return module.createLiveOSTeacherPipeline({ knowledgeCore });
+          }).catch(error => { teacherPipelinePromise = null; throw error; });
+        }
+        return await teacherPipelinePromise;
       }
 
       function disposeLocalAIClient() {
@@ -2726,10 +2775,10 @@
         const connectionCopy = $('#aiConnectionStatus')?.querySelector('span');
         if (connectionCopy) {
           connectionCopy.textContent = mode === 'local'
-            ? 'Qwen formuliert Antworten lokal auf diesem Gerät. Bei aktuellen Fragen nutzt LiveOS zuerst den eigenen Quellenindex und danach Web Research.'
+            ? 'Geprüfte Knowledge-Core-Treffer können ohne Qwen-Inferenz beantwortet werden. Neue Antworten formuliert Qwen lokal auf diesem Gerät; aktuelle Fragen nutzen den eigenen Quellenindex und danach Web Research.'
             : mode === 'loading' || mode === 'search' || mode === 'unavailable'
               ? detail
-              : 'LiveOS verwendet Qwen ausschließlich lokal. Bei aktuellen Fragen helfen der eigene Suchindex und Web Research; ein externer KI-Anbieter wird nicht verwendet.';
+              : 'LiveOS verwendet den lokalen Knowledge Core für bereits geprüfte Inhalte und Qwen lokal für neue Antworten. Der Teacher-Lernlauf baut geprüfte Wissensbausteine auf; ein externer KI-Chat-Fallback wird nicht verwendet.';
         }
         const typingLabel = document.getElementById('chatTypingLabel');
         if (typingLabel && mode === 'loading') typingLabel.textContent = label;
@@ -4279,21 +4328,51 @@
             if (settingsOverlay.classList.contains('open')) void renderLifelongMemorySettings();
           } else {
             let memories = [];
+            let knowledgeCore = null;
+            let knowledgeMatches = [];
+            let directKnowledge = null;
+            const timeSensitiveQuestion = /\b(aktuell\w*|heute|gestern|morgen|neueste|neuesten|neuester|jetzt|momentan|derzeit|preis\w*|öffnung\w*|stand|news|nachrichten|wetter|recherch\w*|quelle\w*|gesetz\w*|regelung\w*|präsident\w*|minister\w*|kurs\w*|wechselkurs\w*|verfügbarkeit|spielplan|ergebnis\w*|version\w*|update\w*|wahl\w*|regierung|börsenkurs|termin\w*|fahrplan|flugstatus|sportergebnis)\b/i.test(clean);
             if (lifelong) {
               try { memories = await lifelong.retrieve(currentUser.id, clean, 4); }
               catch (error) { console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error); }
             }
+            try {
+              knowledgeCore = await getKnowledgeCore();
+              if (!attachments.length && !timeSensitiveQuestion) {
+                directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
+                if (!directKnowledge) knowledgeMatches = await knowledgeCore.findRelevant(currentUser.id, clean, 3);
+              }
+            } catch (error) {
+              console.warn('LiveOS Knowledge Core konnte nicht durchsucht werden:', error);
+            }
 
-            const ai = await getLocalAIClient();
-            const result = await ai.ask(clean, history, {
-              replyStyle:preferences.replyStyle,
-              thinkingMode:preferences.thinkingMode,
-              attachments,
-              memories
-            });
-            const citations = (Array.isArray(result.sources) ? result.sources : [])
-              .map(source => ({ title:source.title, url:source.url }));
-            let answerText = result.text;
+            let citations = [];
+            let answerText = '';
+            if (directKnowledge) {
+              answerText = directKnowledge.answer;
+              citations = (Array.isArray(directKnowledge.item.sources) ? directKnowledge.item.sources : [])
+                .map(source => ({ title:source.title, url:source.url }));
+              void knowledgeCore.markUsed(currentUser.id, directKnowledge.item.id).catch(error => console.warn('Knowledge-Core-Nutzung konnte nicht gezählt werden:', error));
+              if (settingsOverlay.classList.contains('open')) void renderTeacherKnowledgeSettings();
+            } else {
+              const ai = await getLocalAIClient();
+              const result = await ai.ask(clean, history, {
+                replyStyle:preferences.replyStyle,
+                thinkingMode:preferences.thinkingMode,
+                attachments,
+                memories,
+                knowledge:knowledgeMatches
+              });
+              const liveCitations = (Array.isArray(result.sources) ? result.sources : [])
+                .map(source => ({ title:source.title, url:source.url }));
+              const knowledgeCitations = knowledgeMatches.flatMap(row => (Array.isArray(row.item?.sources) ? row.item.sources : []))
+                .map(source => ({ title:source.title, url:source.url }));
+              citations = [...liveCitations, ...knowledgeCitations]
+                .filter((source, index, all) => source.url && all.findIndex(item => item.url === source.url) === index)
+                .slice(0, 12);
+              answerText = result.text;
+            }
+
             let memoryProposal = null;
             if (lifelong) {
               try {
@@ -4480,6 +4559,110 @@
         }
       }
 
+      async function renderTeacherKnowledgeSettings() {
+        const list = $('#teacherKnowledgeList');
+        const modelLabel = $('#teacherModelName');
+        if (!list) return;
+        if (modelLabel) modelLabel.textContent = localAIClient?.getModelLabel?.() || 'Wird beim ersten Teacher-Lauf erkannt';
+        list.replaceChildren();
+        if (!currentUser?.id) { list.textContent = 'Bitte melde dich bei LiveOS an.'; return; }
+        try {
+          const core = await getKnowledgeCore();
+          const items = await core.list(currentUser.id, 40);
+          if (!items.length) {
+            const empty = document.createElement('div');
+            empty.className = 'lifelong-memory-empty';
+            empty.textContent = 'Noch keine geprüften Wissensbausteine. Starte oben einen Teacher-Lernlauf.';
+            list.append(empty);
+            return;
+          }
+          for (const item of items) {
+            const card = document.createElement('div');
+            card.className = 'lifelong-memory-item';
+            const copy = document.createElement('div');
+            copy.className = 'lifelong-memory-copy';
+            const title = document.createElement('strong');
+            title.textContent = item.title;
+            const summary = document.createElement('span');
+            summary.textContent = item.summary.slice(0, 180) + (item.summary.length > 180 ? '…' : '');
+            summary.style.cssText = 'color:#66758a;font-size:9px;line-height:1.5';
+            const meta = document.createElement('small');
+            meta.className = 'teacher-knowledge-meta';
+            meta.textContent = 'Prüfwert ' + item.verification.score + '/100 · ' + item.sources.length + ' Fundstelle(n) · Teacher: ' + item.teacherModel;
+            copy.append(title, summary, meta);
+            const actions = document.createElement('div');
+            actions.className = 'lifelong-memory-actions';
+            const archive = document.createElement('button');
+            archive.type = 'button';
+            archive.className = 'lifelong-memory-action';
+            archive.dataset.knowledgeArchive = item.id;
+            archive.textContent = 'Archivieren';
+            actions.append(archive);
+            card.append(copy, actions);
+            list.append(card);
+          }
+        } catch (error) {
+          const message = document.createElement('div');
+          message.className = 'lifelong-memory-empty';
+          message.textContent = error?.message || 'Der Knowledge Core konnte nicht geladen werden.';
+          list.append(message);
+        }
+      }
+
+      async function runTeacherTraining(event) {
+        event.preventDefault();
+        if (!currentUser?.id) { showToast('Bitte melde dich zuerst bei LiveOS an.'); return; }
+        const field = $('#teacherTopicInput');
+        const button = $('#teacherStartButton');
+        const status = $('#teacherPipelineStatus');
+        const topic = String(field?.value || '').trim();
+        if (topic.length < 5) { showToast('Gib bitte ein Thema mit mindestens fünf Zeichen ein.'); return; }
+        if (chatBusy || button?.disabled) return;
+        if (button) { button.disabled = true; button.textContent = 'Teacher läuft …'; }
+        if (status) status.textContent = 'Teacher-Modell wird vorbereitet. Beim ersten lokalen Modellstart kann der Modell-Download erscheinen.';
+        try {
+          const [ai, pipeline] = await Promise.all([getLocalAIClient(), getTeacherPipeline()]);
+          if ($('#teacherModelName')) $('#teacherModelName').textContent = ai.getModelLabel?.() || 'Aktives Qwen-Modell';
+          const result = await pipeline.teach({
+            userId:currentUser.id,
+            topic,
+            aiClient:ai,
+            onProgress:state => {
+              if (status) status.textContent = String(state.label || 'Teacher Pipeline') + '\n' + String(state.detail || '');
+              if ($('#teacherModelName')) $('#teacherModelName').textContent = ai.getModelLabel?.() || 'Aktives Qwen-Modell';
+            }
+          });
+          if (result.accepted) {
+            if (status) status.textContent = result.message + '\nTeacher: ' + result.teacherModel + '\nPrüfung: ' + result.checks.filter(check => check.passed).length + '/' + result.checks.length + ' Struktur-/Quellenprüfungen bestanden.';
+            field.value = '';
+            showToast('Geprüftes Wissen wurde in den Knowledge Core übernommen.', 'success');
+          } else {
+            if (status) status.textContent = result.message || 'Der Wissensbaustein wurde nicht übernommen.';
+            showToast('Der Teacher-Lernlauf hat nichts in den Knowledge Core übernommen.');
+          }
+          await renderTeacherKnowledgeSettings();
+        } catch (error) {
+          if (status) status.textContent = 'Lernlauf nicht abgeschlossen: ' + (error?.message || 'Unbekannter Fehler');
+          showToast(error?.message || 'Die Teacher Pipeline konnte nicht abgeschlossen werden.');
+        } finally {
+          if (button) { button.disabled = false; button.textContent = 'Wissen erarbeiten'; }
+          if ($('#teacherModelName') && localAIClient?.getModelLabel) $('#teacherModelName').textContent = localAIClient.getModelLabel();
+        }
+      }
+
+      async function handleKnowledgeCoreAction(event) {
+        const button = event.target.closest('[data-knowledge-archive]');
+        if (!button || !currentUser?.id) return;
+        try {
+          const core = await getKnowledgeCore();
+          await core.archive(currentUser.id, button.dataset.knowledgeArchive);
+          showToast('Wissensbaustein aus dem aktiven Knowledge Core archiviert.', 'success');
+          await renderTeacherKnowledgeSettings();
+        } catch (error) {
+          showToast(error?.message || 'Der Wissensbaustein konnte nicht archiviert werden.');
+        }
+      }
+
       function openSettings() {
         $('#displayNameInput').value = preferences.displayName;
         $('#replyStyle').value = preferences.replyStyle;
@@ -4488,6 +4671,7 @@
         $('#accountEmailSetting').textContent = currentUser?.email || '–';
         settingsOverlay.classList.add('open');
         void renderLifelongMemorySettings();
+        void renderTeacherKnowledgeSettings();
         $('#closeSettingsBtn').focus();
       }
       function closeSettings() { settingsOverlay.classList.remove('open'); }
@@ -4681,6 +4865,8 @@
       $('#doneSettingsBtn').addEventListener('click', saveSettings);
       $('#lifelongMemoryForm').addEventListener('submit', saveLifelongMemory);
       $('#lifelongMemoryList').addEventListener('click', handleLifelongMemoryAction);
+      $('#teacherPipelineForm').addEventListener('submit', runTeacherTraining);
+      $('#teacherKnowledgeList').addEventListener('click', handleKnowledgeCoreAction);
       $('#lifelongSuggestionList').addEventListener('click', handleLifelongMemoryAction);
       $('#clearChatsBtn').addEventListener('click', deleteAllChats);
       $('#exportChatsBtn').addEventListener('click', exportChats);
@@ -5039,29 +5225,16 @@
 
       $('#gpuCompatibilityRetry').addEventListener('click', () => window.location.reload());
 
-      async function bootLiveOSAfterGpuCheck() {
-        window.liveosStartupStage = 'GPU-Kompatibilität wird geprüft';
-        const gpuCheck = await checkLiveOSGpuSupport();
-        window.liveosGpuCompatibility = gpuCheck;
-        if (!gpuCheck.supported) {
-          window.liveosStartupStage = 'GPU wird nicht unterstützt';
-          window.liveosStartupSettled = true;
-          document.body.classList.add('gpu-unavailable');
-          const detail = $('#gpuCompatibilityDetail');
-          if (detail) detail.textContent = gpuCheck.detail;
-          const screen = $('#gpuCompatibilityScreen');
-          if (screen) screen.hidden = false;
-          const splash = $('#appSplash');
-          if (splash) splash.classList.add('is-hidden');
-          return;
-        }
-
+      async function bootLiveOS() {
+        // The app shell, login, personal memory and Knowledge Core must not be gated by WebGPU.
+        // Verified Knowledge Core matches can answer directly without starting Qwen.
         window.liveosStartupStage = 'App-Oberfläche wird vorbereitet';
+        window.liveosGpuCompatibility = { supported:null, detail:'WebGPU wird nur benötigt, wenn eine Antwort nicht aus dem lokalen Knowledge Core abgerufen werden kann.' };
         updateComposer();
         updateThinkingMenu();
         initialize();
       }
-      void bootLiveOSAfterGpuCheck();
+      void bootLiveOS();
     })();
   </script>
 

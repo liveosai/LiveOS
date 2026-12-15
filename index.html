@@ -2400,7 +2400,7 @@
       </div>
       <div class="setting-group">
         <div class="setting-label">KI-Verbindung</div>
-        <div class="setting-status" id="aiConnectionStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg><span>Geprüfte Treffer aus dem lokalen Knowledge Core können direkt ohne Qwen und ohne WebGPU beantwortet werden. Für neue, nicht abgedeckte Antworten nutzt LiveOS das lokal aktive Qwen-Modell über WebGPU. Teacher Pipeline und Web-Recherche bauen den Knowledge Core schrittweise aus. Es gibt keinen externen KI-Chat-Fallback.</span></div>
+        <div class="setting-status" id="aiConnectionStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg><span>Qwen bleibt LiveOS als lokales Denkmodell erhalten. Es wird beim ersten Bedarf geladen und bleibt danach in dieser Browser-Sitzung verfügbar. Vor jeder neuen Modellantwort durchsucht LiveOS dein persönliches Gedächtnis und den geprüften Knowledge Core und gibt passende Inhalte an Qwen weiter. Eindeutige Knowledge-Core-Treffer können direkt ohne Modellinferenz beantwortet werden. Es gibt keinen externen KI-Chat-Fallback.</span></div>
       </div>
       <div class="modal-actions">
         <button class="text-danger" id="clearChatsBtn" type="button">Alle Unterhaltungen löschen</button>
@@ -2768,17 +2768,23 @@
         const statusPill = $('#aiEngineStatus');
         if (statusPill) {
           statusPill.dataset.mode = mode;
-          statusPill.title = 'LiveOS verarbeitet Nachrichten ausschließlich mit lokaler KI.';
+          const activeModelLabel = localAIClient?.getModelLabel?.() || '';
+          const contextWindow = localAIClient?.getContextWindow?.();
+          statusPill.title = mode === 'local'
+            ? 'Qwen ' + activeModelLabel + ' ist lokal geladen und bleibt in dieser Browser-Sitzung verfügbar.'
+            : mode === 'idle'
+              ? 'Qwen bleibt als lokales Denkmodell verfügbar und wird erst bei Bedarf geladen.'
+              : 'LiveOS verwendet ausschließlich lokale KI. ' + detail;
           const statusLabel = $('#aiEngineStatusLabel');
-          if (statusLabel) statusLabel.textContent = mode === 'idle' ? 'Nur lokal' : mode === 'local' ? 'Lokale KI' : label;
+          if (statusLabel) statusLabel.textContent = mode === 'idle' ? 'Qwen bei Bedarf' : mode === 'local' ? (activeModelLabel || 'Qwen lokal') : label;
         }
         const connectionCopy = $('#aiConnectionStatus')?.querySelector('span');
         if (connectionCopy) {
           connectionCopy.textContent = mode === 'local'
-            ? 'Geprüfte Knowledge-Core-Treffer können ohne Qwen-Inferenz beantwortet werden. Neue Antworten formuliert Qwen lokal auf diesem Gerät; aktuelle Fragen nutzen den eigenen Quellenindex und danach Web Research.'
+            ? 'Qwen ' + (activeModelLabel || 'ist lokal geladen') + ' ist aktiv und bleibt in dieser Browser-Sitzung verfügbar' + (contextWindow ? ' (Kontextfenster ' + contextWindow + ').' : '.') + ' LiveOS durchsucht vor jeder Antwort das persönliche Gedächtnis und den Knowledge Core. Passende Inhalte fließen in Qwens Kontext ein; eindeutige Treffer können direkt beantwortet werden.'
             : mode === 'loading' || mode === 'search' || mode === 'unavailable'
               ? detail
-              : 'LiveOS verwendet den lokalen Knowledge Core für bereits geprüfte Inhalte und Qwen lokal für neue Antworten. Der Teacher-Lernlauf baut geprüfte Wissensbausteine auf; ein externer KI-Chat-Fallback wird nicht verwendet.';
+              : 'Qwen ist dein dauerhaft vorgesehenes lokales Denkmodell. Es wird erst bei Bedarf geladen und danach in dieser Browser-Sitzung weiterverwendet. LiveOS holt vor einer Modellantwort relevante persönliche Erinnerungen und geprüfte Knowledge-Core-Bausteine. Ein externer KI-Chat-Fallback wird nicht verwendet.';
         }
         const typingLabel = document.getElementById('chatTypingLabel');
         if (typingLabel && mode === 'loading') typingLabel.textContent = label;

@@ -102,7 +102,7 @@ export function createLiveOSTeacherPipeline({ knowledgeCore } = {}) {
       "Du bist die kritische zweite Prüfrunde der LiveOS Teacher Pipeline.",
       "Prüfe das folgende Lernartefakt streng. Achte auf fachliche Fehler, Widersprüche, unbelegte Behauptungen, unklare Schritte und ob die beigefügten echten Fundstellen das Thema plausibel stützen.",
       "Wenn du etwas nicht sicher beurteilen kannst, lehne ab. Erfinde keine zusätzliche Quelle.",
-      "Gib ausschließlich valides JSON zurück: {"approved":true,"score":0,"issues":[],"reason":"..."}.",
+      'Gib ausschließlich valides JSON zurück: {"approved":true,"score":0,"issues":[],"reason":"..."}',
       "Ein Wert unter 80 bedeutet Ablehnung. approved darf nur true sein, wenn keine wesentlichen fachlichen oder logischen Fehler erkennbar sind.",
       "Lernartefakt: " + JSON.stringify(artifact),
       "Tatsächlich abgerufene Fundstellen: " + JSON.stringify(selectedSources.map(source => ({ title:source.title, url:source.url, summary:source.summary })))

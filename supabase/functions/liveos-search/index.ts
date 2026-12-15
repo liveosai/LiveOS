@@ -1,6 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const ALLOWED_ORIGINS = new Set([
+  "https://liveosai.github.io",
   "https://liveos-smart.github.io",
   "http://localhost:3000",
   "http://localhost:5173",

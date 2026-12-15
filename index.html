@@ -4205,6 +4205,7 @@
       }
       async function sendMessage(text) {
         if (typingRevealState) finishTypingReveal();
+        stopVoiceInput();
         const attachments = pendingAttachments.map(item => ({ ...item }));
         let clean = String(text || '').trim();
         if (!clean && attachments.length) clean = 'Bitte sieh dir die angehängten Dateien an und hilf mir damit.';
@@ -4218,7 +4219,7 @@
         chatBusy = true;
         sendBtn.disabled = true;
         attachBtn.disabled = true;
-        addMessage('user', clean, { attachments });
+        const userMessage = addMessage('user', clean, { attachments });
         pendingAttachments = [];
         renderAttachmentTray();
         chat.pending = true;
@@ -4227,8 +4228,6 @@
         renderAll();
         let assistantMessageToReveal = null;
         try {
-          // Die erste Nachricht lokal sichern, wenn der Nutzer die Zusatzkopie erlaubt hat.
-          // Eine ältere, noch nicht synchronisierte Kopie wird ohne Einwilligung nicht überschrieben.
           persistLocalCache({ preserveExisting: !preferences.localHistoryConsent });
           if (attachments.some(item => item.kind !== 'text')) {
             throw new Error('Die lokale LiveOS-KI kann nur Text- und Code-Dateien verarbeiten. Bitte entferne Bild- oder PDF-Anhänge.');
@@ -4236,18 +4235,59 @@
           const history = chat.messages.slice(0, -1)
             .filter(message => message.role === 'user' || message.role === 'assistant')
             .map(message => ({ role:message.role, content:message.text }));
-          const ai = await getLocalAIClient();
-          const result = await ai.ask(clean, history, {
-            replyStyle:preferences.replyStyle,
-            thinkingMode:preferences.thinkingMode,
-            attachments
-          });
-          const citations = (Array.isArray(result.sources) ? result.sources : [])
-            .map(source => ({ title:source.title, url:source.url }));
-          assistantMessageToReveal = addMessage('assistant', result.text, {
-            citations,
-            searchQueries:citations.length ? [clean] : []
-          });
+
+          let lifelong = null;
+          try {
+            lifelong = await getLifelongCore();
+          } catch (error) {
+            console.warn('LiveOS lokales Langzeitgedächtnis konnte nicht geladen werden:', error);
+          }
+
+          const commandPrefix = /^(merke dir|vergiss erinnerung|korrigiere erinnerung)\s*:/i.test(clean);
+          let commandResult = { handled:false };
+          if (lifelong) commandResult = await lifelong.handleCommand(currentUser.id, clean);
+          if (!lifelong && commandPrefix) {
+            throw new Error('Das lokale Langzeitgedächtnis ist in diesem Browser gerade nicht verfügbar. Deine Nachricht wurde nicht als Erinnerung gespeichert.');
+          }
+
+          if (commandResult.handled) {
+            assistantMessageToReveal = addMessage('assistant', commandResult.answer);
+            if (settingsOverlay.classList.contains('open')) void renderLifelongMemorySettings();
+          } else {
+            let memories = [];
+            if (lifelong) {
+              try { memories = await lifelong.retrieve(currentUser.id, clean, 4); }
+              catch (error) { console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error); }
+            }
+
+            const ai = await getLocalAIClient();
+            const result = await ai.ask(clean, history, {
+              replyStyle:preferences.replyStyle,
+              thinkingMode:preferences.thinkingMode,
+              attachments,
+              memories
+            });
+            const citations = (Array.isArray(result.sources) ? result.sources : [])
+              .map(source => ({ title:source.title, url:source.url }));
+            let answerText = result.text;
+            let memoryProposal = null;
+            if (lifelong) {
+              try {
+                memoryProposal = await lifelong.proposeFromMessage(currentUser.id, clean, chat.id + ':' + (userMessage?.time || Date.now()));
+              } catch (error) {
+                console.warn('LiveOS konnte keinen Erinnerungsvorschlag erstellen:', error);
+              }
+            }
+            if (memoryProposal) {
+              answerText += '\n\nIch habe eine mögliche langfristige Erinnerung erkannt. Sie wird erst nach deiner Bestätigung unter Einstellungen → Langzeitgedächtnis gespeichert.';
+              if (settingsOverlay.classList.contains('open')) void renderLifelongMemorySettings();
+              else showToast('Ein möglicher Erinnerungsvorschlag wartet in Einstellungen → Langzeitgedächtnis.');
+            }
+            assistantMessageToReveal = addMessage('assistant', answerText, {
+              citations,
+              searchQueries:citations.length ? [clean] : []
+            });
+          }
         } catch (error) {
           const message = error.message || 'Unbekannter Fehler';
           chat.messages.push({ role:'system', text:'LiveOS konnte gerade nicht antworten: ' + message, time:timeNow() });
@@ -4267,12 +4307,15 @@
           }
         }
       }
+
       function updateComposer() {
         const hasText = Boolean(promptInput.value.trim());
         const hasAttachments = pendingAttachments.length > 0;
         const blocked = Boolean(sendBlockedReason);
         sendBtn.disabled = chatBusy || blocked;
         attachBtn.disabled = chatBusy;
+        const voiceControl = $('#voiceBtn');
+        if (voiceControl) voiceControl.disabled = chatBusy;
         sendBtn.classList.toggle('is-idle', !hasText && !hasAttachments && !chatBusy && !blocked);
         sendBtn.classList.toggle('is-blocked', blocked);
         sendBtn.title = blocked ? sendBlockedReason : chatBusy ? 'LiveOS denkt nach …' : hasText || hasAttachments ? 'Nachricht senden' : 'Schreibe zuerst eine Nachricht';
@@ -4285,6 +4328,134 @@
         promptInput.style.overflowY = contentHeight > maxInputHeight ? 'auto' : 'hidden';
       }
       function closeSidebar() { sidebar.classList.remove('open'); mobileScrim.classList.remove('open'); }
+      async function renderLifelongMemorySettings() {
+        const memoryList = $('#lifelongMemoryList');
+        const suggestionList = $('#lifelongSuggestionList');
+        if (!memoryList || !suggestionList) return;
+        memoryList.replaceChildren();
+        suggestionList.replaceChildren();
+        if (!currentUser?.id) {
+          memoryList.textContent = 'Bitte melde dich bei LiveOS an.';
+          suggestionList.textContent = 'Keine offenen Vorschläge.';
+          return;
+        }
+        try {
+          const core = await getLifelongCore();
+          const [memories, suggestions] = await Promise.all([
+            core.listMemories(currentUser.id),
+            core.listSuggestions(currentUser.id)
+          ]);
+          if (!memories.length) {
+            const empty = document.createElement('div');
+            empty.className = 'lifelong-memory-empty';
+            empty.textContent = 'Noch keine aktiven Erinnerungen. Du kannst oben selbst eine speichern oder LiveOS um eine Bestätigung bitten.';
+            memoryList.append(empty);
+          } else {
+            for (const memory of memories) {
+              const card = document.createElement('div');
+              card.className = 'lifelong-memory-item';
+              const copy = document.createElement('div');
+              copy.className = 'lifelong-memory-copy';
+              const content = document.createElement('strong');
+              content.textContent = memory.content;
+              const meta = document.createElement('small');
+              meta.textContent = (memory.type || 'Erinnerung') + ' · zuletzt geändert ' + displayDate(memory.updatedAt);
+              copy.append(content, meta);
+              const actions = document.createElement('div');
+              actions.className = 'lifelong-memory-actions';
+              const archive = document.createElement('button');
+              archive.type = 'button';
+              archive.className = 'lifelong-memory-action';
+              archive.dataset.lifelongArchive = memory.id;
+              archive.textContent = 'Archivieren';
+              actions.append(archive);
+              card.append(copy, actions);
+              memoryList.append(card);
+            }
+          }
+          if (!suggestions.length) {
+            const empty = document.createElement('div');
+            empty.className = 'lifelong-memory-empty';
+            empty.textContent = 'Keine offenen Vorschläge. LiveOS speichert neue persönliche Angaben nicht ohne deine Bestätigung.';
+            suggestionList.append(empty);
+          } else {
+            for (const suggestion of suggestions) {
+              const card = document.createElement('div');
+              card.className = 'lifelong-memory-item';
+              const copy = document.createElement('div');
+              copy.className = 'lifelong-memory-copy';
+              const content = document.createElement('strong');
+              content.textContent = suggestion.content;
+              const meta = document.createElement('small');
+              meta.textContent = 'Vorgeschlagen am ' + displayDate(suggestion.createdAt) + ' · wird noch nicht gespeichert';
+              copy.append(content, meta);
+              const actions = document.createElement('div');
+              actions.className = 'lifelong-memory-actions';
+              const confirm = document.createElement('button');
+              confirm.type = 'button';
+              confirm.className = 'lifelong-memory-action confirm';
+              confirm.dataset.lifelongConfirm = suggestion.id;
+              confirm.textContent = 'Bestätigen';
+              const reject = document.createElement('button');
+              reject.type = 'button';
+              reject.className = 'lifelong-memory-action reject';
+              reject.dataset.lifelongReject = suggestion.id;
+              reject.textContent = 'Ablehnen';
+              actions.append(confirm, reject);
+              card.append(copy, actions);
+              suggestionList.append(card);
+            }
+          }
+        } catch (error) {
+          const message = document.createElement('div');
+          message.className = 'lifelong-memory-empty';
+          message.textContent = error?.message || 'Das lokale Gedächtnis konnte nicht geladen werden.';
+          memoryList.append(message);
+          console.warn('LiveOS LIFELONG memory settings failed:', error);
+        }
+      }
+
+      async function saveLifelongMemory(event) {
+        event.preventDefault();
+        if (!currentUser?.id) return;
+        const field = $('#lifelongMemoryInput');
+        const value = field.value.trim();
+        if (value.length < 5) { showToast('Schreibe bitte eine etwas genauere Erinnerung.'); return; }
+        try {
+          const core = await getLifelongCore();
+          const result = await core.saveMemory(currentUser.id, value, 'Manuell gespeichert');
+          field.value = '';
+          await renderLifelongMemorySettings();
+          showToast(result.duplicate ? 'Diese Erinnerung ist bereits gespeichert.' : 'Erinnerung lokal gespeichert.', 'success');
+        } catch (error) {
+          showToast(error?.message || 'Die Erinnerung konnte nicht gespeichert werden.');
+        }
+      }
+
+      async function handleLifelongMemoryAction(event) {
+        const archive = event.target.closest('[data-lifelong-archive]');
+        const confirm = event.target.closest('[data-lifelong-confirm]');
+        const reject = event.target.closest('[data-lifelong-reject]');
+        if (!archive && !confirm && !reject) return;
+        if (!currentUser?.id) return;
+        try {
+          const core = await getLifelongCore();
+          if (archive) {
+            await core.archiveMemory(currentUser.id, archive.dataset.lifelongArchive);
+            showToast('Erinnerung ins lokale Archiv verschoben.', 'success');
+          } else if (confirm) {
+            await core.confirmSuggestion(currentUser.id, confirm.dataset.lifelongConfirm);
+            showToast('Erinnerung bestätigt und lokal gespeichert.', 'success');
+          } else {
+            await core.rejectSuggestion(currentUser.id, reject.dataset.lifelongReject);
+            showToast('Vorschlag abgelehnt.');
+          }
+          await renderLifelongMemorySettings();
+        } catch (error) {
+          showToast(error?.message || 'Die Gedächtnisänderung konnte nicht gespeichert werden.');
+        }
+      }
+
       function openSettings() {
         $('#displayNameInput').value = preferences.displayName;
         $('#replyStyle').value = preferences.replyStyle;
@@ -4292,6 +4463,7 @@
         $('#saveHistoryToggle').checked = preferences.saveHistory;
         $('#accountEmailSetting').textContent = currentUser?.email || '–';
         settingsOverlay.classList.add('open');
+        void renderLifelongMemorySettings();
         $('#closeSettingsBtn').focus();
       }
       function closeSettings() { settingsOverlay.classList.remove('open'); }
@@ -4364,6 +4536,7 @@
         field.remove();
       }
       async function signOut() {
+        stopVoiceInput();
         closeSettings();
         const { error } = await supabase.auth.signOut();
         if (error) { showToast(`Abmelden nicht möglich: ${error.message}`); return; }
@@ -4475,6 +4648,9 @@
       $('#topSettingsBtn').addEventListener('click', openSettings);
       $('#closeSettingsBtn').addEventListener('click', closeSettings);
       $('#doneSettingsBtn').addEventListener('click', saveSettings);
+      $('#lifelongMemoryForm').addEventListener('submit', saveLifelongMemory);
+      $('#lifelongMemoryList').addEventListener('click', handleLifelongMemoryAction);
+      $('#lifelongSuggestionList').addEventListener('click', handleLifelongMemoryAction);
       $('#clearChatsBtn').addEventListener('click', deleteAllChats);
       $('#exportChatsBtn').addEventListener('click', exportChats);
       $('#signOutBtn').addEventListener('click', signOut);
@@ -4565,6 +4741,75 @@
         renderAll();
         closeSidebar();
       });
+      let speechRecognition = null;
+      function updateVoiceButton() {
+        const button = $('#voiceBtn');
+        if (!button) return;
+        const active = Boolean(speechRecognition);
+        button.classList.toggle('is-recording', active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+        button.title = active ? 'Diktat beenden' : 'Nachricht diktieren – nutzt die Spracherkennung deines Browsers';
+        button.setAttribute('aria-label', active ? 'Diktat beenden' : 'Nachricht diktieren');
+        const label = button.querySelector('span');
+        if (label) label.textContent = active ? 'Aufnahme' : 'Diktieren';
+      }
+      function stopVoiceInput() {
+        const current = speechRecognition;
+        speechRecognition = null;
+        updateVoiceButton();
+        if (current) { try { current.stop(); } catch { /* Aufnahme kann bereits beendet sein. */ } }
+      }
+      function toggleVoiceInput() {
+        if (speechRecognition) { stopVoiceInput(); return; }
+        if (chatBusy) return;
+        const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Recognition) {
+          showComposerNotice('Dein Browser unterstützt hier keine Spracherkennung. Du kannst deine Nachricht weiterhin eintippen.');
+          return;
+        }
+        const recognition = new Recognition();
+        const baseText = promptInput.value.trim();
+        recognition.lang = 'de-DE';
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 1;
+        recognition.onresult = event => {
+          const finalParts = [];
+          const interimParts = [];
+          for (let index = 0; index < event.results.length; index++) {
+            const result = event.results[index];
+            const transcript = result?.[0]?.transcript?.trim();
+            if (!transcript) continue;
+            if (result.isFinal) finalParts.push(transcript);
+            else interimParts.push(transcript);
+          }
+          promptInput.value = [baseText, finalParts.join(' '), interimParts.join(' ')].filter(Boolean).join(' ');
+          updateComposer();
+        };
+        recognition.onerror = event => {
+          if (event.error && !['no-speech','aborted'].includes(event.error)) {
+            showComposerNotice('Spracherkennung: ' + event.error + '. Prüfe die Mikrofonberechtigung deines Browsers.');
+          }
+          speechRecognition = null;
+          updateVoiceButton();
+        };
+        recognition.onend = () => {
+          if (speechRecognition === recognition) speechRecognition = null;
+          updateVoiceButton();
+          updateComposer();
+        };
+        speechRecognition = recognition;
+        updateVoiceButton();
+        try {
+          recognition.start();
+          showComposerNotice('Ich höre zu. Deine gesprochenen Worte erscheinen als Text im Eingabefeld.');
+        } catch (error) {
+          speechRecognition = null;
+          updateVoiceButton();
+          showComposerNotice('Das Diktat konnte nicht gestartet werden. Prüfe, ob LiveOS Mikrofonzugriff hat.');
+        }
+      }
+
       composerForm.addEventListener('submit', event => { event.preventDefault(); sendMessage(promptInput.value); });
       function updateThinkingMenu() {
         const mode = preferences.thinkingMode === 'high' ? 'high' : 'auto';
@@ -4616,6 +4861,7 @@
       });
       attachmentInput.addEventListener('change', event => handleSelectedFiles(event.target.files));
       attachmentTray.addEventListener('click', event => { const button = event.target.closest('[data-remove-attachment]'); if (!button) return; pendingAttachments.splice(Number(button.dataset.removeAttachment),1); renderAttachmentTray(); });
+      $('#voiceBtn').addEventListener('click', toggleVoiceInput);
       promptInput.addEventListener('input', updateComposer);
       promptInput.addEventListener('keydown', event => {
         if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) { event.preventDefault(); composerForm.requestSubmit(); }

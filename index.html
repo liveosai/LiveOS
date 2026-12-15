@@ -1893,6 +1893,16 @@
     .model-preview-answer-copy { min-width:0; color:#677487; font-size:9px; line-height:1.55; }
     .model-preview-answer-copy strong { display:block; margin-bottom:2px; color:#0f172a; font-size:9px; }
     .model-preview-disclaimer { margin:9px 0 0; color:#96a2b3; font-size:8px; line-height:1.4; text-align:center; }
+    .model-preview-carousel { min-height:158px; }
+    .model-preview-slide { display:none; }
+    .model-preview-slide.is-active { display:block; animation:modelPreviewSlideIn .38s cubic-bezier(.2,.7,.25,1) both; }
+    .model-preview-slide-label { display:flex; align-items:center; gap:8px; margin:0 0 10px; color:#62758e; font-size:8px; font-weight:850; letter-spacing:.1em; }
+    .model-preview-slide-icon { display:grid; width:27px; height:27px; flex:0 0 27px; place-items:center; border-radius:9px; color:#183451; background:#e2ebf7; }
+    .model-preview-slide-icon svg { width:16px; height:16px; }
+    .model-preview-indicators { display:flex; justify-content:center; gap:5px; margin-top:10px; }
+    .model-preview-indicators span { width:5px; height:5px; border-radius:99px; background:#c9d4e2; transition:width .25s ease,background .25s ease; }
+    .model-preview-indicators span.is-active { width:18px; background:#193653; }
+    @keyframes modelPreviewSlideIn { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
     @keyframes modelPreviewRise { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
     .model-setup-tip {
       display:flex; flex-direction:column; gap:4px; padding:13px 15px;
@@ -1924,6 +1934,7 @@
       .model-setup-features { gap:8px; margin:17px 0; }
       .model-setup-feature { padding:10px; font-size:10px; }
       .model-setup-preview { padding:11px; }
+      .model-preview-carousel { min-height:166px; }
     }
 
   
@@ -2101,17 +2112,35 @@
         <div class="model-setup-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Lokale Antworten ohne externes KI-Ersatzmodell</span></div>
         <div class="model-setup-feature"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M8 10.8h5.6M10.8 8v5.6"/></svg><span>Eigener Suchindex und Web-Research als Recherchehilfe</span></div>
       </div>
-      <div class="model-setup-preview" aria-label="Beispielvorschau der späteren LiveOS-Antwort">
+      <div class="model-setup-preview" id="modelSetupPreview" aria-label="Wechselnde Beispielvorschau der LiveOS-Funktionen">
         <div class="model-preview-head">
-          <span class="model-preview-kicker">So kann LiveOS antworten</span>
-          <span class="model-preview-live"><i></i> Lokale KI in Vorbereitung</span>
+          <span class="model-preview-kicker">Das wird mit LiveOS möglich</span>
+          <span class="model-preview-live"><i></i><span id="modelPreviewCounter">01 / 04</span></span>
         </div>
-        <div class="model-preview-question">Warum ist der Himmel tagsüber blau?</div>
-        <div class="model-preview-answer">
-          <span class="model-preview-orbit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3 4.5 7v5c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V7L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></span>
-          <div class="model-preview-answer-copy"><strong>LiveOS · Beispielantwort</strong>Die Luft streut kurzwelliges, blaues Licht stärker als langwelliges rotes Licht. Deshalb erscheint uns der Himmel blau.</div>
+        <div class="model-preview-carousel" id="modelPreviewCarousel">
+          <article class="model-preview-slide is-active" data-model-preview-slide="0" aria-hidden="false">
+            <div class="model-preview-slide-label"><span class="model-preview-slide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M8.2 14.5A6.2 6.2 0 1 1 15.8 14.5c-.9.7-1.3 1.5-1.3 2.5h-5c0-1-.4-1.8-1.3-2.5Z"/><path d="M12 2v2M4.9 5l1.4 1.4M19.1 5l-1.4 1.4"/></svg></span><span>01 · WISSEN VERSTEHEN</span></div>
+            <div class="model-preview-question">Erkläre mir ein schwieriges Thema ganz einfach.</div>
+            <div class="model-preview-answer"><span class="model-preview-orbit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 7v5c0 4.5 3.2 7.7 7.5 9 4.3-1.3 7.5-4.5 7.5-9V7L12 3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></span><div class="model-preview-answer-copy"><strong>LiveOS · Beispielantwort</strong>LiveOS erklärt Schritt für Schritt, ergänzt Beispiele und verbindet neues Wissen mit bereits geprüften Lerninhalten.</div></div>
+          </article>
+          <article class="model-preview-slide" data-model-preview-slide="1" aria-hidden="true">
+            <div class="model-preview-slide-label"><span class="model-preview-slide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg></span><span>02 · PROGRAMMIEREN</span></div>
+            <div class="model-preview-question">Baue mir eine moderne Website mit einem Menü.</div>
+            <div class="model-preview-answer"><span class="model-preview-orbit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></svg></span><div class="model-preview-answer-copy"><strong>LiveOS · Beispielantwort</strong>Qwen entwickelt HTML, CSS und JavaScript und nutzt passende Codebeispiele aus dem LiveOS Knowledge Core.</div></div>
+          </article>
+          <article class="model-preview-slide" data-model-preview-slide="2" aria-hidden="true">
+            <div class="model-preview-slide-label"><span class="model-preview-slide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M19 7h3M20.5 5.5v3"/></svg></span><span>03 · PERSÖNLICHES GEDÄCHTNIS</span></div>
+            <div class="model-preview-question">Woran arbeite ich gerade und was ist mir wichtig?</div>
+            <div class="model-preview-answer"><span class="model-preview-orbit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span><div class="model-preview-answer-copy"><strong>LiveOS · Beispielantwort</strong>LiveOS findet deine bestätigten Erinnerungen und bezieht sie passend in die aktuelle Unterhaltung ein.</div></div>
+          </article>
+          <article class="model-preview-slide" data-model-preview-slide="3" aria-hidden="true">
+            <div class="model-preview-slide-label"><span class="model-preview-slide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M8 10.8h5.6M10.8 8v5.6"/></svg></span><span>04 · RECHERCHE UND QUELLEN</span></div>
+            <div class="model-preview-question">Was gibt es Neues zu diesem Thema?</div>
+            <div class="model-preview-answer"><span class="model-preview-orbit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg></span><div class="model-preview-answer-copy"><strong>LiveOS · Beispielantwort</strong>LiveOS sucht passende Quellen und gibt die Fundstellen an Qwen weiter, das daraus eine verständliche Antwort formuliert.</div></div>
+          </article>
         </div>
-        <p class="model-preview-disclaimer">Animierte Beispielvorschau – noch keine echte Modellantwort.</p>
+        <div class="model-preview-indicators" aria-hidden="true"><span class="is-active"></span><span></span><span></span><span></span></div>
+        <p class="model-preview-disclaimer">Animierte Funktionsvorschau – Beispielinhalte, noch keine echte Modellantwort. Die Funktionen stehen nach erfolgreicher Einrichtung bereit.</p>
       </div>
       <div class="model-setup-tip">
         <strong>Bitte lass dein Gerät eingeschaltet.</strong>
@@ -2652,6 +2681,10 @@
       }
       let modelSetupActive = false;
       let modelSetupWakeLock = null;
+      let modelPreviewTimer = null;
+      let modelPreviewIndex = 0;
+      let modelCacheCheckPromise = null;
+      let modelCacheCheckDone = false;
       const modelSetupScreen = $('#modelSetupScreen');
       const modelSetupStart = $('#modelSetupStart');
       const modelSetupCancel = $('#modelSetupCancel');
@@ -2682,9 +2715,56 @@
         }
       });
 
+      function stopModelPreviewRotation() {
+        if (modelPreviewTimer !== null) window.clearInterval(modelPreviewTimer);
+        modelPreviewTimer = null;
+      }
+      function setModelPreviewSlide(index) {
+        const slides = Array.from(modelSetupScreen?.querySelectorAll('[data-model-preview-slide]') || []);
+        if (!slides.length) return;
+        modelPreviewIndex = ((index % slides.length) + slides.length) % slides.length;
+        slides.forEach((slide, position) => {
+          const active = position === modelPreviewIndex;
+          slide.classList.toggle('is-active', active);
+          slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        modelSetupScreen.querySelectorAll('.model-preview-indicators span').forEach((dot, position) => {
+          dot.classList.toggle('is-active', position === modelPreviewIndex);
+        });
+        const counter = $('#modelPreviewCounter');
+        if (counter) counter.textContent = String(modelPreviewIndex + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+      }
+      function startModelPreviewRotation() {
+        stopModelPreviewRotation();
+        setModelPreviewSlide(modelPreviewIndex);
+        if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+        modelPreviewTimer = window.setInterval(() => {
+          if (!modelSetupScreen || modelSetupScreen.hidden || document.visibilityState !== 'visible') return;
+          setModelPreviewSlide(modelPreviewIndex + 1);
+        }, 3900);
+      }
       function closeModelSetup() {
         if (modelSetupScreen) modelSetupScreen.hidden = true;
+        stopModelPreviewRotation();
         releaseModelSetupWakeLock();
+      }
+      function showModelSetupFailure(detail) {
+        if (!modelSetupScreen || modelSetupScreen.hidden) return;
+        modelSetupActive = false;
+        releaseModelSetupWakeLock();
+        if (modelSetupStatus) modelSetupStatus.textContent = 'Einrichtung konnte nicht abgeschlossen werden';
+        if (modelSetupPercent) modelSetupPercent.textContent = 'Nicht verfügbar';
+        if (modelSetupProgress) modelSetupProgress.setAttribute('aria-valuenow', '0');
+        if (modelSetupProgressFill) {
+          modelSetupProgressFill.style.width = '0';
+          modelSetupProgressFill.classList.remove('is-indeterminate');
+        }
+        if (modelSetupDetail) modelSetupDetail.textContent = String(detail || 'Das Modell konnte auf diesem Gerät nicht gestartet werden.');
+        modelSetupStart.textContent = 'Bitte Fehlerhinweis beachten';
+        modelSetupStart.disabled = true;
+        modelSetupCancel.textContent = 'Schließen';
+        modelSetupCancel.disabled = false;
+        modelSetupCancel.onclick = closeModelSetup;
       }
       function updateModelSetupProgress(state = {}) {
         if (!modelSetupScreen || modelSetupScreen.hidden) return;
@@ -2710,13 +2790,17 @@
           }
         }
       }
-      function showLocalModelSetup({ consentGranted = false } = {}) {
+      function showLocalModelSetup({ consentGranted = false, autoStart = false, modelId = '', modelLabel = '' } = {}) {
         if (!modelSetupScreen || !modelSetupStart || !modelSetupCancel) {
-          return Promise.resolve(consentGranted || window.confirm('Das lokale Free-Modell jetzt herunterladen?'));
+          return Promise.resolve(consentGranted || autoStart || window.confirm('Das lokale Free-Modell jetzt herunterladen?'));
         }
         modelSetupScreen.hidden = false;
         modelSetupActive = false;
-        if (modelSetupStatus) modelSetupStatus.textContent = 'Vorbereitung';
+        modelSetupCancel.textContent = 'Später';
+        modelSetupStart.textContent = consentGranted ? 'Erneut versuchen' : 'Kostenloses Modell herunterladen';
+        modelSetupStart.disabled = false;
+        modelSetupCancel.disabled = false;
+        if (modelSetupStatus) modelSetupStatus.textContent = autoStart ? 'Erste Nachricht erkannt · Einrichtung startet' : 'Vorbereitung';
         if (modelSetupPercent) modelSetupPercent.textContent = 'Wartet';
         if (modelSetupProgress) modelSetupProgress.setAttribute('aria-valuenow', '0');
         if (modelSetupProgressFill) {
@@ -2724,13 +2808,13 @@
           modelSetupProgressFill.classList.remove('is-indeterminate');
         }
         if (modelSetupDetail) {
-          modelSetupDetail.textContent = consentGranted
-            ? 'Die Einrichtung wurde noch nicht abgeschlossen. LiveOS versucht es erneut und verwendet das bereits gewählte Free-Modell.'
-            : 'Das Free-Modell wird passend zur Leistung deines Geräts ausgewählt. Der genaue Fortschritt erscheint, sobald der Download startet.';
+          modelSetupDetail.textContent = autoStart
+            ? 'LiveOS prüft jetzt die Geräteunterstützung und richtet das passende lokale Qwen-Modell ein. Der Fortschritt erscheint, sobald WebLLM den Download meldet.'
+            : modelId
+              ? 'LiveOS prüft den gespeicherten Modellcache für ' + (modelLabel || modelId) + ' und verwendet vorhandene Dateien, wenn sie noch vollständig sind.'
+              : 'Das Free-Modell wird passend zur Leistung deines Geräts ausgewählt. Der genaue Fortschritt erscheint, sobald der Download startet.';
         }
-        modelSetupStart.textContent = consentGranted ? 'Erneut versuchen' : 'Kostenloses Modell herunterladen';
-        modelSetupStart.disabled = false;
-        modelSetupCancel.disabled = false;
+        startModelPreviewRotation();
 
         return new Promise(resolve => {
           let settled = false;
@@ -2741,20 +2825,23 @@
             modelSetupCancel.onclick = null;
             resolve(value);
           };
-          modelSetupStart.onclick = () => {
+          const beginSetup = () => {
             modelSetupActive = true;
             modelSetupStart.disabled = true;
             modelSetupCancel.disabled = true;
-            modelSetupStart.textContent = 'Download wird gestartet …';
-            if (modelSetupStatus) modelSetupStatus.textContent = 'KI wird vorbereitet …';
-            if (modelSetupDetail) modelSetupDetail.textContent = 'Bitte lass LiveOS geöffnet. Der Download und die Einrichtung können beim ersten Start etwas dauern.';
+            modelSetupStart.textContent = 'Einrichtung läuft …';
+            modelSetupCancel.textContent = 'Einrichtung läuft …';
+            if (modelSetupStatus) modelSetupStatus.textContent = 'Lokale KI wird vorbereitet …';
+            if (modelSetupDetail) modelSetupDetail.textContent = 'Bitte lass LiveOS geöffnet und halte dein Gerät möglichst wach. Bereits gespeicherte Dateien werden wiederverwendet; fehlende Modellteile werden jetzt heruntergeladen.';
             void requestModelSetupWakeLock();
             finish(true);
           };
+          modelSetupStart.onclick = beginSetup;
           modelSetupCancel.onclick = () => {
             finish(false);
             closeModelSetup();
           };
+          if (autoStart) window.setTimeout(beginSetup, 120);
         });
       }
 
@@ -2764,7 +2851,8 @@
         const detail = String(state.detail || label);
         aiEngineState = { mode, label, detail };
         if (mode === 'loading') updateModelSetupProgress({ mode, label, detail });
-        if (mode === 'local' || mode === 'unavailable') closeModelSetup();
+        if (mode === 'unavailable' && modelSetupScreen && !modelSetupScreen.hidden) showModelSetupFailure(detail);
+        if (mode === 'local') closeModelSetup();
         const statusPill = $('#aiEngineStatus');
         if (statusPill) {
           statusPill.dataset.mode = mode;
@@ -2854,6 +2942,58 @@
             });
         }
         return await localAIClientPromise;
+      }
+
+      async function refreshLocalModelCacheStatus() {
+        if (modelCacheCheckDone) return;
+        if (modelCacheCheckPromise) return await modelCacheCheckPromise;
+        modelCacheCheckPromise = (async () => {
+          const statusLabel = $('#aiEngineStatusLabel');
+          const statusPill = $('#aiEngineStatus');
+          const connectionCopy = $('#aiConnectionStatus')?.querySelector('span');
+          if (statusLabel) statusLabel.textContent = 'Prüfe Modellinstallation …';
+          if (statusPill) {
+            statusPill.dataset.mode = 'loading';
+            statusPill.title = 'LiveOS prüft beim App-Start, ob das lokale Qwen-Modell bereits im Browser gespeichert ist.';
+          }
+          try {
+            const module = await import('./assets/liveos-local-ai.js');
+            if (typeof module.inspectLocalModelCache !== 'function') throw new Error('Die Modellcache-Prüfung ist nicht verfügbar.');
+            const state = await module.inspectLocalModelCache();
+            if (!document.body.classList.contains('app-authenticated')) return;
+            if (state.cached) {
+              if (statusLabel) statusLabel.textContent = 'Qwen gespeichert';
+              if (statusPill) {
+                statusPill.dataset.mode = 'idle';
+                statusPill.title = (state.label || 'Qwen') + ' ist bereits lokal gespeichert. Beim ersten Senden wird die Geräteunterstützung geprüft und das Modell wiederverwendet.';
+              }
+              if (connectionCopy) connectionCopy.textContent = (state.label || 'Qwen') + ' wurde bereits auf diesem Gerät gespeichert. LiveOS prüft den Cache automatisch und verwendet die Dateien beim nächsten Start wieder. Neue Antworten benötigen weiterhin einen kompatiblen lokalen WebGPU-Grafikprozessor.';
+            } else if (state.checked) {
+              if (statusLabel) statusLabel.textContent = 'Download beim Senden';
+              if (statusPill) {
+                statusPill.dataset.mode = 'idle';
+                statusPill.title = 'Das lokale Qwen-Modell ist noch nicht gespeichert. Die erste gesendete Nachricht startet die Einrichtung.';
+              }
+              if (connectionCopy) connectionCopy.textContent = 'Das lokale Qwen-Modell ist noch nicht gespeichert. Sende deine erste Nachricht: LiveOS öffnet automatisch die Einrichtung, lädt das passende Modell und zeigt den echten Fortschritt. Bereits vorhandene Dateien werden wiederverwendet.';
+            } else {
+              if (statusLabel) statusLabel.textContent = 'Qwen bei Bedarf';
+              if (statusPill) {
+                statusPill.dataset.mode = 'idle';
+                statusPill.title = state.detail || 'LiveOS prüft die lokale Modellinstallation beim ersten Senden erneut.';
+              }
+              if (connectionCopy) connectionCopy.textContent = state.detail || 'LiveOS prüft den lokalen Modellcache beim ersten Senden erneut.';
+            }
+            modelCacheCheckDone = true;
+          } catch (error) {
+            console.info('LiveOS Modellcache-Prüfung wird beim ersten Senden wiederholt:', error?.message || error);
+            if (statusLabel) statusLabel.textContent = 'Qwen bei Bedarf';
+            if (statusPill) {
+              statusPill.dataset.mode = 'idle';
+              statusPill.title = 'Der Modellcache wird beim ersten Senden erneut überprüft.';
+            }
+          }
+        })().finally(() => { modelCacheCheckPromise = null; });
+        return await modelCacheCheckPromise;
       }
 
       const sidebar = $('#sidebar');
@@ -3431,6 +3571,7 @@
         document.body.classList.add('app-authenticated');
         authGate.style.display = 'none';
         hideSplash();
+        void refreshLocalModelCacheStatus();
       }
       function translateAuthError(error) {
         const message = String(error?.message || error || '').toLowerCase();

@@ -2400,7 +2400,7 @@
       </div>
       <div class="setting-group">
         <div class="setting-label">KI-Verbindung</div>
-        <div class="setting-status" id="aiConnectionStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg><span>Qwen antwortet lokal über WebGPU. Bei aktuellen Fragen durchsucht LiveOS zuerst den eigenen Quellenindex und danach öffentliche Webseiten über Web Research. Es wird kein externer KI-Anbieter für Antworten verwendet. Bilder und PDFs werden nicht visuell ausgewertet.</span></div>
+        <div class="setting-status" id="aiConnectionStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg><span>Geprüfte Treffer aus dem lokalen Knowledge Core können direkt ohne Qwen und ohne WebGPU beantwortet werden. Für neue, nicht abgedeckte Antworten nutzt LiveOS das lokal aktive Qwen-Modell über WebGPU. Teacher Pipeline und Web-Recherche bauen den Knowledge Core schrittweise aus. Es gibt keinen externen KI-Chat-Fallback.</span></div>
       </div>
       <div class="modal-actions">
         <button class="text-danger" id="clearChatsBtn" type="button">Alle Unterhaltungen löschen</button>
@@ -2775,10 +2775,10 @@
         const connectionCopy = $('#aiConnectionStatus')?.querySelector('span');
         if (connectionCopy) {
           connectionCopy.textContent = mode === 'local'
-            ? 'Qwen formuliert Antworten lokal auf diesem Gerät. Bei aktuellen Fragen nutzt LiveOS zuerst den eigenen Quellenindex und danach Web Research.'
+            ? 'Geprüfte Knowledge-Core-Treffer können ohne Qwen-Inferenz beantwortet werden. Neue Antworten formuliert Qwen lokal auf diesem Gerät; aktuelle Fragen nutzen den eigenen Quellenindex und danach Web Research.'
             : mode === 'loading' || mode === 'search' || mode === 'unavailable'
               ? detail
-              : 'LiveOS verwendet Qwen ausschließlich lokal. Bei aktuellen Fragen helfen der eigene Suchindex und Web Research; ein externer KI-Anbieter wird nicht verwendet.';
+              : 'LiveOS verwendet den lokalen Knowledge Core für bereits geprüfte Inhalte und Qwen lokal für neue Antworten. Der Teacher-Lernlauf baut geprüfte Wissensbausteine auf; ein externer KI-Chat-Fallback wird nicht verwendet.';
         }
         const typingLabel = document.getElementById('chatTypingLabel');
         if (typingLabel && mode === 'loading') typingLabel.textContent = label;

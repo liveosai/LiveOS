@@ -19,7 +19,17 @@ function normalize(value) {
     .replace(/-/g, " ").replace(/\s+/g, " ").trim();
 }
 const STOP = new Set("aber alle als also am an auch auf aus bei bis das dass dein deine dem den der des die dies diese du durch ein eine einem einen einer eines er es etwas für gegen hat hier ich im in ist ja kein keine können man mehr mein meine mit muss nach nicht noch nur oder sehr sein seine sich sie sind so über um und uns unser unter vom von vor war was weil wenn wer wie wir wird wo zu zum zur the and for with you your this that are was were have has had from".split(" "));
-function tokens(value) { return normalize(value).split(" ").filter(word => word.length > 2 && !STOP.has(word)); }
+function stemWord(word) {
+  if (word.length > 7 && /(ieren|iert|iere)$/.test(word)) return word.replace(/(ieren|iert|iere)$/, "");
+  if (word.length > 6 && /(ern|en|er|es|e|s)$/.test(word)) return word.replace(/(ern|en|er|es|e|s)$/, "");
+  return word;
+}
+function tokens(value) {
+  return normalize(value).split(" ")
+    .filter(word => word.length > 2 && !STOP.has(word))
+    .map(stemWord)
+    .filter(word => word.length > 2);
+}
 function openDatabase() {
   if (databasePromise) return databasePromise;
   databasePromise = new Promise((resolve, reject) => {

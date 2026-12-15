@@ -276,7 +276,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
       setStatus(onStatus, "loading", "Prüfe WebGPU …", "LiveOS prüft, ob Safari diesen Grafikprozessor für die lokale KI freigeben kann.");
       const adapter = await getAdapter();
       assertNotDisposed();
-      const preferredModelId = recoveryModelId || chooseModel(adapter, modelOverride, activePlanTier);
+      const preferredModelId = recoveryModelId || cacheState.modelId || chooseModel(adapter, modelOverride, activePlanTier);
       recoveryModelId = "";
       selectedModel = compatibleModelId(preferredModelId, adapter);
       const requestedModelId = selectedModel;

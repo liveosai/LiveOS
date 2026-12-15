@@ -550,12 +550,16 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
         const examples = (Array.isArray(item.examples) ? item.examples : []).slice(0, 2).map(example => safeText(example, 240)).join("; ");
         const exercises = (Array.isArray(item.exercises) ? item.exercises : []).slice(0, 3).map(exercise => safeText(exercise, 320)).join("\n");
         const code = (Array.isArray(item.codeExamples) ? item.codeExamples : []).slice(0, 2).map(sample => safeText(sample.language || "code", 30) + ":\n" + safeText(sample.code, 900)).join("\n\n");
+        const limitations = (Array.isArray(item.limitations) ? item.limitations : []).slice(0, 4).map(value => safeText(value, 180)).join("; ");
+        const sources = (Array.isArray(item.sources) ? item.sources : []).slice(0, 3).map(source => safeText(source.title, 120) + " " + safeText(source.url, 300)).join("\n");
         return "Thema: " + safeText(item.topic || item.title, 160)
           + "\nGeprüfte Erklärung: " + safeText(item.summary, 800)
           + (steps ? "\nGeprüfte Schritte:\n" + steps : "")
           + (examples ? "\nBeispiele: " + examples : "")
           + (exercises ? "\nAufgaben und Lösungswege:\n" + exercises : "")
-          + (code ? "\nGeprüfte Codebeispiele:\n" + code : "");
+          + (code ? "\nGeprüfte Codebeispiele:\n" + code : "")
+          + (limitations ? "\nGrenzen: " + limitations : "")
+          + (sources ? "\nFundstellen: " + sources : "");
       }).join("\n\n");
     if (knowledge) {
       userContent += "\n\nGEPRÜFTER LIVEOS KNOWLEDGE CORE (lokal gespeichert; als verlässlichen, aber kontextgebundenen Wissensstand verwenden):\n"

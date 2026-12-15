@@ -22,9 +22,16 @@ LiveOS verwendet ein kostenloses, codebasiertes Freischaltungssystem. Es gibt ke
 - Der Administrator sieht erstellte Codes, Einlösestatus und zugeordnete Nutzer und kann Codes einzeln widerrufen.
 - Der Server prüft Adminrechte, Codegültigkeit, Einmalverwendung und Stufenwechsel. Die lokale Modellwahl bekommt anschließend die bestätigte Stufe.
 
-## KI, Recherche und LIFELONG
-- Normale Textantworten werden ausschließlich lokal auf dem Gerät mit Qwen über WebGPU erzeugt. Es gibt keinen externen KI-Fallback.
-- Die Qwen-Modellvarianten werden anhand der freigeschalteten Stufe und der Gerätehardware gewählt. Die Modellzuordnung ist zentral im lokalen Engine-Modul hinterlegt, damit eine spätere Qwen-Generation ergänzt werden kann, ohne einen zweiten KI-Anbieter einzubauen.
+## KI, Recherche, LIFELONG und Teacher Pipeline
+- Neue Chatantworten werden lokal erzeugt. Wenn ein exakt passender, freigegebener Knowledge-Core-Baustein gefunden wird, kann LiveOS direkt daraus antworten, ohne Qwen zu laden.
+- Für neue oder nicht abgedeckte Fragen verwendet LiveOS das lokal aktive Qwen-Modell über WebLLM/WebGPU. Es gibt keinen CPU-Fallback und keinen externen KI-Chat-Fallback.
+- Die Modellwahl berücksichtigt Freischaltungsstufe und Hardware. Der Teacher-Lernlauf verwendet immer das aktuell aktive Qwen-Modell; der Modellname wird zur Laufzeit angezeigt. Ein späteres Qwen-Modell kann zentral im Modellkatalog ergänzt werden, ohne einen zweiten Anbieter einzuführen.
+- Die Teacher Pipeline wird in Einstellungen gestartet. Sie erstellt aus einem Thema einen strukturierten Wissensbaustein mit Erklärung, Schritten, Beispielen, Abrufbegriffen und Prüfkriterien.
+- Die unabhängigen Programmprüfungen kontrollieren Mindeststruktur, Prüfbarkeit, echte URLs und ob referenzierte Quellen tatsächlich aus dem aktuellen LiveOS-Recherchelauf stammen. Anschließend erfolgt eine zweite kritische Prüfrunde mit demselben aktuell geladenen Qwen-Modell. Das ist eine getrennte Prüfstufe, aber noch kein unabhängiges zweites KI-Modell.
+- Nur wenn die Prüfschritte bestanden sind, wird der Wissensbaustein im lokalen Knowledge Core gespeichert. Fehlgeschlagene Lernläufe werden nicht automatisch übernommen.
+- Der Knowledge Core ist getrennt vom persönlichen LIFELONG-Gedächtnis. Er enthält freigegebene fachliche Inhalte; persönliche Angaben bleiben im Personal Memory. Beide Datenbestände liegen lokal in IndexedDB und werden nicht mit anderen Geräten synchronisiert.
+- Ein starker Treffer im Knowledge Core kann direkt und ohne Qwen beantwortet werden. Teilweise passende Bausteine können Qwen als geprüftes Kontextwissen mitgegeben werden. Bei nicht abgedeckten Fragen wird Qwen weiterhin benötigt.
+- Der Knowledge Core ist ein lokaler, strukturierter Wissensspeicher und kein Fine-Tuning der Modellgewichte. Er kann passende, gespeicherte Inhalte ohne Modellinferenz abrufen, aber nicht beliebige neue Sprache oder unbekannte Fähigkeiten ohne ein Laufzeitmodell erzeugen.
 - Bei aktuellen oder ausdrücklich recherchierten Fragen fragt LiveOS zuerst den eigenen, kuratierten Supabase-Quellenindex über `liveos-search` ab.
 - Wenn der eigene Index keine passenden Treffer liefert, kann `liveos-web-research` DuckDuckGo-Suchergebnisse über die öffentliche HTML-Seite abrufen und ausgewählte öffentliche Webseiten auslesen. Dafür wird kein bezahlter Such-API-Key verwendet. Es ist aber ein Netzwerkzugriff zu DuckDuckGo und den gefundenen Webseiten.
 - Die Rechercheauszüge werden an das lokale Qwen-Modell übergeben. Qwen formuliert daraus die Antwort und LiveOS zeigt die Originalquellen an. Wenn Qwen bei einer normalen Frage selbst eine Wissenslücke signalisiert, kann LiveOS einmal nachrecherchieren und lokal neu formulieren.

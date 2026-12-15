@@ -4360,8 +4360,13 @@
                 memories,
                 knowledge:knowledgeMatches
               });
-              citations = (Array.isArray(result.sources) ? result.sources : [])
+              const liveCitations = (Array.isArray(result.sources) ? result.sources : [])
                 .map(source => ({ title:source.title, url:source.url }));
+              const knowledgeCitations = knowledgeMatches.flatMap(row => (Array.isArray(row.item?.sources) ? row.item.sources : []))
+                .map(source => ({ title:source.title, url:source.url }));
+              citations = [...liveCitations, ...knowledgeCitations]
+                .filter((source, index, all) => source.url && all.findIndex(item => item.url === source.url) === index)
+                .slice(0, 12);
               answerText = result.text;
             }
 

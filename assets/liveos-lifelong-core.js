@@ -95,7 +95,12 @@ function requestIsPersonalMemory(value) {
   return /\b(was weißt du über mich|was weisst du über mich|was hast du dir über mich gemerkt|was ist über mich gespeichert|erinnerst du dich an mich|was weißt du noch von mir|was habe ich dir erzählt)\b/i.test(value);
 }
 function getMemoryQuery(value) {
-  return String(value || "").replace(/\b(was weißt du über|was weisst du über|was hast du dir über|erinnerst du dich an|was habe ich dir über)\b/ig, "").replace(/\?+$/, "").trim();
+  return String(value || "")
+    .replace(/^\s*(?:was weißt du über|was weisst du über|was weißt du noch von|was weisst du noch von|was hast du dir über|erinnerst du dich an|was habe ich dir über|was habe ich dir erzählt|was ist über mich gespeichert)\s*/i, "")
+    .replace(/\b(über mich|ueber mich|von mir|an mich|mich|mir|persönlich|personlich)\b/ig, " ")
+    .replace(/\?+$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function openDatabase() {
@@ -321,7 +326,7 @@ export function createLiveOSLifelongCore() {
 
     if (requestIsPersonalMemory(value)) {
       const query = getMemoryQuery(value);
-      const found = query && !/über mich|ueber mich|persönlich|personlich/i.test(query)
+      const found = query
         ? await retrieve(userId, query, 8)
         : (await listMemories(userId)).slice(0, 8).map(memory => ({ memory, score: 0.5 }));
       if (!found.length) {

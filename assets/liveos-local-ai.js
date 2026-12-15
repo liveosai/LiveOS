@@ -693,8 +693,8 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
   function getModelLabel() {
     const id = activeModel || selectedModel;
     if (!id) return "Noch nicht geladen";
-    const version = id.match(/Qwen(\\d+(?:\\.\\d+)?)/i)?.[1] || ACTIVE_MODEL_CATALOG.release;
-    const size = id.match(/(0\\.5B|1\\.5B|3B|4B|7B)/i)?.[1] || id;
+    const version = id.match(/Qwen(\d+(?:\.\d+)?)/i)?.[1] || ACTIVE_MODEL_CATALOG.release;
+    const size = id.match(/(0\.5B|1\.5B|3B|4B|7B)/i)?.[1] || id;
     return "Qwen " + version + " · " + size;
   }
 

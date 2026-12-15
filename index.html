@@ -4376,8 +4376,8 @@
 
             try {
               knowledgeCore = await getKnowledgeCore();
-              if (!attachments.length && !timeSensitiveQuestion) {
-                directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
+              if (!timeSensitiveQuestion) {
+                if (!attachments.length) directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
                 if (directKnowledge) {
                   // Give the exact verified card to Qwen whenever it needs to compose or personalize.
                   knowledgeMatches = [directKnowledge];

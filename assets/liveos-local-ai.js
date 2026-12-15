@@ -21,8 +21,8 @@ const MICRO_MODEL = ACTIVE_MODEL_CATALOG.variants.mobile;
 const LARGE_MODEL = ACTIVE_MODEL_CATALOG.variants.large;
 const CONSENT_KEY = "liveos-local-model-consent-v1";
 const MODEL_READY_KEY = "liveos-local-model-ready-v1";
-const SEARCH_INTENT = /\\b(aktuell|aktuelle|aktuellen|aktueller|heute|gestern|morgen|neueste|neuesten|neuester|jetzt|momentan|derzeit|preis|preise|öffnung|öffnungszeiten|stand|news|nachrichten|wetter|such|suche|recherch|quelle|quellen|internet|website|webseite|gesetz|regelung|präsident|minister|chef|vorstand|kurs|wechselkurs|verfügbarkeit|spielplan|ergebnis|version|update|veröffentlich|markt|wahl|regierung|börsenkurs|termin|fahrplan|flugstatus)\\b|\\b(wer ist aktuell|wie steht es aktuell|was ist heute passiert|neueste nachrichten)\\b/i;
-const UNCERTAINTY_PATTERN = /\\b(ich weiß (es )?nicht|ich weiss (es )?nicht|ich kann.{0,45}nicht.{0,25}(beantworten|sicher sagen|verifizieren|bestätigen)|mir liegen.{0,40}(keine|nicht genug) informationen|ich bin mir nicht sicher|mein wissen reicht nicht|keine zuverlässige aussage|keine verlässliche aussage|keine verlässliche antwort|keine zuverlässige antwort|kann ich nicht verlässlich sagen|ich kann nicht bestätigen|das kann ich nicht verifizieren|darüber habe ich keine aktuellen informationen)\\b/i;
+const SEARCH_INTENT = /\b(aktuell|aktuelle|aktuellen|aktueller|heute|gestern|morgen|neueste|neuesten|neuester|jetzt|momentan|derzeit|preis|preise|öffnung|öffnungszeiten|stand|news|nachrichten|wetter|such|suche|recherch|quelle|quellen|internet|website|webseite|gesetz|regelung|präsident|minister|chef|vorstand|kurs|wechselkurs|verfügbarkeit|spielplan|ergebnis|version|update|veröffentlich|markt|wahl|regierung|börsenkurs|termin|fahrplan|flugstatus)\b|\b(wer ist aktuell|wie steht es aktuell|was ist heute passiert|neueste nachrichten)\b/i;
+const UNCERTAINTY_PATTERN = /\b(ich weiß (es )?nicht|ich weiss (es )?nicht|ich kann.{0,45}nicht.{0,25}(beantworten|sicher sagen|verifizieren|bestätigen)|mir liegen.{0,40}(keine|nicht genug) informationen|ich bin mir nicht sicher|mein wissen reicht nicht|keine zuverlässige aussage|keine verlässliche aussage|keine verlässliche antwort|keine zuverlässige antwort|kann ich nicht verlässlich sagen|ich kann nicht bestätigen|das kann ich nicht verifizieren|darüber habe ich keine aktuellen informationen)\b/i;
 const SYSTEM_INSTRUCTION = [
   "Du bist LiveOS, eine persönliche, zuverlässige Allzweck-KI.",
   "Antworte in der Sprache des Nutzers, normalerweise auf Deutsch.",
@@ -426,7 +426,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
         if (parsed.protocol === "https:" || parsed.protocol === "http:") url = parsed.href;
       } catch { /* Unsafe source URLs are ignored. */ }
       let hostname = "";
-      try { hostname = new URL(url).hostname.replace(/^www\\./i, ""); } catch {}
+      try { hostname = new URL(url).hostname.replace(/^www\./i, ""); } catch {}
       const summary = provider === "web-research"
         ? (item.content || item.snippet || item.description || item.summary || "")
         : (item.summary || "");

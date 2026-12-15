@@ -78,6 +78,13 @@ function sanitizeList(value, maxItems = 8, maxLength = 500) {
   if (!Array.isArray(value)) return [];
   return value.slice(0, maxItems).map(item => cleanText(typeof item === "string" ? item : item?.text || item?.description || "", maxLength)).filter(Boolean);
 }
+function sanitizeCodeExamples(value) {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 5).map(item => ({
+    language: cleanText(item?.language || "text", 40).toLowerCase(),
+    code: cleanText(item?.code || item?.text || "", 6000)
+  })).filter(item => item.code.length >= 5);
+}
 function similarity(query, item) {
   const queryTokens = [...new Set(tokens(query))];
   if (!queryTokens.length) return 0;
@@ -125,6 +132,8 @@ export function createLiveOSKnowledgeCore() {
   function formatAnswer(item) {
     const parts = [item.summary];
     if (item.steps?.length) parts.push("Vorgehen:\n" + item.steps.map((step, index) => (index + 1) + ". " + step).join("\n"));
+    if (item.exercises?.length) parts.push("Aufgaben und Lösungswege:\n" + item.exercises.map(value => "• " + value).join("\n"));
+    if (item.codeExamples?.length) parts.push("Codebeispiele:\n" + item.codeExamples.map(sample => "«" + sample.language + "»\n" + sample.code).join("\n\n"));
     if (item.examples?.length) {
       parts.push("Beispiele:\n" + item.examples.map(example => typeof example === "string" ? "• " + example : "• " + [example.input, example.output].filter(Boolean).join(" → ")).join("\n"));
     }
@@ -152,10 +161,12 @@ export function createLiveOSKnowledgeCore() {
     const summary = cleanText(artifact.summary, 1800);
     const steps = sanitizeList(artifact.steps, 10, 650);
     const examples = sanitizeList(artifact.examples, 5, 650);
+    const exercises = sanitizeList(artifact.exercises, 6, 800);
+    const codeExamples = sanitizeCodeExamples(artifact.codeExamples);
     const triggers = sanitizeList(artifact.triggers, 14, 100);
     const limitations = sanitizeList(artifact.limitations, 8, 400);
     const testPlan = sanitizeList(artifact.testPlan, 8, 400);
-    if (!title || !topic || summary.length < 60 || steps.length < 2 || examples.length < 1 || triggers.length < 2 || testPlan.length < 2) {
+    if (!title || !topic || summary.length < 60 || steps.length < 2 || examples.length < 1 || exercises.length < 1 || triggers.length < 2 || testPlan.length < 2) {
       throw new Error("Der Wissensbaustein erfüllt die Mindestanforderungen an Struktur, Beispiele und Prüfkriterien nicht.");
     }
     const now = nowISO();
@@ -164,7 +175,7 @@ export function createLiveOSKnowledgeCore() {
     const record = {
       id: existing?.id || makeId(),
       userId: owner,
-      title, topic, summary, steps, examples, triggers, limitations, testPlan, tags, sources,
+      title, topic, summary, steps, examples, exercises, codeExamples, triggers, limitations, testPlan, tags, sources,
       status: "verified",
       teacherModel: cleanText(artifact.teacherModel || "Aktives LiveOS-Modell", 160),
       reviewerModel: cleanText(verification.reviewerModel || "LiveOS Prüfmodul", 160),

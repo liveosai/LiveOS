@@ -1,4 +1,15 @@
-const ALLOWED_ORIGINS = new Set(["https://urlaub-assistent.github.io","https://liveos.github.io","https://urlaub-assistent.netlify.app","https://liveosai.github.io"]);
+const ALLOWED_ORIGINS = new Set([
+  "https://urlaub-assistent.github.io",
+  "https://liveos.github.io",
+  "https://urlaub-assistent.netlify.app",
+  "https://liveosai.github.io",
+  "http://localhost:3000",
+  "http://localhost:5173",
+  "http://localhost:5500",
+  "http://127.0.0.1:3000",
+  "http://127.0.0.1:5173",
+  "http://127.0.0.1:5500",
+]);
 const rateState = new Map<string,{start:number;count:number}>();
 const WINDOW_MS = 5 * 60 * 1000;
 function readSecretMap(raw:string|undefined){

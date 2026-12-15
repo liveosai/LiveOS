@@ -42,11 +42,12 @@ function runIndependentChecks(artifact, sources) {
   add("Beispiel vorhanden", artifact.examples.length >= 1, "Mindestens ein konkretes Beispiel muss enthalten sein.");
   add("Programmier-/Übungsaufgabe vorhanden", artifact.exercises.length >= 1, "Mindestens eine Aufgabe mit Lösungsweg muss vorhanden sein.");
   const programmingTopic = /\b(programm|javascript|python|html|css|code|skript|funktion|algorithmus|software)\b/i.test(artifact.topic);
-  const syntaxChecks = artifact.codeExamples.filter(sample => sample.language.toLowerCase() === "javascript" || sample.language.toLowerCase() === "js").map(sample => {
+  const javascriptSamples = artifact.codeExamples.filter(sample => ["javascript","js"].includes(sample.language.toLowerCase()));
+  const syntaxChecks = javascriptSamples.map(sample => {
     try { new Function(sample.code); return true; } catch { return false; }
   });
-  const codeCheckPassed = !programmingTopic || (artifact.codeExamples.length > 0 && syntaxChecks.length > 0 && syntaxChecks.every(Boolean));
-  add("Codebeispiel und JavaScript-Syntax", codeCheckPassed, "Bei Programmier-Themen muss Code vorhanden sein; JavaScript-Beispiele werden auf Syntax geprüft, aber nicht ausgeführt.");
+  const codeCheckPassed = !programmingTopic || (artifact.codeExamples.length > 0 && syntaxChecks.every(Boolean));
+  add("Codebeispiel und JavaScript-Syntax", codeCheckPassed, "Bei Programmier-Themen muss ein Codebeispiel vorhanden sein. Vorhandene JavaScript-Beispiele werden auf Syntax geprüft, aber niemals ausgeführt; andere Sprachen benötigen weiterhin eine spätere passende Testumgebung.");
   add("Abrufbegriffe vorhanden", artifact.triggers.length >= 2, "Mindestens zwei Begriffe müssen den späteren Wissensabruf ermöglichen.");
   add("Prüfkriterien vorhanden", artifact.testPlan.length >= 2, "Mindestens zwei konkrete Prüfkriterien müssen angegeben sein.");
   const validSourceRefs = artifact.sourceRefs.filter(index => index >= 1 && index <= sources.length);

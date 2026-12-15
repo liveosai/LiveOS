@@ -41,7 +41,7 @@ LiveOS verwendet ein kostenloses, codebasiertes Freischaltungssystem. Es gibt ke
 - `liveos-search`: eigener Quellenindex mit geschützter Suche und synchronisierten RSS-/Atom-Quellen. Wird als erste Recherchequelle verwendet.
 - `liveos-web-research`: browserauthentifizierte Web-Recherche ohne bezahlten Such-API-Key; wird nur verwendet, wenn der eigene Quellenindex keine passenden Treffer liefert.
 - `liveos-openrouter`: nimmt keine KI-Anfragen mehr an und antwortet mit HTTP 410 (`LOCAL_ONLY_MODE`).
-- `liveos-chat`: weist neue KI-Anfragen ebenfalls mit HTTP 410 zurück. Nur das Löschen bereits vorhandener externer Gemini-Sitzungen bleibt aus Datenschutzgründen möglich.
+- `liveos-chat`: Legacy-Backend für alte externe Chat-Sitzungen. Neue KI-Anfragen werden mit HTTP 410 zurückgewiesen; die öffentliche LiveOS-Chatoberfläche ruft diese Funktion nicht mehr auf.
 
 ## Datenschutz und Betrieb
 - Chatnachrichten werden weiterhin im privaten LiveOS-Konto synchronisiert. Die Kontosynchronisierung und der Suchindex benötigen Internetzugang.

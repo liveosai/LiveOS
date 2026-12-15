@@ -1,2 +1,5 @@
 [functions.liveos-web-research]
 verify_jwt = false
+
+[functions.liveos-search]
+verify_jwt = false

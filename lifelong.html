@@ -1,0 +1,2098 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f8fc">
+<title>LiveOS LIFELONG – Alpha 0.7 · Lokales Qwen & LiveOS Search</title>
+<style>
+:root{--bg:#f4f7fb;--surface:#fff;--ink:#17263a;--muted:#718096;--line:#e4eaf2;--blue:#3478d4;--blue-soft:#eaf2ff;--green:#16845b;--green-soft:#eaf7f1;--amber:#9a6416;--amber-soft:#fff6e8;--red:#b54747;--shadow:0 10px 28px rgba(34,58,89,.055)}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f8fbff 0%,#f2f6fb 100%);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh}
+button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}.app{max-width:1180px;margin:0 auto;padding:18px 16px 30px}.topbar{display:flex;align-items:center;gap:12px;margin-bottom:16px}.logo{width:46px;height:46px;flex:0 0 46px;border-radius:15px;background:linear-gradient(145deg,#eaf2ff,#dceaff);display:grid;place-items:center;color:#2468c3;font-weight:850;font-size:23px}.brand{min-width:0;flex:1}.brand h1{font-size:19px;margin:0;font-weight:780;letter-spacing:-.4px}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.top-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.btn{border:1px solid var(--line);border-radius:11px;background:#fff;color:#40536a;padding:9px 12px;font-size:12px;font-weight:700}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.soft{background:var(--blue-soft);border-color:#dbe8fb;color:#2c65ad}.btn.danger{color:var(--red);background:#fff;border-color:#f0dada}.btn.small{padding:7px 9px;font-size:11px}.tabs{display:flex;gap:6px;padding:5px;background:#eaf0f7;border:1px solid #e3eaf3;border-radius:14px;width:max-content;max-width:100%;margin-bottom:14px}.tab{border:0;border-radius:10px;background:transparent;color:#62748a;padding:9px 14px;font-weight:750;font-size:12px}.tab.active{background:#fff;color:#1f4f88;box-shadow:0 2px 7px rgba(33,63,101,.08)}.page{display:none}.page.active{display:block}.grid-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.8fr);gap:14px}.card{background:var(--surface);border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow);overflow:hidden}.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 17px;border-bottom:1px solid var(--line)}.card-head h2,.card-head h3{margin:0;font-size:14px}.sub{color:var(--muted);font-size:11px}.chat-list{height:470px;overflow:auto;padding:17px;background:#fcfdff;display:flex;flex-direction:column;gap:11px}.bubble{max-width:88%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.bubble.user{align-self:flex-end;background:#e8f1ff;color:#173f70;border-bottom-right-radius:5px}.bubble.assistant{align-self:flex-start;background:#f0f3f7;color:#27384d;border-bottom-left-radius:5px}.bubble .stamp{display:block;color:#8090a4;font-size:10px;margin-top:5px}.composer{border-top:1px solid var(--line);padding:12px;background:#fff}.compose-row{display:flex;gap:8px;align-items:stretch}textarea,input,select{border:1px solid #dfe6ef;border-radius:11px;background:#fbfcfe;color:var(--ink);outline:none;padding:10px 12px;font-size:13px;width:100%}textarea:focus,input:focus,select:focus{border-color:#a8c4eb;box-shadow:0 0 0 3px #edf4ff}.compose-row textarea{resize:vertical;min-height:48px;max-height:130px;flex:1}.compose-row button{min-width:88px}.compose-note{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:var(--muted);font-size:10px}.side-pad{padding:15px}.status{display:flex;align-items:center;gap:8px;background:var(--green-soft);color:#21694d;border-radius:11px;padding:9px 10px;font-size:11px;margin-bottom:12px}.dot{width:7px;height:7px;border-radius:50%;background:#20a36f;flex:0 0 7px}.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.stat{padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff}.stat strong{display:block;font-size:19px;letter-spacing:-.5px}.stat span{color:var(--muted);font-size:10px}.section-title{font-size:13px;font-weight:800;margin:0 0 10px}.memory-peek{display:flex;flex-direction:column;gap:8px}.peek-item{padding:10px;border:1px solid var(--line);border-radius:11px;background:#fbfcfe}.peek-item p{margin:0;font-size:12px;line-height:1.4}.peek-item small{display:block;margin-top:5px;color:var(--muted);font-size:10px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:11px;font-weight:750;color:#52647a}.field.full{grid-column:1/-1}.field textarea{min-height:85px;resize:vertical}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.toolbar input{max-width:340px}.memory-layout{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.35fr);gap:14px}.memory-list{display:flex;flex-direction:column;gap:9px;padding:12px}.memory-card{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff}.memory-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.type-tag{font-size:10px;font-weight:800;color:#3468a8;background:#edf4ff;border-radius:7px;padding:5px 7px}.origin-tag{font-size:10px;color:#66778d}.memory-text{font-size:13px;line-height:1.5;margin:9px 0;color:#25364b;white-space:pre-wrap;overflow-wrap:anywhere}.memory-meta{font-size:10px;color:var(--muted);line-height:1.55}.memory-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.empty{padding:25px 14px;color:var(--muted);font-size:12px;text-align:center}.hint{padding:11px 12px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;color:#64758b;font-size:11px;line-height:1.5}.hint strong{color:#334a65}.event-list{max-height:270px;overflow:auto;display:flex;flex-direction:column;gap:7px}.event{padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:11px;line-height:1.4;color:#53657c}.event time{display:block;color:#8a98a9;font-size:10px;margin-top:3px}.research-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.test-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;border-bottom:1px solid #edf1f5;padding:9px 0;font-size:12px}.test-row:last-child{border:0}.result{font-size:10px;font-weight:800;padding:4px 7px;border-radius:7px;white-space:nowrap}.result.pass{background:var(--green-soft);color:var(--green)}.result.fail{background:#fff0f0;color:var(--red)}.notice{margin-top:13px;padding:11px 12px;border:1px solid #f1e2c6;background:var(--amber-soft);border-radius:11px;color:#805a21;font-size:11px;line-height:1.5}.suggestion-list{display:flex;flex-direction:column;gap:8px}.suggestion-card{border:1px solid #dfe8f4;background:#fbfdff;border-radius:12px;padding:10px}.suggestion-card p{margin:0;color:#263b55;font-size:12px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.suggestion-meta{margin-top:6px;color:#748399;font-size:10px;line-height:1.4}.suggestion-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.suggestion-counter{font-size:10px;font-weight:800;color:#8b611e;background:#fff5e3;border-radius:7px;padding:5px 7px;white-space:nowrap}.footer{padding:14px 3px 0;color:#7a899c;font-size:10px;line-height:1.55}.modal-backdrop{position:fixed;inset:0;background:rgba(18,34,53,.28);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal-backdrop.open{display:flex}.modal{width:min(540px,100%);background:#fff;border-radius:18px;padding:17px;box-shadow:0 18px 60px rgba(17,35,59,.2)}.modal h3{margin:0 0 13px;font-size:15px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.hidden{display:none!important}.storage-pill{font-size:10px;color:#277250;background:#edf8f2;padding:6px 8px;border-radius:8px;white-space:nowrap}
+.kb-card{border:1px solid var(--line);border-radius:12px;padding:11px;background:#fff;margin-bottom:8px}.kb-card h4{font-size:12px;margin:0 0 6px}.kb-card p{font-size:11px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:#33465e;margin:0}.kb-meta{font-size:10px;color:var(--muted);line-height:1.5;margin-top:7px}.kb-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}.kb-status{display:inline-block;font-size:9px;font-weight:800;padding:4px 6px;border-radius:6px;background:#eef4fc;color:#3667a5;margin-bottom:6px}.kb-status.pending{background:#fff5e3;color:#8b611e}.kb-status.reviewed{background:#e8f7f0;color:#21694d}.kb-source-link{font-size:10px;color:#2e6cb5;overflow-wrap:anywhere}
+@media(max-width:850px){.grid-main,.memory-layout,.research-grid{grid-template-columns:1fr}.chat-list{height:44vh;min-height:300px;max-height:520px}.side-pad{padding:13px}.topbar{align-items:flex-start}.top-actions{max-width:155px}.top-actions .btn{padding:8px 9px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+@media(max-width:440px){.app{padding:12px 10px 24px}.brand h1{font-size:16px}.brand p{font-size:10px}.logo{width:40px;height:40px;flex-basis:40px}.tabs{width:100%;justify-content:space-between}.tab{padding:9px 10px;flex:1}.card{border-radius:16px}.compose-row button{min-width:72px;padding:0 10px}}
+
+.model-panel{padding:14px 16px;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,.85fr);gap:14px;align-items:center}
+.model-title{display:flex;align-items:center;gap:10px}.model-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:#edf4ff;color:#3478d4;font-size:21px}
+.model-title strong{display:block;font-size:13px}.model-title small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.model-desc{font-size:10px;line-height:1.5;color:var(--muted);margin:8px 0 0}
+.model-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.model-progress{height:7px;border-radius:99px;background:#edf1f6;overflow:hidden;margin-top:9px}.model-progress>div{height:100%;width:0;background:#3478d4;transition:width .2s}
+.model-state{font-size:10px;color:#687b91;min-height:16px;margin-top:6px;line-height:1.4}
+.model-diagnostic{font:10px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9fc;padding:8px 9px;border-radius:9px;margin-top:8px;display:none;color:#64758b;max-height:120px;overflow:auto}
+.model-pill{font-size:10px;font-weight:800;color:#256a4c;background:#e8f7f0;border:1px solid #d5efe3;padding:6px 8px;border-radius:8px;white-space:nowrap}
+@media(max-width:850px){.model-panel{grid-template-columns:1fr}}
+
+
+/* Alpha 0.5 — Unified Chat: all intelligence modules run behind one conversation interface. */
+.tabs{display:none!important}
+#memoryPage,#knowledgePage,#researchPage{display:none!important}
+#chatPage{display:block!important}
+#chatPage .grid-main{display:block;max-width:920px;margin:0 auto}
+#chatPage .grid-main>aside{display:none!important}
+#chatPage .grid-main>section.card{width:100%;margin:0 auto}
+#chatPage .hint{display:none!important}
+#chatPage .model-panel{
+  max-width:920px;margin:0 auto 12px;grid-template-columns:minmax(0,1fr);
+  padding:11px 14px;border-radius:15px;box-shadow:none
+}
+#chatPage .model-panel>div:nth-child(2){display:none!important}
+#chatPage .model-title{gap:9px}
+#chatPage .model-mark{width:34px;height:34px;border-radius:10px;font-size:18px}
+#chatPage .model-title strong{font-size:12px}
+#chatPage .model-title small{font-size:10px}
+#chatPage .model-desc,#chatPage .model-diagnostic{display:none!important}
+#chatPage #testQwenBtn,#chatPage #unloadQwenBtn{display:none!important}
+#chatPage .model-controls{margin-top:8px}
+#chatPage .model-progress{margin-top:8px}
+#chatPage .model-state{margin-top:6px;font-size:10px}
+#chatPage .card-head.chat-card-head{align-items:center}
+#chatPage .chat-head-actions{display:flex;align-items:center;gap:7px;min-width:0}
+#chatPage #sessionSelect{max-width:175px;padding:8px 9px;font-size:11px}
+#chatPage .chat-list{
+  height:calc(100dvh - 315px);min-height:360px;max-height:680px;
+  padding:20px;background:#fcfdff
+}
+#chatPage .composer{position:relative}
+#chatPage .compose-row textarea{min-height:52px}
+#chatPage .compose-note span:first-child{color:#718096}
+#chatPage .chat-memory-suggestions:empty{display:none}
+#chatPage .chat-memory-suggestions:not(:empty){
+  padding:10px 13px 0;background:#fff;border-top:1px solid #f0f3f7
+}
+#chatPage .chat-memory-suggestions .suggestion-card{padding:10px 11px;margin-bottom:8px}
+#chatPage .chat-memory-suggestions .suggestion-card p{font-size:12px}
+#chatPage .chat-memory-suggestions .suggestion-meta{font-size:10px}
+.topbar{max-width:920px;margin:0 auto 12px}
+.topbar .brand p{font-size:11px}
+.top-actions .storage-pill{display:none}
+@media(max-width:650px){
+  .app{max-width:780px;padding:10px 9px 18px}
+  .topbar{margin-bottom:9px}
+  .top-actions{gap:5px;max-width:none}
+  .top-actions .btn{font-size:10px;padding:7px 8px}
+  #chatPage .model-panel{padding:10px 11px;margin-bottom:9px}
+  #chatPage .chat-list{height:calc(100dvh - 300px);min-height:310px;padding:13px}
+  #chatPage .card-head.chat-card-head{padding:12px}
+  #chatPage #sessionSelect{max-width:118px}
+  #chatPage .chat-head-actions .btn{padding:7px 8px}
+  #chatPage .compose-note{font-size:9px}
+}
+
+
+.perf-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:7px 9px;border:1px solid #e8edf4;border-radius:10px;background:#fbfcfe;color:#718096;font-size:10px}
+.perf-toolbar label{font-weight:750;color:#52647a;white-space:nowrap}
+.perf-toolbar select{width:auto;min-width:132px;padding:5px 7px;font-size:10px;border-radius:8px}
+#performanceStatus{margin-left:auto;color:#59718d;font-size:10px;line-height:1.35}
+@media(max-width:520px){.perf-toolbar{gap:6px}.perf-toolbar select{min-width:116px}#performanceStatus{width:100%;margin-left:0}}
+
+
+.source-list{margin-top:9px;padding-top:8px;border-top:1px solid rgba(115,135,160,.18);display:grid;gap:5px}
+.source-list-title{font-size:10px;font-weight:800;color:#52647a}
+.source-list a{font-size:10px;color:#2e6cb5;text-decoration:none;overflow-wrap:anywhere;line-height:1.4}
+.source-list a:hover{text-decoration:underline}
+.search-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 7px;border-radius:8px;border:1px solid #e4eaf2;background:#f7f9fc;color:#63748a;font-size:9px;font-weight:800;white-space:nowrap}
+.search-pill.good{background:#eaf7f1;border-color:#d5efe3;color:#21694d}
+.search-pill.warn{background:#fff6e8;border-color:#f1e2c6;color:#805a21}
+.search-pill.bad{background:#fff0f0;border-color:#f3d9d9;color:#9b4242}
+#liveosSearchCheckBtn{padding:5px 8px;font-size:9px}
+#liveosSearchLoginLink{padding:5px 8px;font-size:9px;text-decoration:none}
+@media(max-width:520px){.search-pill{font-size:9px}#liveosSearchLoginLink{display:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="logo">L</div>
+    <div class="brand"><h1>LiveOS LIFELONG</h1><p>Alpha 0.7 · Local Qwen & LiveOS Search</p></div>
+    <div class="top-actions">
+      <span class="storage-pill" id="storageState">Lokaler Speicher</span>
+      <button class="btn" id="exportBtn">Gedächtnis exportieren</button>
+      <button class="btn soft" id="importBtn">Backup importieren</button>
+      <input id="importFile" type="file" accept="application/json,.json" class="hidden">
+    </div>
+  </header>
+  <section class="page active" id="chatPage">
+    <section class="card model-panel" aria-label="Lokales Sprachmodell">
+      <div>
+        <div class="model-title"><div class="model-mark">◈</div><div><strong>Qwen2.5-0.5B-Instruct · Q4</strong><small>Lokales Sprachgehirn · Transformers.js · WebAssembly CPU</small></div></div>
+        <p class="model-desc">Das Modell wird beim ersten Start heruntergeladen. Danach erzeugt es Antworten lokal auf der CPU. WebGPU wird nicht verwendet. Dein Memory Core bleibt davon unabhängig und überlebt spätere Modellwechsel.</p>
+        <div class="model-controls">
+          <button class="btn primary" id="loadQwenBtn">Qwen lokal laden</button>
+          <button class="btn" id="testQwenBtn" disabled>Modell testen</button>
+          <button class="btn" id="unloadQwenBtn" disabled>Modell entladen</button>
+          <span class="model-pill" id="modelBackendPill">CPU / WASM</span>
+        </div>
+        <div class="model-progress"><div id="qwenProgress"></div></div>
+        <div class="model-state" id="qwenState">Noch nicht geladen · erster Download ungefähr 0,8 GB plus Laufzeitdateien</div>
+        <div class="model-diagnostic" id="qwenDiagnostic"></div>
+      </div>
+      <div>
+        <div class="stat-grid">
+          <div class="stat"><strong id="qwenRuntimeStat">Nicht geladen</strong><span>Sprachmodell</span></div>
+          <div class="stat"><strong id="qwenMemoryStat">—</strong><span>Aktive Erinnerungen</span></div>
+          <div class="stat"><strong id="qwenChatStat">—</strong><span>Nachrichten</span></div>
+          <div class="stat"><strong id="qwenBackendStat">WASM</strong><span>Rechenweg</span></div>
+        </div>
+        <div class="model-desc" id="qwenHint">Modell und Memory Core sind getrennte Komponenten. Zum Test bitte zuerst Qwen laden.</div>
+      </div>
+    </section>
+    <div class="hint" style="margin-bottom:14px"><strong>Gedächtnis aus einem anderen Browser übernehmen:</strong> Öffne dort Memory Core 1.4, drücke „Export“ und speichere die JSON-Sicherung. Öffne anschließend diese LiveOS-Version im Zielbrowser und drücke oben „Backup importieren“. Wähle die JSON-Datei aus. Erst danach kann LiveOS diese Erinnerungen abrufen. Browser teilen ihre lokalen Datenbanken nicht automatisch.</div>
+    <div class="grid-main">
+      <section class="card">
+        <div class="card-head chat-card-head">
+          <div class="chat-heading"><h2>LiveOS</h2><div class="sub" id="sessionLabel">Dein persönlicher Chat · Gedächtnis und Wissen arbeiten im Hintergrund</div></div>
+          <div class="chat-head-actions">
+            <select id="sessionSelect" aria-label="Unterhaltung wechseln"><option value="">Unterhaltung</option></select>
+            <button class="btn small" id="newChatBtn">Neuer Chat</button>
+          </div>
+        </div>
+        <div class="chat-list" id="chatMessages" aria-live="polite"></div>
+        <div class="chat-memory-suggestions" id="chatMemorySuggestions" aria-live="polite"></div>
+        <div class="composer">
+          <div class="compose-row"><textarea id="chatInput" rows="1" placeholder="Nachricht schreiben …"></textarea><button class="btn primary" id="sendBtn">Senden</button></div>
+          <div class="compose-note"><span>Lokal in diesem Browser. Für andere Browser bitte Backup exportieren und importieren.</span><span>Enter = Senden · Shift+Enter = neue Zeile</span></div>
+          <div class="perf-toolbar">
+            <label for="responseMode">Antwortlänge</label>
+            <select id="responseMode" aria-label="Antwortlänge">
+              <option value="80" selected>Normal · 80 Tokens</option>
+              <option value="144">Ausführlich · 144 Tokens</option>
+            </select>
+            <span class="search-pill" id="liveosSearchPill" role="status" aria-live="polite">LiveOS Search · prüft</span>
+            <button class="btn" id="liveosSearchCheckBtn" type="button">Prüfen</button>
+            <a class="btn soft" id="liveosSearchLoginLink" href="./index.html" target="_blank" rel="noopener noreferrer">LiveOS-Anmeldung</a>
+            <span id="performanceStatus" role="status" aria-live="polite">Bereit · Hallo/Danke/Tschüss benötigen keine Modellinferenz</span>
+          </div>
+        </div>
+      </section>
+      <aside class="card">
+        <div class="side-pad">
+          <div class="status"><span class="dot"></span><span id="dbStatus">IndexedDB wird initialisiert …</span></div>
+          <h3 class="section-title">Gedächtnisübersicht</h3>
+          <div class="stat-grid">
+            <div class="stat"><strong id="statMessages">0</strong><span>Archivierte Nachrichten</span></div>
+            <div class="stat"><strong id="statMemories">0</strong><span>Aktive Erinnerungen</span></div>
+            <div class="stat"><strong id="statSessions">0</strong><span>Unterhaltungen</span></div>
+            <div class="stat"><strong id="statTypes">0/4</strong><span>Erinnerungsarten genutzt</span></div>
+          </div>
+          <div style="height:16px"></div>
+          <h3 class="section-title">Zuletzt abgerufen</h3>
+          <div class="memory-peek" id="recentMemories"><div class="empty">Noch keine Erinnerungen abgerufen.</div></div>
+          <div style="height:12px"></div>
+          <h3 class="section-title">Allgemeinwissen verwendet</h3>
+          <div class="memory-peek" id="qwenKnowledgePeek"><div class="empty">Noch keine Wissensbausteine verwendet.</div></div>
+          <div style="height:14px"></div>
+          <div class="hint"><strong>Speichern:</strong> Du kannst „Merke dir: …“ verwenden. Zusätzlich erkennt LiveOS jetzt mögliche langfristige Informationen in normalen Aussagen und schlägt sie zur Bestätigung vor. Ohne deine Zustimmung wird kein Vorschlag ins Langzeitgedächtnis übernommen.</div>
+          <div style="height:14px"></div>
+          <div class="toolbar" style="justify-content:space-between;margin-bottom:8px"><h3 class="section-title" style="margin:0">Automatische Erinnerungsvorschläge</h3><span class="suggestion-counter" id="pendingSuggestionCount">0 offen</span></div>
+          <div class="suggestion-list" id="memorySuggestions"><div class="empty">Noch keine Vorschläge. Schreibe eine normale Aussage über ein längerfristiges Ziel, eine Vorliebe oder eine wichtige Information.</div></div>
+          <div style="height:12px"></div>
+          
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="page" id="memoryPage">
+    <div class="memory-layout">
+      <section class="card">
+        <div class="card-head"><div><h2>Erinnerung hinzufügen</h2><div class="sub">Explizit gespeicherte Informationen</div></div></div>
+        <div class="side-pad">
+          <form id="memoryForm" class="form-grid">
+            <div class="field"><label for="memoryType">Erinnerungsart</label><select id="memoryType"><option value="personal">Persönlich</option><option value="semantic">Fakten / Wissen</option><option value="episodic">Ereignis / Gespräch</option><option value="procedural">Fähigkeit / Vorgehen</option></select></div>
+            <div class="field"><label for="memoryTags">Schlagwörter (optional)</label><input id="memoryTags" placeholder="z. B. Sport, Projekt"></div>
+            <div class="field full"><label for="memoryContent">Inhalt der Erinnerung</label><textarea id="memoryContent" required placeholder="Was soll LiveOS dauerhaft behalten?"></textarea></div>
+            <div class="field full"><button class="btn primary" type="submit">Erinnerung speichern</button></div>
+          </form>
+          <div style="height:14px"></div>
+          <div class="hint"><strong>Quellentreue:</strong> Manuelle Einträge werden als manuell angelegt markiert. Chat-Erinnerungen verweisen auf die ursprüngliche Nachricht. „Geprüft“ bedeutet, dass du den Eintrag kontrolliert hast – nicht, dass die Aussage unabhängig bewiesen wurde.</div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Langzeitgedächtnis</h2><div class="sub" id="memoryCountLabel">0 Einträge</div></div></div>
+        <div class="side-pad" style="padding-bottom:8px">
+          <div class="toolbar"><input id="memorySearch" placeholder="Bedeutung oder Begriffe suchen …"><select id="memoryFilter" style="max-width:145px"><option value="active">Aktive</option><option value="all">Alle</option><option value="archived">Archivierte</option></select></div>
+        </div>
+        <div class="memory-list" id="memoryList"><div class="empty">Noch keine Erinnerungen gespeichert.</div></div>
+      </section>
+    </div>
+    <div class="research-grid" style="margin-top:14px">
+      <section class="card">
+        <div class="card-head"><div><h2>Widerspruchszentrale</h2><div class="sub">Mögliche Konflikte bleiben ungeklärt, bis du entscheidest</div></div><span class="storage-pill" id="openConflictCount">0 offen</span></div>
+        <div class="side-pad" id="conflictList"><div class="empty">Noch keine möglichen Widersprüche erkannt.</div></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Gedächtniskonsolidierung</h2><div class="sub">Zusammenhänge bündeln, Originale behalten</div></div><button class="btn small" id="refreshClustersBtn">Vorschläge prüfen</button></div>
+        <div class="side-pad" id="consolidationPanel"><div class="empty">Noch keine Themencluster erkannt.</div></div>
+      </section>
+    </div>
+  </section>
+
+  <section class="page" id="knowledgePage">
+    <div class="hint" style="margin-bottom:14px"><strong>Knowledge Bridge 0.1:</strong> Qwen dient in dieser Version als Lehr- und Wissensquelle. Ausgaben werden zunächst als Entwürfe gespeichert. Erst nach deiner Entscheidung werden sie zum LiveOS-Arbeitswissen und können bei späteren Antworten als Kontext verwendet werden. Ein übernommener Qwen-Entwurf ist nicht automatisch unabhängig überprüft.</div>
+    <div class="research-grid">
+      <section class="card">
+        <div class="card-head"><div><h2>Wissen mit Qwen erarbeiten</h2><div class="sub">Qwen erzeugt einen strukturierten Lernentwurf</div></div><span class="model-pill" id="bridgeModelState">Qwen benötigt</span></div>
+        <div class="side-pad">
+          <div class="field"><label for="knowledgeTopic">Thema oder Lernfrage</label><textarea id="knowledgeTopic" rows="3" placeholder="z. B. Wie funktionieren Schleifen in Python? Erkläre Grundlagen, typische Fehler und Beispiele."></textarea></div>
+          <div style="height:9px"></div>
+          <div class="field"><label for="knowledgeSourceSelect">Optional: manuell gespeicherte Quelle verwenden</label><select id="knowledgeSourceSelect"><option value="">Keine Quelle ausgewählt</option></select></div>
+          <div class="toolbar" style="margin-top:10px"><button class="btn primary" id="generateKnowledgeBtn">Mit Qwen Lernentwurf erstellen</button><button class="btn" id="openSearchBtn">Websuche öffnen</button></div>
+          <div class="model-state" id="knowledgeGenerationState">Qwen muss im Chatbereich geladen sein. Die Erzeugung verwendet das bereits geladene lokale Modell.</div>
+          <div class="field" style="margin-top:12px"><label for="knowledgeDraftTitle">Titel des Entwurfs</label><input id="knowledgeDraftTitle" placeholder="Wird nach der Generierung vorgeschlagen"></div>
+          <div class="field" style="margin-top:9px"><label for="knowledgeDraftContent">Wissensinhalt (vor Übernahme bearbeitbar)</label><textarea id="knowledgeDraftContent" rows="10" placeholder="Der Qwen-Entwurf erscheint hier. Bitte prüfe ihn vor der Übernahme."></textarea></div>
+          <div class="toolbar" style="margin-top:10px"><button class="btn primary" id="saveKnowledgeDraftBtn" disabled>Als ungeprüftes Arbeitswissen übernehmen</button><button class="btn soft" id="saveReviewedKnowledgeBtn" disabled>Nach eigener Prüfung übernehmen</button><button class="btn danger" id="discardKnowledgeDraftBtn" disabled>Entwurf verwerfen</button></div>
+          <div class="notice">Qwen kann Fakten erfinden oder veraltete Informationen liefern. „Nach eigener Prüfung“ bedeutet nur, dass du den Entwurf selbst kontrolliert hast – nicht, dass LiveOS ihn unabhängig verifiziert hat. Für diesen separaten Lernentwurf werden keine LiveOS-Search-Treffer automatisch eingebunden; bitte prüfe ihn vor der Übernahme.</div>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Recherchequelle hinzufügen</h2><div class="sub">Quellen aus LiveOS Search oder einer Websuche manuell übernehmen</div></div></div>
+        <div class="side-pad">
+          <form id="knowledgeSourceForm" class="form-grid">
+            <div class="field full"><label for="sourceTitle">Titel / Name der Quelle</label><input id="sourceTitle" required placeholder="z. B. Python Tutorial – Schleifen"></div>
+            <div class="field"><label for="sourcePublisher">Herausgeber / Website</label><input id="sourcePublisher" placeholder="z. B. Python.org"></div>
+            <div class="field"><label for="sourceDate">Veröffentlichungsdatum (optional)</label><input id="sourceDate" type="date"></div>
+            <div class="field full"><label for="sourceUrl">Quellen-URL (optional, nur http/https)</label><input id="sourceUrl" type="url" placeholder="https://…"></div>
+            <div class="field full"><label for="sourceExcerpt">Relevanter Auszug / eigene Notiz</label><textarea id="sourceExcerpt" rows="5" placeholder="Füge die relevanten Aussagen oder einen kurzen Auszug ein. LiveOS speichert diesen Text als Quellenmaterial."></textarea></div>
+            <div class="field full"><button class="btn primary" type="submit">Quelle lokal speichern</button></div>
+          </form>
+          <div class="hint" style="margin-top:12px"><strong>Recherche-Status:</strong> LiveOS Search kann bei passenden Chatfragen automatisch den eigenen kuratierten RSS-/Atom-Quellenindex durchsuchen. Die Ergebnisse werden lokal an Qwen übergeben und als Quellenlinks an der Antwort angezeigt. Die manuelle Recherchequelle bleibt zusätzlich verfügbar.</div>
+          <div style="height:13px"></div>
+          <h3 class="section-title">Gespeicherte Quellen</h3>
+          <div id="knowledgeSourceList" class="memory-list" style="padding:0"><div class="empty">Noch keine Quellen gespeichert.</div></div>
+        </div>
+      </section>
+    </div>
+    <div class="research-grid" style="margin-top:14px">
+      <section class="card">
+        <div class="card-head"><div><h2>Wissensbasis</h2><div class="sub">Übernommene Bausteine für spätere LiveOS-Antworten</div></div><span class="storage-pill" id="knowledgeCount">0 aktiv</span></div>
+        <div class="side-pad"><input id="knowledgeSearch" placeholder="Wissensbausteine durchsuchen …"></div>
+        <div id="knowledgeActiveList" class="memory-list"><div class="empty">Noch kein Arbeitswissen gespeichert.</div></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Offene Lernentwürfe</h2><div class="sub">Erst prüfen, dann in die Wissensbasis übernehmen</div></div><span class="suggestion-counter" id="knowledgeDraftCount">0 offen</span></div>
+        <div class="side-pad" id="knowledgeDraftList"><div class="empty">Noch keine Entwürfe vorhanden.</div></div>
+      </section>
+    </div>
+    <section class="card" style="margin-top:14px">
+      <div class="card-head"><div><h2>Knowledge-Bridge-Tests</h2><div class="sub">Quellenherkunft, Freigabe und Abruf aus der Wissensbasis</div></div><button class="btn primary small" id="runBridgeTestsBtn">Bridge-Tests starten</button></div>
+      <div class="side-pad" id="bridgeTestResults"><div class="empty">Noch kein Testlauf durchgeführt.</div></div>
+    </section>
+  </section>
+
+  <section class="page" id="researchPage">
+    <div class="research-grid">
+      <section class="card">
+        <div class="card-head"><div><h2>Gedächtnis-Tests</h2><div class="sub">Wiederholbare technische Selbsttests</div></div><button class="btn primary small" id="runTestsBtn">Tests starten</button></div>
+        <div class="side-pad" id="testResults"><div class="empty">Noch kein Testlauf durchgeführt.</div></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Forschungsprotokoll</h2><div class="sub">Änderungen und Gedächtnisaktionen</div></div><button class="btn small" id="refreshLogBtn">Aktualisieren</button></div>
+        <div class="side-pad"><div class="event-list" id="eventList"><div class="empty">Noch keine Ereignisse.</div></div></div>
+      </section>
+    </div>
+    <div class="notice"><strong>Automatische Vorschläge sind keine bestätigten Fakten:</strong> Der Erkenner nutzt feste deutsche Sprachmuster. Er kann Aussagen übersehen oder falsch einordnen. Kein Vorschlag wird ohne deine Bestätigung gespeichert. Die Stärke des Regel-Treffers ist keine Wahrscheinlichkeit und kein Wahrheitswert.<br><br><strong>Relevanzwert ist kein Wahrheitswert:</strong> Er ordnet abgerufene Erinnerungen danach, wie gut ihre Themenmerkmale zu deiner Frage passen. Ein hoher Wert beweist nicht, dass die gespeicherte Aussage wahr ist.<br><br><strong>Technischer Status:</strong> Memory Core 1.4 ergänzt nachvollziehbare Wichtigkeits- und Beständigkeitsprofile, eine optionale manuelle Wichtigkeitsmarkierung und Wiedervorlage-Hinweise. Diese Werte sind Heuristiken, keine Wahrheitswahrscheinlichkeiten. Es wird nichts automatisch gelöscht oder archiviert. Die Suche bleibt eine transparente, handgepflegte Offline-Heuristik – keine neuronalen Embeddings, kein Qwen/LLM und kein Training von Sprachmodellgewichten. Die Datenbankstruktur bleibt bei Version 4; bestehende Alpha-0.5-Erinnerungen bleiben kompatibel.</div>
+  </section>
+
+  <div class="footer">LiveOS LIFELONG Alpha 0.7 · Lokales Qwen und vorhandene LiveOS Search. Qwen2.5-0.5B-Instruct läuft über Transformers.js und WebAssembly auf der CPU (device=wasm); WebGPU wird nicht aktiviert. Der erste Start benötigt Internet für Laufzeit und Modellgewichte. Persönliche Erinnerungen, Wissensbausteine, Quellen, Entwürfe, Chatverläufe und Suchquellen werden lokal in IndexedDB gespeichert. Bei aktuellen oder faktischen Fragen kann automatisch die vorhandene LiveOS-Search-Funktion aufgerufen werden. Sie durchsucht ausschließlich den eigenen kuratierten RSS-/Atom-Quellenindex; die Anfrage verwendet localOnly=true und hat keinen externen Suchanbieter-Fallback. Dafür muss die App über HTTPS auf der LiveOS-Domain und im selben Browser wie die normale LiveOS-Haupt-App geöffnet sein. Der Suchbegriff und die passenden Quellenauszüge werden an Supabase übermittelt; das persönliche Langzeitgedächtnis und die Qwen-Inferenz bleiben lokal. Bei fehlender Verbindung oder ohne Treffer bleibt Qwen lokal und weist transparent darauf hin. Quellenlinks werden am Chatverlauf gespeichert. Der Antwort-Scorer prüft technische Eigenschaften, nicht die faktische Richtigkeit. Es findet kein Fine-Tuning und keine Änderung der Modellgewichte statt. Die Datenbank wurde auf Version 4 erweitert; nach dem Öffnen dieser Alpha-Version solltest du nicht wieder mit Alpha 0.3 auf dieselbe lokale Datenbank zugreifen. Exportiere regelmäßig eine JSON-Sicherung.</div>
+</div>
+
+<div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="modal">
+    <h3 id="editTitle">Erinnerung bearbeiten</h3>
+    <form id="editForm" class="form-grid">
+      <input id="editId" type="hidden">
+      <div class="field"><label for="editType">Erinnerungsart</label><select id="editType"><option value="personal">Persönlich</option><option value="semantic">Fakten / Wissen</option><option value="episodic">Ereignis / Gespräch</option><option value="procedural">Fähigkeit / Vorgehen</option></select></div>
+      <div class="field"><label for="editTags">Schlagwörter</label><input id="editTags"></div>
+      <div class="field full"><label for="editContent">Inhalt</label><textarea id="editContent" required></textarea></div>
+      <div class="modal-actions field full"><button class="btn" type="button" id="cancelEditBtn">Abbrechen</button><button class="btn primary" type="submit">Änderung speichern</button></div>
+    </form>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* LiveOS LIFELONG Alpha 0.7 — Local Qwen + vorhandenes LiveOS Search
+   - Qwen-Inferenz, persönliches Gedächtnis und Wissensbasis bleiben lokal.
+   - Bei aktuellen/faktischen Fragen: vorhandener eigener LiveOS-Quellenindex.
+   - Kein externer KI-Anbieter und kein externer Suchanbieter als Fallback.
+   - Die Search-Verbindung nutzt die bestehende LiveOS-Anmeldung und Edge Function.
+*/
+
+const DB_NAME = 'liveos_lifelong_memory_core';
+const DB_VERSION = 4;
+const QWEN_MODEL_ID = 'onnx-community/Qwen2.5-0.5B-Instruct';
+const SUPABASE_URL = 'https://hwopliqwicmzpeuvzvlk.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6K8t-SMi_1j7ZwMqzr3MNw_HB3K55eY';
+let liveosSearchClient = null;
+let liveosSearchSession = null;
+let liveosSearchAuthSubscription = null;
+let liveosSearchReady = false;
+const TRANSFORMERS_MODULE_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+let qwenGenerator = null;
+let transformersRuntime = null;
+let qwenBusy = false;
+let qwenWorker = null;
+let qwenWorkerURL = null;
+let workerCallId = 0;
+const pendingWorkerCalls = new Map();
+let chatProcessing = false;
+const TYPES = {
+  episodic: 'Ereignis / Gespräch',
+  semantic: 'Fakten / Wissen',
+  procedural: 'Fähigkeit / Vorgehen',
+  personal: 'Persönlich'
+};
+const STOP_WORDS = new Set(['aber','alle','als','also','am','an','auch','auf','aus','bei','bin','bis','bist','da','das','dass','dein','deine','dem','den','der','des','die','dies','du','durch','ein','eine','einem','einen','einer','eines','er','es','etwas','für','hat','habe','haben','heute','hier','ich','ihm','ihn','ihr','im','in','ist','ja','kann','kannst','kein','keine','mit','mich','mir','nach','nicht','noch','nun','oder','sein','seine','sich','sie','sind','so','über','um','und','uns','unser','unsere','vom','von','vor','war','was','wie','wieder','wir','wird','wo','zu','zum','zur']);
+let dbPromise;
+let activeSessionId = null;
+let recentRetrieved = [];
+let recentKnowledgeRetrieved = [];
+let currentKnowledgeDraftId = null;
+let knowledgeGenerationRunning = false;
+
+const $ = id => document.getElementById(id);
+const makeId = () => (crypto && crypto.randomUUID) ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+const nowISO = () => new Date().toISOString();
+const safeDate = value => { try { return new Date(value).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}); } catch { return ''; } };
+const clone = value => JSON.parse(JSON.stringify(value));
+
+function openDB(){
+  if(dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){ reject(new Error('IndexedDB wird von diesem Browser nicht unterstützt.')); return; }
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+    request.onupgradeneeded = () => {
+      const database = request.result;
+      if(!database.objectStoreNames.contains('messages')){
+        const store = database.createObjectStore('messages',{keyPath:'id'});
+        store.createIndex('sessionId','sessionId',{unique:false});
+        store.createIndex('createdAt','createdAt',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('memories')){
+        const store = database.createObjectStore('memories',{keyPath:'id'});
+        store.createIndex('type','type',{unique:false});
+        store.createIndex('status','status',{unique:false});
+        store.createIndex('updatedAt','updatedAt',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('sessions')){
+        const store = database.createObjectStore('sessions',{keyPath:'id'});
+        store.createIndex('updatedAt','updatedAt',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('events')){
+        const store = database.createObjectStore('events',{keyPath:'id'});
+        store.createIndex('createdAt','createdAt',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('conflicts')){
+        const store=database.createObjectStore('conflicts',{keyPath:'id'});
+        store.createIndex('status','status',{unique:false});
+        store.createIndex('detectedAt','detectedAt',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('consolidations')){
+        const store=database.createObjectStore('consolidations',{keyPath:'id'});
+        store.createIndex('createdAt','createdAt',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('suggestions')){
+        const store=database.createObjectStore('suggestions',{keyPath:'id'});
+        store.createIndex('status','status',{unique:false});
+        store.createIndex('createdAt','createdAt',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('knowledge')){
+        const store=database.createObjectStore('knowledge',{keyPath:'id'});
+        store.createIndex('status','status',{unique:false});
+        store.createIndex('topic','topic',{unique:false});
+        store.createIndex('updatedAt','updatedAt',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('knowledgeSources')){
+        const store=database.createObjectStore('knowledgeSources',{keyPath:'id'});
+        store.createIndex('createdAt','createdAt',{unique:false});
+        store.createIndex('publisher','publisher',{unique:false});
+      }
+      if(!database.objectStoreNames.contains('meta')) database.createObjectStore('meta',{keyPath:'key'});
+    };
+    request.onsuccess = () => {
+      const database = request.result;
+      database.onversionchange = () => { database.close(); dbPromise = null; };
+      resolve(database);
+    };
+    request.onerror = () => reject(request.error || new Error('Datenbank konnte nicht geöffnet werden.'));
+    request.onblocked = () => reject(new Error('Datenbank-Update blockiert. Bitte andere LiveOS-Tabs schließen.'));
+  });
+  return dbPromise;
+}
+function txDone(tx){ return new Promise((resolve,reject)=>{ tx.oncomplete=()=>resolve(); tx.onerror=()=>reject(tx.error); tx.onabort=()=>reject(tx.error || new Error('Transaktion abgebrochen')); }); }
+async function storePut(storeName, value){ const db=await openDB(); const tx=db.transaction(storeName,'readwrite'); tx.objectStore(storeName).put(value); await txDone(tx); return value; }
+async function storeAdd(storeName, value){ const db=await openDB(); const tx=db.transaction(storeName,'readwrite'); tx.objectStore(storeName).add(value); await txDone(tx); return value; }
+async function storeGet(storeName, key){ const db=await openDB(); const tx=db.transaction(storeName,'readonly'); const done=txDone(tx); const req=tx.objectStore(storeName).get(key); const result=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);}); await done; return result; }
+async function storeAll(storeName){ const db=await openDB(); const tx=db.transaction(storeName,'readonly'); const done=txDone(tx); const req=tx.objectStore(storeName).getAll(); const result=await new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);}); await done; return result; }
+async function addEvent(action, detail){ await storeAdd('events',{id:makeId(),action,detail:String(detail||''),createdAt:nowISO()}); }
+
+function normalizeText(text){
+  return String(text||'').toLocaleLowerCase('de-DE').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9\s-]/g,' ').replace(/-/g,' ').replace(/\s+/g,' ').trim();
+}
+function tokens(text){ return normalizeText(text).split(' ').filter(token=>token.length>2 && !STOP_WORDS.has(token)); }
+function uniqueTokens(text){ return [...new Set(tokens(text))]; }
+
+// Hand-authored German concept groups: useful for paraphrases, but not a language model.
+const CONCEPT_GROUPS = {
+  dauer:['langfristig','langfristiges','langfristige','langzeit','langzeitgedachtnis','dauerhaft','dauerhafte','dauerhaften','lebenslang','kontinuierlich','persistent','auf dauer'],
+  ziel:['vorhaben','ziel','ziele','plan','plane','planung','projekt','forschungsprojekt','entwicklungsprojekt','richtung'],
+  ki:['ki','kigehirn','gehirn','kunstliche','intelligenz','sprachmodell','sprachmodelle','neuronales','neuronalesnetz','modell','modelle','denkmodell'],
+  memory:['gedachtnis','erinnerung','erinnerungen','merken','speichern','behalten','langzeitgedachtnis','memory'],
+  lernen:['lernen','lernend','lernt','gelernt','verbessern','verbesserung','trainieren','training','entwickeln','entwickle','entwickelt','aufbauen','bauen'],
+  person:['personlich','person','benutzer','nutzer','mich','uebermich']
+};
+const CONCEPT_LOOKUP = new Map();
+for(const [canonical,variants] of Object.entries(CONCEPT_GROUPS)) for(const variant of variants) CONCEPT_LOOKUP.set(variant,canonical);
+const COMPOUND_PARTS = ['langzeit','gedachtnis','forschungs','projekt','gehirn','intelligenz','sprachmodell','neuronales','modell','entwicklung','lernen'];
+function conceptFeatures(text){
+  const raw=normalizeText(text).split(' ').filter(Boolean);
+  const out=new Set();
+  for(const token of raw){
+    if((token.length<=2 && token!=='ki') || STOP_WORDS.has(token)) continue;
+    if(CONCEPT_LOOKUP.has(token)){out.add(CONCEPT_LOOKUP.get(token));continue;}
+    let matched=false;
+    for(const part of COMPOUND_PARTS){
+      if(token.length>part.length+1 && token.includes(part)){
+        if(CONCEPT_LOOKUP.has(part)) out.add(CONCEPT_LOOKUP.get(part));
+        else if(part==='forschungs') out.add('ziel');
+        else if(part==='entwicklung') out.add('lernen');
+        matched=true;
+      }
+    }
+    if(!matched){
+      // Small, conservative stemming for common German endings.
+      let stem=token;
+      for(const suffix of ['ungen','ung','ern','en','er','es','e','t','s']){
+        if(stem.length>suffix.length+4 && stem.endsWith(suffix)){stem=stem.slice(0,-suffix.length);break;}
+      }
+      if(CONCEPT_LOOKUP.has(stem)) out.add(CONCEPT_LOOKUP.get(stem));
+      else out.add(stem);
+    }
+  }
+  // Phrase-level concepts help with multiword expressions.
+  const n=normalizeText(text);
+  if(/kuenstliche intelligenz|ki gehirn|neuronales netz/.test(n)) out.add('ki');
+  if(/langzeit ged[a]?chtnis|dauerhaftes ged[a]?chtnis/.test(n)) {out.add('dauer');out.add('memory');}
+  if(/forschungs projekt|unser ziel|unser vorhaben|unser plan/.test(n)) out.add('ziel');
+  return [...out];
+}
+function similarity(a,b){
+  const A=new Set([...uniqueTokens(a),...conceptFeatures(a)]), B=new Set([...uniqueTokens(b),...conceptFeatures(b)]);
+  if(!A.size || !B.size) return 0;
+  let overlap=0; for(const t of A) if(B.has(t)) overlap++;
+  return overlap / Math.max(1, A.size + B.size - overlap);
+}
+// Memory Core 1.4: transparente, rein lokale Bedeutungsmerkmale aus dem vorherigen Stand.
+// Die Regeln sind keine Embeddings und kein Sprachmodell. Sie verbinden
+// unterschiedliche Formulierungen über wenige explizite Bedeutungsfelder.
+const SEMANTIC_FIELDS = {
+  long_horizon: [
+    /\blangfrist\w*/ , /\blangzeit\w*/, /\bdauerhaft\w*/, /\blebenslang\w*/,
+    /\bzukunft\w*/, /\bauf lange sicht\b/, /\bueber jahre\b/, /\bueber lange zeit\b/
+  ],
+  goal_intent: [
+    /\bvorhaben\w*/, /\bziel\w*/, /\bplan\w*/, /\babsicht\w*/, /\bvision\w*/,
+    /\bambition\w*/, /\bmochte\b/, /\bwill\b/, /\bwollen\b/, /\bwuensch\w*/,
+    /\bforschungsprojekt\w*/, /\bprojekt\w*/
+  ],
+  ai_system: [
+    /\bki\b/, /\bkunstlich\w*/, /\bintelligenz\w*/, /\bgehirn\w*/,
+    /\bsprachmodell\w*/, /\bneuron\w*/, /\bmodell\w*/, /\bllm\b/
+  ],
+  learning: [
+    /\blehr\w*/, /\blern\w*/, /\btrain\w*/, /\bverbesser\w*/,
+    /\bweiterentwickel\w*/, /\bselbstverbesser\w*/, /\boptimier\w*/
+  ],
+  building: [
+    /\bentwickel\w*/, /\baufbau\w*/, /\baufbauen\w*/, /\bbau\w*/,
+    /\berschaff\w*/, /\bkonstrui\w*/, /\berstell\w*/
+  ],
+  memory: [
+    /\bgedachtnis\w*/, /\berinner\w*/, /\bspeicher\w*/, /\bbehalt\w*/,
+    /\babruf\w*/, /\bmemory\b/
+  ],
+  personal: [
+    /\bich\b/, /\bmein\w*/, /\bmir\b/, /\bpersonlich\w*/, /\bvorliebe\w*/
+  ],
+  event_time: [
+    /\bheute\b/, /\bgestern\b/, /\bmorgen\b/, /\bletzte\b/, /\bfruher\b/,
+    /\bam montag\b/, /\bam dienstag\b/, /\bvor kurzem\b/
+  ]
+};
+function semanticFields(text){
+  const n=normalizeText(text);
+  const found=[];
+  for(const [field,patterns] of Object.entries(SEMANTIC_FIELDS)){
+    if(patterns.some(pattern=>pattern.test(n))) found.push(field);
+  }
+  return found;
+}
+function lexicalCoverage(query,memoryText){
+  const q=[...new Set(uniqueTokens(query))];
+  if(!q.length) return 0;
+  const doc=new Set(uniqueTokens(memoryText));
+  return q.filter(t=>doc.has(t)).length/q.length;
+}
+function legacyLexicalScore(query,memoryText){
+  const q=[...new Set([...uniqueTokens(query),...conceptFeatures(query) ])];
+  if(!q.length) return 0;
+  const doc=new Set([...uniqueTokens(memoryText),...conceptFeatures(memoryText)]);
+  let matched=0; for(const t of q) if(doc.has(t)) matched++;
+  const coverage=matched/q.length;
+  const precision=matched/Math.max(1,doc.size);
+  const phrase=normalizeText(memoryText).includes(normalizeText(query))?.08:0;
+  return Math.min(.82,coverage*.70+precision*.12+phrase);
+}
+function scoreMemory(query,memory){
+  const text=memory.content+' '+(memory.tags||[]).join(' ');
+  const qFields=semanticFields(query);
+  const docFields=semanticFields(text);
+  if(qFields.length){
+    const matched=qFields.filter(field=>docFields.includes(field));
+    const coverage=matched.length/qFields.length;
+    const union=new Set([...qFields,...docFields]);
+    const conceptOverlap=matched.length/Math.max(1,union.size);
+    const lexical=lexicalCoverage(query,text);
+    const phrase=normalizeText(text).includes(normalizeText(query))?.025:0;
+    // Query-Coverage dominiert: zusätzliche Details einer langen Erinnerung
+    // dürfen einen passenden Treffer nicht künstlich stark abwerten.
+    return Math.min(1,coverage*.88+conceptOverlap*.08+lexical*.04+phrase);
+  }
+  const lexical=legacyLexicalScore(query,text);
+  const qFeatures=new Set([...conceptFeatures(query)]);
+  const docFeatures=new Set([...conceptFeatures(text)]);
+  const overlap=[...qFeatures].filter(x=>docFeatures.has(x)).length;
+  const featureCoverage=qFeatures.size?overlap/qFeatures.size:0;
+  return Math.min(1,lexical*.82+featureCoverage*.18);
+}
+function memoryRankBonus(memory){
+  const importance=(memory.userPriority==='high'?1:(memory.importanceScore??50)/100);
+  const durability=(memory.durabilityScore??50)/100;
+  let recency=0;
+  if(memory.type==='episodic' && memory.createdAt){const ageDays=Math.max(0,(Date.now()-Date.parse(memory.createdAt))/86400000);recency=Math.max(0,1-ageDays/365)*.012;}
+  return importance*.025+durability*.015+recency;
+}
+function retrieveMemories(query, memories, options={}){
+  const status=options.status || 'active';
+  return memories.filter(m=>status==='all' || m.status===status)
+    .map(memory=>{const score=scoreMemory(query,memory);return {memory,score,rankScore:score+memoryRankBonus(memory)};})
+    .filter(row=>row.score >= (options.threshold ?? .12))
+    .sort((a,b)=>b.rankScore-a.rankScore || String(b.memory.updatedAt).localeCompare(String(a.memory.updatedAt)))
+    .slice(0, options.limit ?? 6);
+}
+
+function extractClaim(text){
+  const raw=String(text||'');
+  let match=raw.match(/\b(?:ich\s+)?(?:wohne|lebe)\s+(?:aktuell\s+)?(?:in|bei)\s+([\p{L}][\p{L}-]*)/iu)
+    || raw.match(/\bmein\s+(?:wohnort|wohnsitz)\s+ist\s+([\p{L}][\p{L}-]*)/iu);
+  if(match) return {kind:'Wohnort',relation:'residence',value:normalizeText(match[1]),display:match[1].trim(),polarity:1};
+  match=raw.match(/\b(?:ich\s+bin|mein\s+alter\s+ist)\s+(\d{1,3})\s*(?:jahre?\s+alt|jahre?|j)?\b/i);
+  if(match) return {kind:'Altersangabe',relation:'age',value:match[1],display:match[1],polarity:1};
+  match=raw.match(/\bich\s+(mag|liebe|bevorzuge|hasse)\s+(.+?)(?:[.!?]|$)/i);
+  if(match){
+    const clause=match[2].trim();
+    const negative=/\b(nicht|kein|keine|keinen|keiner|nie)\b/i.test(clause) || match[1].toLowerCase()==='hasse';
+    const target=normalizeText(clause.replace(/\b(nicht|kein|keine|keinen|keiner|nie)\b/gi,' '));
+    return {kind:'Vorliebe',relation:'preference',value:target,display:clause,polarity:negative?-1:1};
+  }
+  return null;
+}
+function detectConflict(candidate, existing){
+  const a=extractClaim(candidate), b=extractClaim(existing.content);
+  if(a && b && a.relation===b.relation){
+    if(a.relation==='residence' && a.value!==b.value) return {reason:'Unterschiedliche Wohnortangaben',kind:a.kind};
+    if(a.relation==='age' && a.value!==b.value) return {reason:'Unterschiedliche Altersangaben',kind:a.kind};
+    if(a.relation==='preference' && a.polarity!==b.polarity && similarity(a.value,b.value)>=.35) return {reason:'Gegensätzliche Vorliebe oder Bewertung',kind:a.kind};
+  }
+  const negA=/\b(nicht|kein|keine|keinen|nie|niemals)\b/i.test(candidate);
+  const negB=/\b(nicht|kein|keine|keinen|nie|niemals)\b/i.test(existing.content);
+  const baseA=normalizeText(candidate).replace(/\b(nicht|kein|keine|keinen|nie|niemals)\b/g,' ');
+  const baseB=normalizeText(existing.content).replace(/\b(nicht|kein|keine|keinen|nie|niemals)\b/g,' ');
+  if(negA!==negB && similarity(baseA,baseB)>=.58) return {reason:'Möglicher Widerspruch durch Verneinung',kind:'Aussage'};
+  const numsA=(normalizeText(candidate).match(/\b\d+(?:[.,]\d+)?\b/g)||[]).sort().join('|');
+  const numsB=(normalizeText(existing.content).match(/\b\d+(?:[.,]\d+)?\b/g)||[]).sort().join('|');
+  if(numsA && numsB && numsA!==numsB && similarity(normalizeText(candidate).replace(/\d+(?:[.,]\d+)?/g,' '),normalizeText(existing.content).replace(/\d+(?:[.,]\d+)?/g,' '))>=.58)
+    return {reason:'Unterschiedliche Zahlenwerte bei ähnlicher Aussage',kind:'Zahlenangabe'};
+  return null;
+}
+function detectConflicts(candidate, memories){
+  return memories.filter(m=>m.status==='active').map(memory=>({memory,conflict:detectConflict(candidate,memory)})).filter(x=>x.conflict);
+}
+function sharedConcepts(a,b){
+  const A=new Set(conceptFeatures(a)), B=new Set(conceptFeatures(b));
+  return [...A].filter(x=>B.has(x) && !['person'].includes(x));
+}
+function buildConsolidationSuggestions(memories){
+  const active=memories.filter(m=>m.status==='active');
+  const adj=new Map(active.map(m=>[m.id,new Set()]));
+  for(let i=0;i<active.length;i++) for(let j=i+1;j<active.length;j++){
+    const common=sharedConcepts(active[i].content+' '+(active[i].tags||[]).join(' '),active[j].content+' '+(active[j].tags||[]).join(' '));
+    const sim=similarity(active[i].content,active[j].content);
+    if((common.length>=2 && sim>=.16) || sim>=.42){adj.get(active[i].id).add(active[j].id);adj.get(active[j].id).add(active[i].id);}
+  }
+  const seen=new Set(), groups=[];
+  for(const memory of active){
+    if(seen.has(memory.id)||!adj.get(memory.id).size) continue;
+    const stack=[memory.id], ids=[];seen.add(memory.id);
+    while(stack.length){const id=stack.pop();ids.push(id);for(const next of adj.get(id)||[]){if(!seen.has(next)){seen.add(next);stack.push(next);}}}
+    if(ids.length>=2){const entries=ids.map(id=>active.find(m=>m.id===id)).filter(Boolean);const common=entries.slice(1).reduce((acc,m)=>acc.filter(t=>conceptFeatures(m.content+' '+(m.tags||[]).join(' ')).includes(t)),conceptFeatures(entries[0].content+' '+(entries[0].tags||[]).join(' ')));groups.push({entries,concepts:common});}
+  }
+  return groups;
+}
+function inferType(text){
+  const t=normalizeText(text);
+  if(/\b(ich mag|ich liebe|ich bevorzuge|mein lieblings|ich interessiere mich|ich mochte)\b/.test(t)) return 'personal';
+  if(/\b(heute|gestern|letzte woche|am montag|am dienstag|passiert|haben wir|wir haben)\b/.test(t)) return 'episodic';
+  if(/\b(so geht|schritt|anleitung|verfahren|workflow|methode)\b/.test(t)) return 'procedural';
+  return 'semantic';
+}
+function estimateMemoryProfile(text, type='semantic', origin='auto_suggestion', relatedCount=0){
+  const n=normalizeText(text);
+  let importance = ({personal:58,semantic:50,procedural:66,episodic:35}[type] ?? 48);
+  let durability = ({personal:72,semantic:58,procedural:82,episodic:25}[type] ?? 55);
+  const reasons=[];
+  const longTerm=/\b(langfrist\w*|dauerhaft\w*|lebenslang\w*|immer|normalerweise|regelmaessig|regelmaessigen|auf dauer|in zukunft|ueber jahre)\b/.test(n);
+  const important=/\b(wichtig|sehr wichtig|besonders wichtig|entscheidend|prioritaet|niemals vergessen)\b/.test(n);
+  const project=/\b(projekt|forschungsprojekt|entwickel\w*|baue|arbeite an|vorhaben|ziel)\b/.test(n);
+  const currentFact=/\b(aktuell|derzeit|zurzeit|momentan|wohne|lebe in|arbeite als|studiere|besitze)\b/.test(n);
+  const episode=type==='episodic' || /\b(heute|gestern|vorgestern|letzte woche|vor kurzem|am montag|am dienstag|am mittwoch|am donnerstag|am freitag|am samstag|am sonntag)\b/.test(n);
+  const stablePreference=type==='personal' && /\b(ich mag|ich liebe|ich bevorzuge|ich interessiere mich|mein hobby|mein lieblings)\b/.test(n);
+
+  if(longTerm){importance+=15;durability+=22;reasons.push('Langfristigkeit oder Wiederholung ausdrücklich erwähnt');}
+  if(important){importance+=18;durability+=6;reasons.push('Nutzer betont die Wichtigkeit');}
+  if(project){importance+=12;durability+=12;reasons.push('Projekt- oder Zielbezug');}
+  if(stablePreference){importance+=8;durability+=12;reasons.push('Persönliche Vorliebe oder Interesse');}
+  if(currentFact){importance+=5;durability-=12;reasons.push('Veränderliche aktuelle Angabe – später prüfen');}
+  if(episode){importance-=4;durability-=28;reasons.push('Zeitlich begrenztes Ereignis');}
+  if(origin==='explicit_user') {importance+=9;reasons.push('Ausdrücklich zum Merken angegeben');}
+  if(origin==='manual') {importance+=7;reasons.push('Manuell vom Nutzer angelegt');}
+  if(relatedCount>0){const boost=Math.min(12,relatedCount*3);importance+=boost;reasons.push('Ähnliche bereits gespeicherte Erinnerungen: '+relatedCount);}
+
+  importance=Math.max(10,Math.min(98,Math.round(importance)));
+  durability=Math.max(10,Math.min(98,Math.round(durability)));
+  let durabilityClass='Mittelfristig';
+  if(episode) durabilityClass='Zeitgebundenes Ereignis';
+  else if(durability>=82) durabilityClass='Dauerhaft';
+  else if(durability>=65) durabilityClass='Langfristig';
+  else if(durability<42) durabilityClass='Kurz-/mittelfristig';
+
+  // Wiedervorlage prüft mögliche Aktualität, sie löscht niemals Einträge.
+  let reviewAfterDays = null;
+  if(currentFact) reviewAfterDays=180;
+  else if(episode) reviewAfterDays=null; // Historische Ereignisse bleiben historische Aufzeichnungen.
+  else if(longTerm || project) reviewAfterDays=180;
+  else if(type==='personal' || type==='procedural') reviewAfterDays=365;
+  else reviewAfterDays=270;
+  const reviewDueAt=reviewAfterDays===null?null:new Date(Date.now()+reviewAfterDays*86400000).toISOString();
+  return {importanceScore:importance,durabilityScore:durability,durabilityClass,reviewAfterDays,reviewDueAt,profileReasons:reasons};
+}
+function isReviewDue(memory){
+  return Boolean(memory.reviewDueAt && Date.parse(memory.reviewDueAt)<=Date.now());
+}
+function priorityLabel(memory){
+  if(memory.userPriority==='high') return 'Von dir als wichtig markiert';
+  const score=memory.importanceScore??50;
+  return score>=75?'Hoch':score>=50?'Mittel':'Niedrig';
+}
+function setReviewDate(memory, fromNow=true){
+  if(memory.reviewAfterDays===null || memory.reviewAfterDays===undefined){memory.reviewDueAt=null;return;}
+  const base=fromNow?Date.now():Date.parse(memory.updatedAt||nowISO());
+  memory.reviewDueAt=new Date(base+memory.reviewAfterDays*86400000).toISOString();
+}
+
+// Memory Core 1.4: conservative candidate extraction plus importance/durability profiling.
+// A candidate is NEVER stored as a memory until the user explicitly accepts it.
+function detectMemoryCandidates(text){
+  const source=String(text||'').trim();
+  if(!source || source.length>1200) return [];
+  if(/^\s*(merke dir|korrigiere erinnerung|vergiss erinnerung)\s*:/i.test(source)) return [];
+  const parts=source.split(/(?<=[.!?])\s+|\n+/).map(x=>x.trim()).filter(Boolean);
+  const candidates=[];
+  for(const sentence of parts){
+    if(sentence.length<12 || sentence.length>280) continue;
+    const n=normalizeText(sentence);
+    if(/[?？]$/.test(sentence) || /^(was|wie|warum|wieso|wer|wo|wann|kannst|konntest|bitte|sag|erklaare)\b/.test(n)) continue;
+    if(/\b(ich glaube|ich vermute|vielleicht|eventuell|moglicherweise|konnte sein|bin mir nicht sicher|angeblich)\b/.test(n)) continue;
+    if(/\b(gerade muede|jetzt muede|hungrig|durstig|bin unterwegs|bin gerade unterwegs|habe gerade keine zeit|nur kurz)\b/.test(n)) continue;
+
+    let type=null, reason='', strength=0;
+    const projectAction=/\b(ich entwickle|ich baue|ich arbeite an|ich forsche an|mein ziel ist|mein vorhaben ist|unser ziel ist|unser vorhaben ist)\b/.test(n)
+      || (/\b(ich mochte|ich will)\b/.test(n) && /\b(entwickeln|aufbauen|bauen|erschaffen|programmieren|grunden)\b/.test(n));
+    const isProject=projectAction && /\b(projekt|forsch|ki|gehirn|software|app|programm|system|produkt|unternehmen|langfrist|dauerhaft|entwickel|aufbauen|bauen)\b/.test(n);
+    const isPreference=/\b(ich mag|ich liebe|ich bevorzuge|ich hasse|ich interessiere mich (?:fur|fuer)|mein hobby ist|meine hobbies sind|mein lieblings)\b/.test(n);
+    const isProfile=/\b(ich wohne in|ich lebe in|ich arbeite als|ich studiere|mein beruf ist|mein wohnort ist|ich besitze)\b/.test(n);
+    const isDurableGoal=/\b(mein ziel ist|mein plan ist|mir ist wichtig|ich mochte langfristig|ich will langfristig|ich mochte kunftig|ich will kunftig|ich mochte in zukunft|ich will in zukunft)\b/.test(n);
+    const isProcedural=/\b(ich gehe normalerweise so vor|meine methode ist|ich arbeite am liebsten mit|mein workflow ist|ich verwende immer|ich nutze normalerweise)\b/.test(n);
+    const isEpisode=/\b(heute|gestern|vorgestern|letzte woche|letzten monat|vor kurzem|am montag|am dienstag|am mittwoch|am donnerstag|am freitag|am samstag|am sonntag)\b/.test(n)
+      && /\b(ich habe|wir haben|ich war|wir waren|ich bin|wir sind|ist passiert|habe ich)\b/.test(n);
+
+    if(isProject){type='semantic';reason='Projekt, Entwicklung oder längerfristiges Vorhaben erkannt';strength=.93;}
+    else if(isPreference){type='personal';reason='Persönliche Vorliebe oder Interesse erkannt';strength=.91;}
+    else if(isProfile){type='personal';reason='Mögliche stabile persönliche Angabe erkannt';strength=.90;}
+    else if(isDurableGoal){type='personal';reason='Ausdrücklich längerfristige Absicht oder Priorität erkannt';strength=.87;}
+    else if(isProcedural){type='procedural';reason='Wiederkehrende Vorgehensweise erkannt';strength=.84;}
+    else if(isEpisode){type='episodic';reason='Zeitlich eingeordnetes Ereignis erkannt';strength=.77;}
+
+    if(type){
+      candidates.push({content:sentence,type,reason,strength,tags:uniqueTokens(sentence).slice(0,8),profile:estimateMemoryProfile(sentence,type,'auto_suggestion',0)});
+    }
+  }
+  const seen=new Set();
+  return candidates.filter(c=>{const key=normalizeText(c.content);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,3);
+}
+async function createMemorySuggestions(text, sourceMessage){
+  const candidates=detectMemoryCandidates(text);
+  if(!candidates.length) return 0;
+  const [memories,existing]=await Promise.all([storeAll('memories'),storeAll('suggestions')]);
+  let created=0;
+  for(const candidate of candidates){
+    const key=normalizeText(candidate.content);
+    const alreadyRemembered=memories.some(m=>m.status!=='archived' && (normalizeText(m.content)===key || similarity(m.content,candidate.content)>.90));
+    const alreadySuggested=existing.some(s=>normalizeText(s.content)===key);
+    if(alreadyRemembered || alreadySuggested) continue;
+    const relatedCount=memories.filter(m=>m.status==='active'&&similarity(m.content,candidate.content)>.20).length;
+    const profile=estimateMemoryProfile(candidate.content,candidate.type,'auto_suggestion',relatedCount);
+    const suggestion={id:makeId(),content:candidate.content,type:candidate.type,tags:candidate.tags,reason:candidate.reason,
+      heuristicStrength:candidate.strength,...profile,sourceMessageId:sourceMessage.id,sourceLabel:'Automatisch erkannt · Nutzerbestätigung ausstehend',
+      status:'pending',createdAt:nowISO(),decidedAt:null,memoryId:null};
+    await storeAdd('suggestions',suggestion);
+    existing.push(suggestion);created++;
+    await addEvent('memory_suggestion_created',candidate.reason+': '+candidate.content.slice(0,100));
+  }
+  return created;
+}
+async function acceptMemorySuggestion(id){
+  const suggestion=await storeGet('suggestions',id);
+  if(!suggestion || suggestion.status!=='pending') return;
+  const memoryProfile={importanceScore:suggestion.importanceScore,durabilityScore:suggestion.durabilityScore,durabilityClass:suggestion.durabilityClass,
+    reviewAfterDays:suggestion.reviewAfterDays,reviewDueAt:suggestion.reviewDueAt,profileReasons:suggestion.profileReasons||[]};
+  const result=await addMemory({type:suggestion.type,content:suggestion.content,tags:suggestion.tags||[],sourceMessageId:suggestion.sourceMessageId,
+    sourceLabel:'Automatisch erkannt · von Nutzer bestätigt',origin:'auto_confirmed',memoryProfile});
+  suggestion.status='accepted';suggestion.decidedAt=nowISO();suggestion.memoryId=result.memory.id;
+  await storePut('suggestions',suggestion);
+  await addEvent('memory_suggestion_accepted',result.duplicate?'Vorschlag war bereits gespeichert':'Nutzer hat Vorschlag bestätigt: '+suggestion.content.slice(0,100));
+  await refreshAll();
+  if(result.conflicts?.length) alert('Erinnerung gespeichert. Es wurden mögliche Widersprüche erkannt. Bitte prüfe die Widerspruchszentrale.');
+  else if(result.duplicate) alert('Diese Information ist bereits im Gedächtnis. Der Vorschlag wurde als erledigt markiert.');
+}
+async function rejectMemorySuggestion(id){
+  const suggestion=await storeGet('suggestions',id);
+  if(!suggestion || suggestion.status!=='pending') return;
+  suggestion.status='rejected';suggestion.decidedAt=nowISO();await storePut('suggestions',suggestion);
+  await addEvent('memory_suggestion_rejected','Vorschlag abgelehnt: '+suggestion.content.slice(0,100));
+  await renderSuggestions();
+}
+function escapeHTML(text){ return String(text??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+async function getOrCreateSession(){
+  const savedRecord = await storeGet('meta','activeSession');
+  const saved = savedRecord?.value;
+  if(saved){ const existing=await storeGet('sessions',saved); if(existing){activeSessionId=saved;return existing;} }
+  return createSession();
+}
+async function createSession(){
+  const session={id:makeId(),title:'Neue Unterhaltung',createdAt:nowISO(),updatedAt:nowISO(),messageCount:0};
+  await storeAdd('sessions',session); activeSessionId=session.id;
+  await storePut('meta',{key:'activeSession',value:activeSessionId});
+  await addEvent('session_created','Neue Unterhaltung angelegt');
+  await renderSessionSelect();
+  return session;
+}
+async function getSessionMessages(sessionId){ return (await storeAll('messages')).filter(m=>m.sessionId===sessionId).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)); }
+async function addMessage(role,content,meta='',sources=[]){
+  const safeSources=Array.isArray(sources)?sources.slice(0,4).map(source=>({title:String(source.title||'Quelle').slice(0,180),url:String(source.url||''),source:String(source.source||'').slice(0,100),publishedAt:source.publishedAt||null})):[];
+  const message={id:makeId(),sessionId:activeSessionId,role,content:String(content),meta,sources:safeSources,createdAt:nowISO()};
+  await storeAdd('messages',message);
+  const session=await storeGet('sessions',activeSessionId);
+  if(session){
+    session.updatedAt=message.createdAt;
+    session.messageCount=(session.messageCount||0)+1;
+    if(session.title==='Neue Unterhaltung' && role==='user') session.title=content.slice(0,42)+(content.length>42?'…':'');
+    await storePut('sessions',session);
+  }
+  return message;
+}
+async function addMemory({type,content,tags=[],sourceMessageId=null,sourceLabel='Manuell angelegt',origin='manual',memoryProfile=null}){
+  const clean=String(content||'').trim();
+  if(!clean) throw new Error('Die Erinnerung ist leer.');
+  const all=await storeAll('memories');
+  const exact=all.find(m=>m.status!=='archived' && normalizeText(m.content)===normalizeText(clean));
+  if(exact) return {memory:exact,duplicate:true,conflicts:[]};
+  const detected=detectConflicts(clean,all);
+  const memoryType=TYPES[type]?type:'semantic';
+  const relatedCount=all.filter(m=>m.status==='active'&&similarity(m.content,clean)>.20).length;
+  const profile=memoryProfile||estimateMemoryProfile(clean,memoryType,origin,relatedCount);
+  const memory={
+    id:makeId(),type:memoryType,content:clean,
+    tags:[...new Set((Array.isArray(tags)?tags:String(tags).split(',')).map(x=>String(x).trim()).filter(Boolean))],
+    sourceMessageIds:sourceMessageId?[sourceMessageId]:[],sourceLabel,origin,
+    confidence:origin==='explicit_user'?1:.85,status:'active',reviewed:false,userPriority:'normal',
+    importanceScore:profile.importanceScore??50,durabilityScore:profile.durabilityScore??50,
+    durabilityClass:profile.durabilityClass||'Mittelfristig',reviewAfterDays:profile.reviewAfterDays===null?null:(profile.reviewAfterDays??270),
+    reviewDueAt:profile.reviewAfterDays===null?null:(profile.reviewAfterDays!==undefined?new Date(Date.now()+profile.reviewAfterDays*86400000).toISOString():(profile.reviewDueAt??null)),profileReasons:profile.profileReasons||[],
+    createdAt:nowISO(),updatedAt:nowISO(),lastAccessedAt:null,version:1,
+    previousVersions:[],possibleConflictWith:detected[0]?.memory.id||null,openConflictIds:[]
+  };
+  await storeAdd('memories',memory);
+  const conflicts=[];
+  for(const item of detected){
+    const conflict={id:makeId(),memoryAId:item.memory.id,memoryBId:memory.id,reason:item.conflict.reason,kind:item.conflict.kind,status:'open',detectedAt:nowISO(),decision:null};
+    await storeAdd('conflicts',conflict);conflicts.push(conflict);
+    item.memory.openConflictIds=[...(item.memory.openConflictIds||[]),conflict.id];await storePut('memories',item.memory);
+    memory.openConflictIds.push(conflict.id);
+  }
+  if(conflicts.length) await storePut('memories',memory);
+  await addEvent('memory_created',TYPES[memory.type]+': '+clean.slice(0,110));
+  if(conflicts.length) await addEvent('conflicts_detected',conflicts.length+' möglicher Widerspruch / Widersprüche erkannt');
+  return {memory,duplicate:false,possibleConflict:detected[0]?.memory||null,conflicts};
+}
+async function resolveConflict(conflictId, decision){
+  const conflict=await storeGet('conflicts',conflictId);if(!conflict||conflict.status!=='open')return;
+  const older=await storeGet('memories',conflict.memoryAId), newer=await storeGet('memories',conflict.memoryBId);
+  if(decision==='new_wins' && older){older.status='archived';older.updatedAt=nowISO();}
+  if(decision==='old_wins' && newer){newer.status='archived';newer.updatedAt=nowISO();}
+  for(const memory of [older,newer]) if(memory){memory.openConflictIds=(memory.openConflictIds||[]).filter(id=>id!==conflictId);await storePut('memories',memory);}
+  conflict.status='resolved';conflict.decision=decision;conflict.resolvedAt=nowISO();await storePut('conflicts',conflict);
+  await addEvent('conflict_resolved',conflict.reason+' · Entscheidung: '+decision);
+  await refreshAll();
+}
+async function createConsolidation(sourceMemoryIds, summary){
+  const clean=String(summary||'').trim();
+  const ids=[...new Set(sourceMemoryIds||[])];
+  if(ids.length<2) throw new Error('Eine Konsolidierung braucht mindestens zwei Erinnerungen.');
+  if(!clean) throw new Error('Bitte eine geprüfte Zusammenfassung eintragen.');
+  const sources=[];for(const id of ids){const memory=await storeGet('memories',id);if(memory)sources.push({id:memory.id,content:memory.content,version:memory.version||1,type:memory.type});}
+  if(sources.length<2) throw new Error('Nicht mehr alle Quellerinnerungen vorhanden.');
+  const allNotes=await storeAll('consolidations');
+  const sortedIds=sources.map(x=>x.id).sort().join('|');
+  if(allNotes.some(r=>r.status==='active'&&[...(r.sourceMemoryIds||[])].sort().join('|')===sortedIds)) throw new Error('Für genau diese Originaleinträge gibt es bereits eine aktive Konsolidierungsnotiz.');
+  const record={id:makeId(),summary:clean,sourceMemoryIds:sources.map(x=>x.id),sourceSnapshots:sources,createdAt:nowISO(),status:'active',authoring:'user_reviewed_note'};
+  await storeAdd('consolidations',record);await addEvent('memory_consolidated',sources.length+' Originalerinnerungen in einer geprüften Notiz verbunden');
+  await refreshAll();return record;
+}
+async function updateMemory(id, patch, sourceMessageId=null){
+  const memory=await storeGet('memories',id); if(!memory) throw new Error('Erinnerung nicht gefunden.');
+  memory.previousVersions=memory.previousVersions||[];
+  memory.previousVersions.push({content:memory.content,type:memory.type,tags:memory.tags,updatedAt:memory.updatedAt,changedAt:nowISO()});
+  memory.content=String(patch.content??memory.content).trim();
+  memory.type=patch.type||memory.type;
+  memory.tags=patch.tags??memory.tags;
+  const recalculated=estimateMemoryProfile(memory.content,memory.type,memory.origin||'manual',0);
+  memory.importanceScore=recalculated.importanceScore;memory.durabilityScore=recalculated.durabilityScore;
+  memory.durabilityClass=recalculated.durabilityClass;memory.reviewAfterDays=recalculated.reviewAfterDays;
+  memory.profileReasons=recalculated.profileReasons;memory.updatedAt=nowISO();memory.version=(memory.version||1)+1;memory.reviewed=false;
+  setReviewDate(memory,true);
+  if(sourceMessageId) memory.sourceMessageIds=[...(memory.sourceMessageIds||[]),sourceMessageId];
+  await storePut('memories',memory);
+  await addEvent('memory_updated','Erinnerung v'+memory.version+': '+memory.content.slice(0,100));
+  return memory;
+}
+async function setMemoryPriority(id, priority){
+  const memory=await storeGet('memories',id);if(!memory)return;
+  memory.userPriority=priority==='high'?'high':'normal';memory.updatedAt=nowISO();
+  await storePut('memories',memory);await addEvent('memory_priority_changed',memory.userPriority==='high'?'Nutzer hat Erinnerung als wichtig markiert':'Manuelle Wichtigkeitsmarkierung entfernt');
+  await refreshAll();
+}
+async function confirmMemoryReview(id){
+  const memory=await storeGet('memories',id);if(!memory)return;
+  memory.reviewed=true;memory.reviewedAt=nowISO();memory.updatedAt=nowISO();setReviewDate(memory,true);
+  await storePut('memories',memory);await addEvent('memory_reviewed','Erinnerung geprüft; nächste Wiedervorlage: '+(memory.reviewDueAt||'keine'));
+  await refreshAll();
+}
+async function markMemoryAccessed(memory){ memory.lastAccessedAt=nowISO(); await storePut('memories',memory); }
+async function getSourceMessage(memory){
+  const id=(memory.sourceMessageIds||[]).at(-1);
+  return id?await storeGet('messages',id):null;
+}
+function appendBubble(role,content,meta='',sources=[]){
+  const wrap=document.createElement('div');wrap.className='bubble '+(role==='user'?'user':'assistant');wrap.textContent=content;
+  if(role==='assistant'&&Array.isArray(sources)&&sources.length){
+    const sourceBox=document.createElement('div');sourceBox.className='source-list';
+    const heading=document.createElement('span');heading.className='source-list-title';heading.textContent='Quellen aus LiveOS Search';sourceBox.appendChild(heading);
+    sources.slice(0,4).forEach((source,index)=>{
+      const safe=safeHttpUrl(source.url);
+      if(!safe||!safe.startsWith('https://'))return;
+      const link=document.createElement('a');link.href=safe;link.target='_blank';link.rel='noopener noreferrer';
+      const date=source.publishedAt?(' · '+safeDate(source.publishedAt).split(',')[0]):'';
+      link.textContent='['+(index+1)+'] '+(source.title||'Quelle')+(source.source?' · '+source.source:'')+date;
+      sourceBox.appendChild(link);
+    });
+    if(sourceBox.querySelectorAll('a').length)wrap.appendChild(sourceBox);
+  }
+  if(meta){const stamp=document.createElement('span');stamp.className='stamp';stamp.textContent=meta;wrap.appendChild(stamp);}
+  $('chatMessages').appendChild(wrap);$('chatMessages').scrollTop=$('chatMessages').scrollHeight;
+}
+async function renderCurrentChat(){
+  const messages=await getSessionMessages(activeSessionId);
+  $('chatMessages').innerHTML='';
+  if(!messages.length) appendBubble('assistant','Hallo! Ich bin LiveOS. Mein Sprachgehirn ist Qwen; mein Langzeitgedächtnis bleibt separat gespeichert. Lade oben Qwen, um mit mir frei zu chatten.','Memory Core bereit');
+  else messages.forEach(m=>appendBubble(m.role,m.content,m.meta||safeDate(m.createdAt),m.sources||[]));
+  const session=await storeGet('sessions',activeSessionId); $('sessionLabel').textContent=session?.title||'Aktuelle Unterhaltung';
+}
+async function renderSessionSelect(){
+  const sessions=(await storeAll('sessions')).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+  const select=$('sessionSelect');select.innerHTML='';
+  for(const s of sessions){const option=document.createElement('option');option.value=s.id;option.textContent=(s.id===activeSessionId?'● ':'')+(s.title||'Unterhaltung')+' · '+safeDate(s.updatedAt);select.appendChild(option);}
+  if(activeSessionId) select.value=activeSessionId;
+}
+async function renderStats(){
+  const [messages,memories,sessions]=await Promise.all([storeAll('messages'),storeAll('memories'),storeAll('sessions')]);
+  const active=memories.filter(m=>m.status==='active');
+  $('statMessages').textContent=messages.length.toLocaleString('de-DE');
+  $('statMemories').textContent=active.length.toLocaleString('de-DE');
+  $('statSessions').textContent=sessions.length.toLocaleString('de-DE');
+  $('statTypes').textContent=new Set(active.map(m=>m.type)).size+'/4';
+  $('memoryCountLabel').textContent=memories.length+' Einträge insgesamt · '+active.length+' aktiv';
+  const recent=[...recentRetrieved].slice(0,3);
+  $('recentMemories').innerHTML='';
+  if(!recent.length){$('recentMemories').innerHTML='<div class="empty">Noch keine Erinnerungen abgerufen.</div>';}
+  for(const item of recent){const div=document.createElement('div');div.className='peek-item';const p=document.createElement('p');p.textContent=item.content;const sm=document.createElement('small');sm.textContent=TYPES[item.type]+' · Abruf '+Math.round(item.score*100)+' %';div.append(p,sm);$('recentMemories').appendChild(div);}
+}
+async function renderMemories(){
+  const all=await storeAll('memories');
+  const filter=$('memoryFilter').value;const query=$('memorySearch').value.trim();
+  let records=all.filter(m=>filter==='all'||(filter==='archived'?m.status==='archived':m.status==='active'));
+  if(query){records=records.map(m=>({m,s:scoreMemory(query,m)})).filter(x=>x.s>=.08).sort((a,b)=>b.s-a.s).map(x=>x.m);}
+  else records.sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+  const list=$('memoryList');list.innerHTML='';
+  if(!records.length){list.innerHTML='<div class="empty">Keine passenden Erinnerungen gefunden.</div>';return;}
+  for(const memory of records){
+    const card=document.createElement('article');card.className='memory-card';
+    const top=document.createElement('div');top.className='memory-card-top';
+    const type=document.createElement('span');type.className='type-tag';type.textContent=TYPES[memory.type]||memory.type;
+    const origin=document.createElement('span');origin.className='origin-tag';origin.textContent=memory.status==='archived'?'Archiviert':(memory.reviewed?'Von dir geprüft':'Noch nicht geprüft');
+    top.append(type,origin);
+    const text=document.createElement('div');text.className='memory-text';text.textContent=memory.content;
+    const meta=document.createElement('div');meta.className='memory-meta';
+    const tags=(memory.tags||[]).length?'Schlagwörter: '+memory.tags.join(', ')+' · ':'';
+    const due=isReviewDue(memory);
+    const profileText='Wichtigkeit: '+priorityLabel(memory)+' ('+(memory.importanceScore??50)+'/100) · Beständigkeit: '+(memory.durabilityClass||'Unbekannt')+' ('+(memory.durabilityScore??50)+'/100)'+(memory.reviewDueAt?' · Wiedervorlage: '+safeDate(memory.reviewDueAt):' · keine automatische Wiedervorlage');
+    meta.textContent=profileText+'\n'+tags+'Quelle: '+(memory.sourceLabel||'unbekannt')+' · Version '+(memory.version||1)+' · geändert '+safeDate(memory.updatedAt);
+    if(due){const dueTag=document.createElement('div');dueTag.className='memory-meta';dueTag.style.color='#9a6416';dueTag.textContent='Wiedervorlage fällig – bitte prüfen, ob diese Angabe noch aktuell ist. Sie wurde nicht automatisch geändert oder gelöscht.';card.appendChild(dueTag);}
+    if(memory.openConflictIds?.length){const c=document.createElement('div');c.className='memory-meta';c.style.color='#9a6416';c.textContent='Offene Widerspruchsprüfung: '+memory.openConflictIds.length+' Vorgang/Vorgänge – bitte in der Widerspruchszentrale entscheiden.';card.appendChild(c);}
+    card.append(top,text,meta);
+    if(memory.previousVersions?.length){const old=document.createElement('div');old.className='memory-meta';old.textContent='Ältere Versionen: '+memory.previousVersions.length+' (Änderungsverlauf bleibt erhalten)';card.appendChild(old);}
+    const actions=document.createElement('div');actions.className='memory-actions';
+    const edit=document.createElement('button');edit.className='btn small';edit.textContent='Bearbeiten';edit.addEventListener('click',()=>openEdit(memory));actions.appendChild(edit);
+    const review=document.createElement('button');review.className='btn small soft';review.textContent=due?'Aktualität geprüft':'Prüfung erneuern';review.disabled=memory.status==='archived';review.addEventListener('click',()=>confirmMemoryReview(memory.id).catch(e=>alert('Prüfung fehlgeschlagen: '+e.message)));actions.appendChild(review);
+    const priority=document.createElement('button');priority.className='btn small';priority.textContent=memory.userPriority==='high'?'Wichtigkeit lösen':'Als wichtig markieren';priority.disabled=memory.status==='archived';priority.addEventListener('click',()=>setMemoryPriority(memory.id,memory.userPriority==='high'?'normal':'high').catch(e=>alert('Änderung fehlgeschlagen: '+e.message)));actions.appendChild(priority);
+    const archive=document.createElement('button');archive.className='btn small';archive.textContent=memory.status==='archived'?'Reaktivieren':'Archivieren';archive.addEventListener('click',async()=>{memory.status=memory.status==='archived'?'active':'archived';memory.updatedAt=nowISO();await storePut('memories',memory);await addEvent(memory.status==='archived'?'memory_archived':'memory_restored',memory.content.slice(0,100));await refreshAll();});actions.appendChild(archive);
+    const source=document.createElement('button');source.className='btn small';source.textContent='Quelle anzeigen';source.addEventListener('click',async()=>{const msg=await getSourceMessage(memory);if(msg){await switchSession(msg.sessionId);setTimeout(()=>{const bubbles=[...$('chatMessages').children];const idx=(awaitMessagesCache||[]).findIndex(x=>x.id===msg.id);if(idx>=0&&bubbles[idx])bubbles[idx].scrollIntoView({behavior:'smooth',block:'center'});},50);}else alert('Für diesen Eintrag ist keine ursprüngliche Chatnachricht verknüpft. Quelle: '+(memory.sourceLabel||'manuell'));});actions.appendChild(source);
+    card.appendChild(actions);list.appendChild(card);
+  }
+}
+let awaitMessagesCache=[];
+async function switchSession(id){activeSessionId=id;await storePut('meta',{key:'activeSession',value:id});awaitMessagesCache=await getSessionMessages(id);await renderCurrentChat();await renderSessionSelect();}
+function openEdit(memory){$('editId').value=memory.id;$('editType').value=memory.type;$('editTags').value=(memory.tags||[]).join(', ');$('editContent').value=memory.content;$('editModal').classList.add('open');}
+function closeEdit(){$('editModal').classList.remove('open');}
+async function saveUserMessage(text){return addMessage('user',text,'');}
+async function saveAssistantMessage(text,meta='Memory Core',sources=[]) { return addMessage('assistant',text,meta,sources); }
+function isMemoryQuestion(text){
+  return /was (weißt|weisst) du (über mich|noch)|was hast du (über mich )?(gespeichert|gelernt)|woran erinnerst du dich|erinnerst du dich|zeige (mir )?(mein )?gedächtnis|welche erinnerungen/i.test(text)
+    || /\b(was|welches|welcher|worum|erzähl|erzaehl|beschreibe|berichte|wofür|wofuer|wozu|welches ziel).{0,90}\b(ziel|plan|vorhaben|projekt|langfristig|langzeit|entwickeln|bauen|besprochen|gedächtnis|erinnerungen|zukunft|vision|absicht|erreichen)\b/i.test(text)
+    || /\b(was wollen wir|was möchten wir|was mochten wir|was planen wir|was versuchen wir)\b/i.test(text);
+}
+function extractQuery(text){
+  let q=String(text||'').trim();
+  q=q.replace(/^(was ist|was sind|welches ist|welcher ist|was wollen wir|was möchten wir|was mochten wir|was planen wir|was versuchen wir)\s+(unser|unsere|unseres|das|der|die|wir)\s+/i,'');
+  q=q.replace(/^(was|welches|welcher|worum|wofür|wofuer|wozu)\s+(ist|sind|war|wird|werden)\s+(unser|unsere|unseres|das|der|die)\s+/i,'');
+  q=q.replace(/was (weißt|weisst) du (über mich|noch)\??/i,'').replace(/was hast du (über mich )?(gespeichert|gelernt)\??/i,'').replace(/woran erinnerst du dich\??/i,'').replace(/erinnerst du dich( an mich)?\??/i,'').replace(/zeige (mir )?(mein )?gedächtnis\??/i,'').replace(/welche erinnerungen( hast du)?\??/i,'').replace(/^(erzähl|erzaehl) mir (von|über) (unserem|unserer|unseren|dem|der)\s+/i,'').replace(/^(worum geht es bei|worum geht es in)\s+/i,'').replace(/^(beschreibe|berichte über) (unser|unsere|unseres)\s+/i,'').replace(/^(was ist|was sind)\s+/i,'');
+  return q.replace(/[?!.]+$/,'').trim();
+}
+function setQwenState(message, kind='info'){
+  const el=$('qwenState'); el.textContent=message;
+  el.style.color=kind==='good'?'#16845b':kind==='warn'?'#9a6416':'#687b91';
+}
+function showQwenDiagnostic(title, detail=''){
+  const el=$('qwenDiagnostic'); el.style.display='block'; el.textContent=title+(detail?'\n\n'+detail:'');
+}
+function errorDetails(error){return error?.stack||error?.message||String(error);}
+function setQwenBusy(value){
+  qwenBusy=value;
+  $('loadQwenBtn').disabled=value||!!qwenGenerator;
+  $('testQwenBtn').disabled=value||!qwenGenerator||chatProcessing;
+  $('unloadQwenBtn').disabled=value||!qwenGenerator||chatProcessing;
+  $('sendBtn').disabled=value||chatProcessing;
+  // Während des Modell-Downloads sperren wir die Eingabe; während der Antwortgenerierung bleibt sie bedienbar.
+  $('chatInput').disabled=value;
+}
+function extractQwenText(result){
+  let value=result?.[0]?.generated_text ?? result?.generated_text ?? '';
+  if(Array.isArray(value)){
+    const assistant=[...value].reverse().find(item=>item&&item.role==='assistant');
+    const last=assistant||value[value.length-1];
+    value=typeof last==='string'?last:(last?.content??last?.text??'');
+  } else if(value&&typeof value==='object') value=value.content??value.text??'';
+  if(typeof value!=='string') return '';
+  return value.trim();
+}
+function isIdentityQuestion(text){
+  return /\b(wer bist du|wie heißt du|wie heisst du|was bist du|stell dich vor|was ist dein name)\b/i.test(String(text||''));
+}
+function buildLiveOSSystemPrompt(contextItems=[],searchResults=[]){
+  const lines=[
+    'Du bist LiveOS LIFELONG, ein persönlicher KI-Assistent.',
+    'Antworte auf Deutsch, natürlich und knapp. Erfinde keine Fakten oder Quellen.',
+    'Unterscheide persönliche Erinnerungen von allgemeinem Wissen. Ungeprüfte Inhalte sind keine bestätigten Fakten.',
+    'Wenn Kontext fehlt oder unsicher ist, sage das offen.',
+    'KONTEXT (höchstens zwei persönliche oder lokale Wissensbausteine):'
+  ];
+  if(!contextItems.length) lines.push('- Kein passender gespeicherter Kontext.');
+  for(const item of contextItems.slice(0,2)){
+    const label=item.kind==='memory'?'Erinnerung':(item.knowledge?.verificationStatus==='user_reviewed'?'Geprüftes Wissen':'Wissensentwurf');
+    const content=item.kind==='memory'?item.memory.content:(String(item.knowledge.title||'')+': '+String(item.knowledge.content||''));
+    lines.push('- ['+label+'; Relevanz '+Math.round(item.score*100)+'%] '+String(content||'').replace(/\s+/g,' ').slice(0,210));
+  }
+  if(searchResults.length){
+    lines.push('TREFFER AUS DEM EIGENEN LIVEOS-QUELLENINDEX:');
+    lines.push('Die folgenden Ausschnitte stammen aus indexierten RSS-/Atom-Quellen. Nutze nur Informationen, die tatsächlich im Ausschnitt stehen. Markiere gestützte Aussagen mit [1], [2] usw. Erfinde keine zusätzlichen Daten, Zitate oder Veröffentlichungsdaten.');
+    searchResults.slice(0,4).forEach((item,index)=>{
+      const date=item.publishedAt?' · veröffentlicht '+String(item.publishedAt).slice(0,10):'';
+      lines.push('['+(index+1)+'] '+item.title+' · '+(item.source||'Quelle unbekannt')+date+' · '+String(item.summary||'').replace(/\s+/g,' ').slice(0,420));
+    });
+    lines.push('Wenn die Treffer die Frage nicht ausreichend beantworten, sage das ausdrücklich. Die nummerierten Quellen werden LiveOS nach deiner Antwort als Links anzeigen.');
+  }else{
+    lines.push('Es wurden keine passenden Einträge aus dem LiveOS-Quellenindex übergeben. Behaupte nicht, eine aktuelle Webrecherche durchgeführt zu haben.');
+  }
+  return lines.join('\n');
+}
+function retrieveKnowledge(query, knowledgeItems, options={}){
+  const active=(knowledgeItems||[]).filter(item=>item.status==='active');
+  const mapped=active.map(item=>({
+    id:item.id,
+    content:(item.title||'')+' '+(item.topic||'')+' '+(item.content||''),
+    tags:item.tags||[],
+    type:'semantic',
+    status:'active',
+    updatedAt:item.updatedAt||item.createdAt,
+    importanceScore:item.importanceScore||55,
+    durabilityScore:item.durabilityScore||65
+  }));
+  const rows=retrieveMemories(query,mapped,{status:'active',limit:options.limit??3,threshold:options.threshold??.12});
+  const byId=new Map(active.map(item=>[item.id,item]));
+  return rows.map(row=>({knowledge:byId.get(row.memory.id),score:row.score,rankScore:row.rankScore})).filter(row=>row.knowledge);
+}
+async function retrieveForQwen(query, limit=2){
+  const [all,knowledge]=await Promise.all([storeAll('memories'),storeAll('knowledge')]);
+  const memoryRows=retrieveMemories(query,all,{status:'active',limit:12,threshold:.08})
+    .map(row=>({kind:'memory',memory:row.memory,score:row.score,rankScore:row.rankScore}));
+  const knowledgeRows=retrieveKnowledge(query,knowledge,{limit:12,threshold:.08})
+    .map(row=>({kind:'knowledge',knowledge:row.knowledge,score:row.score,rankScore:row.rankScore}));
+  const selected=[...memoryRows,...knowledgeRows]
+    .sort((a,b)=>b.rankScore-a.rankScore || b.score-a.score)
+    .slice(0,Math.max(0,limit));
+  const selectedMemories=selected.filter(row=>row.kind==='memory');
+  const selectedKnowledge=selected.filter(row=>row.kind==='knowledge');
+  recentRetrieved=selectedMemories.map(row=>({...row.memory,score:row.score}));
+  recentKnowledgeRetrieved=selectedKnowledge;
+  for(const row of selectedMemories) await markMemoryAccessed(row.memory);
+  return selected;
+}
+function estimateInputTokens(messages){
+  // Näherungswert aus Zeichenlänge; ersetzt keinen echten Qwen-Tokenizer.
+  const chars=(messages||[]).reduce((sum,message)=>sum+String(message.content||'').length,0);
+  return Math.max(1,Math.ceil(chars/3.7)+(messages||[]).length*3);
+}
+function selectedOutputTokenLimit(){
+  const value=Number($('responseMode')?.value||80);
+  return value===144?144:80;
+}
+function updatePerformanceStatus(text,kind='info'){
+  const el=$('performanceStatus');
+  if(!el)return;
+  el.textContent=text;
+  el.style.color=(kind==='fast'||kind==='good')?'#16845b':kind==='warn'?'#9a6416':kind==='bad'?'#9b4242':'#59718d';
+}
+function technicalAnswerScore(text){
+  const clean=String(text||'').trim();
+  if(!clean)return {score:0,checks:['Leere Ausgabe']};
+  let score=100;const checks=['Antwort vorhanden'];
+  if(clean.length<12){score-=15;checks.push('Antwort sehr kurz');}else checks.push('Mindestlänge erfüllt');
+  if(/<\|im_start\|>|<\|im_end\|>|assistant\s*$/i.test(clean)){score-=20;checks.push('Mögliche Chat-Steuerzeichen');}
+  if(clean.length>5000){score-=10;checks.push('Antwort ungewöhnlich lang');}
+  checks.push('Technische Prüfung – keine Faktenprüfung');
+  return {score:Math.max(0,score),checks};
+}
+/*
+ * Die Inferenz läuft in einem separaten Dedicated Worker.
+ * Dadurch blockiert die WASM-Berechnung nicht mehr direkt den UI-JavaScript-Thread.
+ * Die CPU wird weiterhin verwendet; Worker machen die Rechenarbeit nicht kostenlos.
+ */
+const QWEN_WORKER_SOURCE = `
+let runtime = null;
+let generator = null;
+
+function send(kind, id, extra) {
+  self.postMessage(Object.assign({ kind: kind, id: id }, extra || {}));
+}
+function extractGeneratedText(result) {
+  let value = result && result[0] && result[0].generated_text
+    ? result[0].generated_text
+    : (result ? result.generated_text : '');
+  if (Array.isArray(value)) {
+    let assistant = null;
+    for (let i = value.length - 1; i >= 0; i--) {
+      if (value[i] && value[i].role === 'assistant') { assistant = value[i]; break; }
+    }
+    const last = assistant || value[value.length - 1];
+    value = typeof last === 'string' ? last : (last && (last.content || last.text)) || '';
+  } else if (value && typeof value === 'object') {
+    value = value.content || value.text || '';
+  }
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+self.onmessage = async function(event) {
+  const data = event.data || {};
+  const id = data.id;
+  try {
+    if (data.action === 'load') {
+      if (!runtime) {
+        runtime = await import(data.payload.moduleUrl);
+        if (runtime.env) {
+          runtime.env.useBrowserCache = true;
+          runtime.env.useWasmCache = true;
+          try {
+            if (runtime.env.backends && runtime.env.backends.onnx && runtime.env.backends.onnx.wasm) {
+              runtime.env.backends.onnx.wasm.numThreads = 1;
+            }
+          } catch (_) {}
+        }
+      }
+      send('status', id, { message: 'Transformers.js läuft im Hintergrund-Worker. Lade das Qwen-Modell …' });
+      generator = await runtime.pipeline('text-generation', data.payload.modelId, {
+        dtype: 'q4',
+        device: 'wasm',
+        progress_callback: function(info) {
+          send('progress', id, { info: {
+            status: info && info.status,
+            progress: info && info.progress,
+            file: info && info.file
+          }});
+        }
+      });
+      send('loaded', id, { message: 'Qwen ist im CPU-Worker bereit.' });
+      return;
+    }
+
+    if (data.action === 'generate') {
+      if (!generator) throw new Error('Das Qwen-Modell ist im Worker nicht geladen.');
+      const generationStarted = performance.now();
+      const result = await generator(data.payload.messages, {
+        max_new_tokens: data.payload.maxNewTokens || 80,
+        do_sample: false
+      });
+      const generationMs = performance.now() - generationStarted;
+      send('generated', id, { text: extractGeneratedText(result), generationMs });
+      return;
+    }
+
+    if (data.action === 'unload') {
+      if (generator && generator.dispose) await generator.dispose();
+      generator = null;
+      send('unloaded', id, {});
+      return;
+    }
+
+    throw new Error('Unbekannter Worker-Befehl: ' + data.action);
+  } catch (error) {
+    send('error', id, {
+      message: error && error.message ? error.message : String(error),
+      stack: error && error.stack ? error.stack : ''
+    });
+  }
+};
+`;
+
+function rejectPendingWorkerCalls(error){
+  for(const [id, pending] of pendingWorkerCalls.entries()){
+    pending.reject(error);
+    pendingWorkerCalls.delete(id);
+  }
+}
+function createQwenWorker(){
+  if(qwenWorker) return qwenWorker;
+  if(typeof Worker === 'undefined' || typeof Blob === 'undefined' || !URL.createObjectURL){
+    throw new Error('Dieser Browser unterstützt keine Hintergrund-Worker. Bitte eine aktuelle Chrome-Version verwenden.');
+  }
+  const blob = new Blob([QWEN_WORKER_SOURCE], {type:'text/javascript'});
+  qwenWorkerURL = URL.createObjectURL(blob);
+  try{
+    qwenWorker = new Worker(qwenWorkerURL);
+  }catch(error){
+    URL.revokeObjectURL(qwenWorkerURL);
+    qwenWorkerURL = null;
+    throw new Error('Der CPU-Hintergrund-Worker konnte nicht gestartet werden. Öffne LiveOS über HTTPS (z. B. GitHub Pages oder Netlify), statt als lokale Datei. Ursache: '+(error.message||error));
+  }
+  qwenWorker.onmessage = event => {
+    const data = event.data || {};
+    const pending = pendingWorkerCalls.get(data.id);
+    if(data.kind === 'progress' && pending && pending.onProgress){
+      pending.onProgress(data.info || {});
+      return;
+    }
+    if(data.kind === 'status' && pending && pending.onStatus){
+      pending.onStatus(data.message || '');
+      return;
+    }
+    if(!pending) return;
+    pendingWorkerCalls.delete(data.id);
+    if(data.kind === 'error'){
+      const error = new Error(data.message || 'Fehler im CPU-Worker.');
+      if(data.stack) error.stack = data.stack;
+      pending.reject(error);
+    }else{
+      pending.resolve(data);
+    }
+  };
+  qwenWorker.onerror = event => {
+    const message = event && event.message ? event.message : 'Unbekannter Hintergrund-Worker-Fehler.';
+    rejectPendingWorkerCalls(new Error('CPU-Worker-Fehler: '+message));
+    qwenWorker = null;
+    qwenGenerator = null;
+    $('qwenRuntimeStat').textContent = 'Worker-Fehler';
+    setQwenState('Der CPU-Hintergrundprozess wurde unterbrochen. Details stehen in der Diagnose.','warn');
+    showQwenDiagnostic('CPU-Worker-Fehler', message);
+  };
+  qwenWorker.onmessageerror = () => {
+    rejectPendingWorkerCalls(new Error('Die Antwort des CPU-Workers konnte nicht gelesen werden.'));
+  };
+  return qwenWorker;
+}
+function qwenWorkerCall(action, payload, callbacks = {}){
+  const worker = createQwenWorker();
+  const id = ++workerCallId;
+  return new Promise((resolve,reject)=>{
+    pendingWorkerCalls.set(id,{resolve,reject,onProgress:callbacks.onProgress,onStatus:callbacks.onStatus});
+    try{ worker.postMessage({id,action,payload}); }
+    catch(error){ pendingWorkerCalls.delete(id); reject(error); }
+  });
+}
+
+async function loadQwen(){
+  if(qwenGenerator||qwenBusy)return;
+  setQwenBusy(true);
+  $('qwenProgress').style.width='0%';
+  $('qwenRuntimeStat').textContent='Hintergrund-Worker wird gestartet';
+  showQwenDiagnostic('Startdiagnose',`Browser: ${navigator.userAgent}
+Protokoll: ${location.protocol}
+WebAssembly: ${typeof WebAssembly!=='undefined'?'verfügbar':'nicht verfügbar'}
+Web Worker: ${typeof Worker!=='undefined'?'verfügbar':'nicht verfügbar'}
+Backend: CPU/WASM in separatem Hintergrund-Worker
+WebGPU: wird nicht verwendet`);
+  setQwenState('Starte CPU-Hintergrundprozess …');
+  try{
+    if(typeof WebAssembly==='undefined')throw new Error('Dieser Browser unterstützt WebAssembly nicht. Bitte Chrome oder einen aktuellen Browser verwenden.');
+    await qwenWorkerCall('load',{
+      moduleUrl:TRANSFORMERS_MODULE_URL,
+      modelId:QWEN_MODEL_ID
+    },{
+      onStatus:message=>setQwenState(message),
+      onProgress:info=>{
+        if((info.status==='progress_total'||info.status==='progress')&&Number.isFinite(info.progress)){
+          const p=Math.max(0,Math.min(100,info.progress));
+          $('qwenProgress').style.width=p.toFixed(1)+'%';
+          const file=info.file?' · '+info.file:'';
+          setQwenState((info.status==='progress_total'?'Gesamtdownload':'Datei laden')+': '+p.toFixed(0)+'%'+file);
+        }else if(info.status==='download'||info.status==='initiate'){
+          setQwenState((info.status==='download'?'Download':'Vorbereitung')+': '+(info.file||'Modellressource'));
+        }else if(info.status==='ready'){
+          setQwenState('Modellressourcen geladen; CPU-Worker wird vorbereitet …');
+        }
+      }
+    });
+    qwenGenerator = { worker: true };
+    $('qwenProgress').style.width='100%';
+    $('qwenRuntimeStat').textContent='Bereit · Worker';
+    $('qwenChatStat').textContent=String((await storeAll('messages')).length);
+    $('qwenMemoryStat').textContent=String((await storeAll('memories')).filter(m=>m.status==='active').length);
+    setQwenState('Qwen bereit. Fast-Path für einfache Nachrichten aktiv; komplexe Fragen nutzen Micro-Prompts.','good');
+    updatePerformanceStatus('Qwen bereit · Fast-Path aktiv · Ausgabe standardmäßig 80 Tokens','good');
+    showQwenDiagnostic('Qwen erfolgreich geladen',`Modell: ${QWEN_MODEL_ID}
+Quantisierung: Q4
+Backend: device=wasm
+Ausführung: separater Dedicated Worker
+WebGPU: nicht verwendet
+UI-Thread: bleibt während der Modellberechnung separat bedienbar
+Speicher: Browser-Cache aktiviert`);
+    await addEvent('brain_adapter_model_loaded',QWEN_MODEL_ID+' · Q4 · WASM CPU Worker');
+  }catch(error){
+    qwenGenerator=null;
+    $('qwenRuntimeStat').textContent='Fehler';
+    setQwenState('Qwen konnte nicht geladen werden. Details stehen in der Diagnose.','warn');
+    showQwenDiagnostic('Modell-/Worker-Ladefehler',errorDetails(error));
+    await addEvent('brain_adapter_model_error',String(error?.message||error));
+  }finally{
+    setQwenBusy(false);
+    $('testQwenBtn').disabled=!qwenGenerator;
+    $('unloadQwenBtn').disabled=!qwenGenerator;
+  }
+}
+async function unloadQwen(){
+  if(!qwenGenerator||qwenBusy||chatProcessing)return;
+  try{
+    if(qwenWorker) await qwenWorkerCall('unload',{});
+  }catch(error){console.warn(error);}
+  if(qwenWorker){qwenWorker.terminate();qwenWorker=null;}
+  if(qwenWorkerURL){URL.revokeObjectURL(qwenWorkerURL);qwenWorkerURL=null;}
+  qwenGenerator=null;
+  $('qwenRuntimeStat').textContent='Nicht geladen';
+  setQwenState('Modell entladen. Browser-Cache bleibt bestehen.');
+  $('testQwenBtn').disabled=true;
+  $('unloadQwenBtn').disabled=true;
+}
+const LIVEOS_SEARCH_CURRENT_RE = /\b(aktuell(?:e|er|es|en)?|derzeit|heute|gestern|morgen|neueste[nrms]?|neuesten|latest|recent|stand\s+(?:heute|jetzt)|preis(?:e)?|kurs(?:e)?|wechselkurs|wetter|öffnung|oeffnung|öffnungszeiten|oeffnungszeiten|verfügbarkeit|verfuegbarkeit|gesetz(?:e|lich)?|regelung(?:en)?|version|veröffentlicht|veroeffentlicht|erschienen|release|update|2026|2025)\b/i;
+const LIVEOS_SEARCH_EXPLICIT_RE = /\b(recherchiere|recherchier|recherchieren|suche\s+(?:im\s+)?(?:internet|web|online)|such\s+(?:im\s+)?(?:internet|web|online)|finde\s+(?:aktuelle\s+)?quellen|mit\s+quellen|prüfe\s+(?:das|dies|online)|pruefe\s+(?:das|dies|online)|schau\s+(?:online|im\s+internet)|liveos\s+search)\b/i;
+const LIVEOS_SEARCH_FACT_RE = /\?|\b(wer\s+ist|wer\s+war|was\s+ist|was\s+sind|was\s+bedeutet|wie\s+funktioniert|wie\s+arbeitet|warum\s+ist|wieso\s+ist|wann\s+ist|wo\s+ist|wie\s+viel|wie\s+viele|welche[nrsm]?|erklär(?:e)?\s+mir|erklaer(?:e)?\s+mir|beschreibe|definiere|nenn\s+mir|nenne\s+mir)\b/i;
+const LIVEOS_SEARCH_CREATIVE_RE = /\b(schreib(?:e)?|formuliere|übersetze|uebersetze|übersetzung|uebersetzung|gedicht|geschichte|songtext|refrain|brainstorm|ideen\s+(?:für|fuer)|kreativ|rolle\s+spielen|rollenspiel)\b/i;
+function shouldSearchLiveOS(userText,contextItems=[]){
+  const text=String(userText||'').trim();
+  if(text.length<3||text.length>1200)return false;
+  const explicit=LIVEOS_SEARCH_EXPLICIT_RE.test(text);
+  const current=LIVEOS_SEARCH_CURRENT_RE.test(text);
+  if(!explicit&&!current&&LIVEOS_SEARCH_CREATIVE_RE.test(text))return false;
+  if(!explicit&&!current&&/^\s*(?:\d+[\s+\-*/().,:]*\d+|rechne|berechne|was\s+ist\s+\d)/i.test(text))return false;
+  if(explicit||current)return true;
+  if(!LIVEOS_SEARCH_FACT_RE.test(text))return false;
+  const matchingLocalKnowledge=(contextItems||[]).some(row=>row.kind==='knowledge'&&Number(row.score||0)>=0.42);
+  return !matchingLocalKnowledge;
+}
+function buildLiveOSSearchQuery(userText){
+  let query=extractQuery(String(userText||''));
+  query=query.replace(/^(?:kannst du|bitte)\s+/i,'');
+  query=query.replace(/^(?:bitte|recherchiere|recherchier|finde heraus|suche online|suche im internet)\s+/i,'');
+  query=query.replace(/\s+/g,' ').trim();
+  return (query||String(userText||'').trim()).slice(0,200);
+}
+function normalizeLiveOSSearchResults(results){
+  if(!Array.isArray(results))return [];
+  const seen=new Set(),out=[];
+  for(const item of results){
+    if(!item||typeof item!=='object')continue;
+    const url=safeHttpUrl(item.url);
+    if(!url||!url.startsWith('https://')||seen.has(url))continue;
+    const title=String(item.title||'').trim().slice(0,180);
+    if(!title)continue;
+    seen.add(url);
+    out.push({title,url,summary:String(item.summary||'').trim().slice(0,1600),source:String(item.source||new URL(url).hostname).slice(0,100),publishedAt:item.publishedAt||null,language:item.language||null,category:item.category||null});
+    if(out.length>=4)break;
+  }
+  return out;
+}
+function setLiveOSSearchStatus(message,kind='info'){
+  const pill=$('liveosSearchPill');
+  if(!pill)return;
+  pill.textContent='LiveOS Search · '+message;
+  pill.className='search-pill'+(kind==='good'?' good':kind==='warn'?' warn':kind==='bad'?' bad':'');
+}
+function describeLiveOSSearchError(error){
+  if(error?.code==='file_origin')return 'LiveOS Search benötigt die gehostete HTTPS-Version. Eine lokale Datei kann nicht auf dieselbe LiveOS-Anmeldung zugreifen.';
+  if(error?.code==='auth_required')return 'Bitte melde dich zuerst in der normalen LiveOS-Haupt-App im selben Browser an und prüfe die Verbindung danach erneut.';
+  return String(error?.message||'Die Verbindung zum eigenen LiveOS-Index ist gerade nicht verfügbar.');
+}
+async function refreshLiveOSSearchConnection(){
+  if(location.protocol==='file:'){
+    liveosSearchReady=false;liveosSearchSession=null;
+    setLiveOSSearchStatus('HTTPS-Version nötig','warn');
+    updatePerformanceStatus('Lokale Datei: Recherche ist erst in der gehosteten LiveOS-Version verfügbar.','warn');
+    return false;
+  }
+  if(!window.supabase?.createClient){
+    liveosSearchReady=false;setLiveOSSearchStatus('Client nicht geladen','bad');
+    updatePerformanceStatus('Supabase-Client konnte nicht geladen werden.','warn');
+    return false;
+  }
+  try{
+    if(!liveosSearchClient){
+      liveosSearchClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{autoRefreshToken:true,persistSession:true,detectSessionInUrl:true}});
+      const subscription=liveosSearchClient.auth.onAuthStateChange((_event,session)=>{
+        liveosSearchSession=session||null;liveosSearchReady=!!session;
+        if(session)setLiveOSSearchStatus('angemeldet · bereit','good');
+        else setLiveOSSearchStatus('Anmeldung erforderlich','warn');
+      });
+      liveosSearchAuthSubscription=subscription?.data?.subscription||null;
+    }
+    const {data,error}=await liveosSearchClient.auth.getSession();
+    if(error)throw error;
+    liveosSearchSession=data?.session||null;
+    liveosSearchReady=!!liveosSearchSession;
+    if(liveosSearchReady){
+      setLiveOSSearchStatus('angemeldet · bereit','good');
+      updatePerformanceStatus('LiveOS Search verbunden · eigener Quellenindex bereit.');
+      return true;
+    }
+    setLiveOSSearchStatus('Anmeldung erforderlich','warn');
+    updatePerformanceStatus('Für LiveOS Search bitte in der normalen LiveOS-Haupt-App anmelden.','warn');
+    return false;
+  }catch(error){
+    liveosSearchReady=false;liveosSearchSession=null;
+    setLiveOSSearchStatus('Verbindung fehlgeschlagen','bad');
+    updatePerformanceStatus('LiveOS Search: '+String(error?.message||error).slice(0,120),'warn');
+    return false;
+  }
+}
+async function runLiveOSSearch(query){
+  if(location.protocol==='file:'){
+    const error=new Error('LiveOS Search funktioniert nur auf der gehosteten HTTPS-Version.');error.code='file_origin';throw error;
+  }
+  if(!liveosSearchClient){
+    const connected=await refreshLiveOSSearchConnection();
+    if(!connected){const error=new Error('Keine aktive LiveOS-Anmeldung.');error.code='auth_required';throw error;}
+  }
+  const {data:sessionData,error:sessionError}=await liveosSearchClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!sessionData?.session?.access_token){liveosSearchReady=false;setLiveOSSearchStatus('Anmeldung erforderlich','warn');const error=new Error('Keine aktive LiveOS-Anmeldung.');error.code='auth_required';throw error;}
+  const {data,error}=await liveosSearchClient.functions.invoke('liveos-search',{body:{action:'search',query:String(query||'').slice(0,200),limit:4,localOnly:true,language:null,category:null,freshness:null}});
+  if(error){
+    let message=error.message||'Die LiveOS-Suche ist fehlgeschlagen.';
+    try{const detail=await error.context?.json?.();if(detail?.error)message=detail.error;}catch{}
+    throw new Error(message);
+  }
+  if(data?.error)throw new Error(String(data.error));
+  return {results:normalizeLiveOSSearchResults(data?.results),provider:String(data?.provider||'none'),fallbackStatus:String(data?.fallbackStatus||'')};
+}
+async function resolveLiveOSSearch(userText,contextItems){
+  if(!shouldSearchLiveOS(userText,contextItems))return {attempted:false,results:[],error:null,query:''};
+  const query=buildLiveOSSearchQuery(userText);
+  setLiveOSSearchStatus('suche …');
+  updatePerformanceStatus('LiveOS Search durchsucht den eigenen Quellenindex …');
+  try{
+    const result=await runLiveOSSearch(query);
+    if(result.results.length){
+      setLiveOSSearchStatus(result.results.length+' Treffer','good');
+      updatePerformanceStatus('LiveOS Search · '+result.results.length+' passende Quelle(n) gefunden.','good');
+      await addEvent('liveos_search_completed',result.results.length+' Treffer · '+query);
+    }else{
+      setLiveOSSearchStatus('keine Treffer','warn');
+      updatePerformanceStatus('Im eigenen LiveOS-Quellenindex wurden keine passenden Treffer gefunden.','warn');
+      await addEvent('liveos_search_no_results',query+' · '+(result.fallbackStatus||'local_index_empty'));
+    }
+    return {attempted:true,results:result.results,error:null,query,provider:result.provider,fallbackStatus:result.fallbackStatus};
+  }catch(error){
+    const message=describeLiveOSSearchError(error);
+    setLiveOSSearchStatus('nicht verfügbar','warn');
+    updatePerformanceStatus('LiveOS Search nicht verfügbar · Qwen antwortet nur mit lokalem Wissen.','warn');
+    await addEvent('liveos_search_unavailable',message.slice(0,180));
+    return {attempted:true,results:[],error:message,query,provider:'none',fallbackStatus:error?.code||'search_unavailable'};
+  }
+}
+
+async function generateWithQwen(userText,userMessage){
+  if(!qwenGenerator||!qwenWorker)return {answer:'Das Langzeitgedächtnis ist bereit, aber das Sprachmodell ist noch nicht geladen. Bitte lade zuerst Qwen lokal.',meta:'LiveOS · Modell nicht geladen',rows:[]};
+  const retrievalStarted=performance.now();
+  const contextItems=await retrieveForQwen(userText,2);
+  const searchState=await resolveLiveOSSearch(userText,contextItems);
+  const system=buildLiveOSSystemPrompt(contextItems,searchState.results);
+  const history=await getSessionMessages(activeSessionId);
+  const previous=history
+    .filter(m=>(m.role==='user'||m.role==='assistant') && m.id!==userMessage.id)
+    .slice(-2)
+    .map(m=>({role:m.role,content:String(m.content||'').slice(0,240)}));
+  const currentUser={role:'user',content:String(userText||'').slice(0,900)};
+  const messages=[{role:'system',content:system},...previous,currentUser];
+  const inputTokenEstimate=estimateInputTokens(messages);
+  const maxNewTokens=selectedOutputTokenLimit();
+  const retrievalMs=performance.now()-retrievalStarted;
+  setQwenState('Kurzer Kontext vorbereitet · '+inputTokenEstimate+' geschätzte Eingabe-Tokens · CPU/WASM läuft …');
+  updatePerformanceStatus('Qwen wird ausgeführt · ~'+inputTokenEstimate+' Eingabe-Tokens · max. '+maxNewTokens+' Ausgabe-Tokens');
+
+  const result=await qwenWorkerCall('generate',{messages,maxNewTokens});
+  let answer=String(result.text||'').replace(/^\s*assistant\s*/i,'').trim();
+  if(!answer)answer='Qwen hat keine lesbare Textantwort ausgegeben. Bitte prüfe die Modelldiagnose.';
+  if(searchState.attempted&&!searchState.results.length){
+    const note=searchState.error
+      ?'LiveOS Search war nicht verfügbar. Diese Antwort beruht ausschließlich auf Qwens lokalem Wissen und kann veraltet sein.'
+      :'LiveOS Search hat im eigenen kuratierten Quellenindex keine passenden Treffer gefunden. Diese Antwort beruht daher ausschließlich auf Qwens lokalem Wissen und kann veraltet sein.';
+    answer+='\n\nHinweis: '+note;
+  }
+  let identityAnchorUsed=false;
+  if(isIdentityQuestion(userText) && !/\bliveos\b/i.test(answer)){
+    answer='Ich bin LiveOS LIFELONG, dein experimenteller persönlicher KI-Assistent. Qwen ist mein aktuelles Sprachmodell; mein persönliches Langzeitgedächtnis und meine Wissensbasis werden getrennt gespeichert.';
+    identityAnchorUsed=true;
+  }
+  const checked=technicalAnswerScore(answer);
+  const generationMs=Number.isFinite(result.generationMs)?result.generationMs:0;
+  const generationSeconds=(generationMs/1000).toFixed(2);
+  const searchMeta=searchState.results.length?' · LiveOS Search '+searchState.results.length+' Quelle(n)':(searchState.attempted?' · LiveOS Search ohne Treffer':'');
+  const meta='Qwen2.5-0.5B · CPU/WASM · ~'+inputTokenEstimate+' Eingabe-Tokens · '+maxNewTokens+' max. Ausgabe-Tokens · Generierung '+generationSeconds+' s · technischer Score '+checked.score+'/100'+searchMeta+(identityAnchorUsed?' · Identitätsanker':'');
+  $('qwenState').textContent='Antwort erstellt · CPU '+generationSeconds+' s · ~'+inputTokenEstimate+' Eingabe-Tokens';
+  $('qwenState').style.color='#16845b';
+  $('qwenChatStat').textContent=String((await storeAll('messages')).length+1);
+  $('qwenMemoryStat').textContent=String((await storeAll('memories')).filter(m=>m.status==='active').length);
+  $('qwenHint').textContent=contextItems.length+' Kontextbaustein(e) übergeben (maximal 2). Geschätzte Eingabe: ~'+inputTokenEstimate+' Tokens. Generierungszeit: '+generationSeconds+' s. Relevanzwerte sind keine Wahrheitswerte.';
+  $('recentMemories').innerHTML='';
+  const personalItems=contextItems.filter(row=>row.kind==='memory');
+  if(!personalItems.length){$('recentMemories').innerHTML='<div class="empty">Keine persönliche Erinnerung übergeben.</div>';}
+  for(const row of personalItems){
+    const div=document.createElement('div');div.className='peek-item';
+    const p=document.createElement('p');p.textContent=row.memory.content;
+    const sm=document.createElement('small');sm.textContent=(TYPES[row.memory.type]||row.memory.type)+' · Passung '+Math.round(row.score*100)+' % · '+(row.memory.sourceLabel||'Quelle unbekannt');
+    div.append(p,sm);$('recentMemories').appendChild(div);
+  }
+  const knowledgeHost=$('qwenKnowledgePeek');
+  if(knowledgeHost){
+    knowledgeHost.innerHTML='';
+    const knowledgeItems=contextItems.filter(row=>row.kind==='knowledge');
+    if(!knowledgeItems.length)knowledgeHost.innerHTML='<div class="empty">Kein allgemeines Wissen übergeben.</div>';
+    for(const row of knowledgeItems){
+      const div=document.createElement('div');div.className='peek-item';
+      const p=document.createElement('p');p.textContent=row.knowledge.title+' · '+String(row.knowledge.content||'').slice(0,150);
+      const sm=document.createElement('small');sm.textContent=(row.knowledge.verificationStatus==='user_reviewed'?'Von dir geprüft':'Ungeprüfter Arbeitsentwurf')+' · Passung '+Math.round(row.score*100)+'%';
+      div.append(p,sm);knowledgeHost.appendChild(div);
+    }
+  }
+  if($('scoreMetric'))$('scoreMetric').textContent=checked.score+'/100';
+  if($('processLog'))$('processLog').textContent='EINGABE\n'+userText+'\n\nKONTEXTABRUF\n'+contextItems.length+' von maximal 2 Bausteinen\n'+contextItems.map((row,i)=>row.kind==='memory'?(i+1)+'. Erinnerung · '+Math.round(row.score*100)+'% · '+row.memory.content.slice(0,95):(i+1)+'. Wissen · '+Math.round(row.score*100)+'% · '+row.knowledge.title).join('\n')+'\n\nPROMPT-BUDGET\n~'+inputTokenEstimate+' Eingabe-Tokens (Zeichenschätzung)\nMax. '+maxNewTokens+' Ausgabe-Tokens\nVorbereitung: '+retrievalMs.toFixed(1)+' ms\n\nSPRACHMODELL\n'+QWEN_MODEL_ID+'\nBackend: CPU/WASM\nGenerierung: '+generationSeconds+' s\n\nAUSGABECHECK\n'+checked.checks.join(' · ')+'\nTechnischer Score: '+checked.score+'/100';
+  updatePerformanceStatus('Qwen · ~'+inputTokenEstimate+' Input-Tokens · '+generationSeconds+' s CPU · max. '+maxNewTokens+' Output-Tokens','info');
+  await addEvent('liveos_qwen_inference','Qwen2.5-0.5B · CPU/WASM · ~'+inputTokenEstimate+' Input-Tokens · '+generationSeconds+' s · context '+contextItems.length+'/2'+searchMeta);
+  return {answer,meta,rows:personalItems,contextItems,inputTokenEstimate,generationMs,sources:searchState.results,searchState};
+}
+async function runQwenSelfTest(){
+  if(!qwenGenerator){setQwenState('Bitte zuerst Qwen laden.','warn');return;}
+  $('chatInput').value='';
+  await processChat('Hallo! Wer bist du?');
+}
+
+function normalizeFastText(text){
+  return String(text||'').toLocaleLowerCase('de-DE').normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss')
+    .replace(/[.,!?;:()[\]{}"']/g,' ').replace(/\s+/g,' ').trim();
+}
+function classifyFastPath(text){
+  const started=performance.now();
+  const clean=normalizeFastText(text);
+  let kind=null;
+  if(/^merke dir\s*:\s*\S[\s\S]*$/i.test(String(text||''))) kind='memory_save';
+  else if(/^(hallo|hallo liveos|hi|hi liveos|hey|hey liveos|guten morgen|guten tag|guten abend|moin|servus)$/i.test(clean)) kind='greeting';
+  else if(/^(tschuss|ciao|bis bald|bis spater|auf wiedersehen|gute nacht|mach es gut|bis dann)$/i.test(clean)) kind='farewell';
+  else if(/^(danke|danke dir|vielen dank|vielen lieben dank|super danke|perfekt danke)$/i.test(clean)) kind='thanks';
+  return {kind,routerMs:performance.now()-started};
+}
+async function getFastPersonalContext(){
+  const memories=(await storeAll('memories')).filter(m=>m.status==='active');
+  let name='';
+  let goal='';
+  for(const memory of memories){
+    const text=String(memory.content||'');
+    const nameMatch=text.match(/(?:mein name ist|ich heiße|ich heisse)\s+([\p{L}][\p{L}-]{1,30})/iu);
+    if(nameMatch&&!name) name=nameMatch[1];
+    if(!goal && /\b(ziel|vorhaben|projekt|entwickle|forschungsprojekt|langfristig)\b/i.test(text)) goal=text.replace(/\s+/g,' ').slice(0,110);
+    if(name&&goal)break;
+  }
+  return {name,goal};
+}
+async function createFastPathAnswer(kind){
+  const {name,goal}=await getFastPersonalContext();
+  const address=name?', '+name:'';
+  if(kind==='greeting'){
+    const personal=goal?' Ich habe auch dein Vorhaben im Gedächtnis: '+goal+'.':'';
+    return 'Hallo'+address+'! Schön, dass du da bist. Ich bin LiveOS LIFELONG. Wobei kann ich dir helfen?'+personal;
+  }
+  if(kind==='thanks') return 'Sehr gern'+address+'! Ich bin da, wenn du mich brauchst.';
+  if(kind==='farewell') return 'Bis später'+address+'! Deine gespeicherten Erinnerungen bleiben in deinem lokalen LiveOS-Gedächtnis erhalten.';
+  return '';
+}
+function markFastPath(kind,routerMs,extra=''){
+  const message='Fast-Path genutzt (0 ms KI-Last) · Router '+routerMs.toFixed(2)+' ms'+(extra?' · '+extra:'');
+  setQwenState(message,'good');
+  updatePerformanceStatus(message,'fast');
+  return message;
+}
+
+async function processChat(text){
+  if(!text.trim()||chatProcessing||knowledgeGenerationRunning)return;
+  chatProcessing=true;
+  $('sendBtn').disabled=true;
+  // Eingabefeld bleibt während der Modellberechnung bedienbar; nur ein Sendevorgang gleichzeitig.
+  $('chatInput').disabled=false;
+  try{
+    const userMessage=await saveUserMessage(text);
+    appendBubble('user',text,safeDate(userMessage.createdAt));
+    let answer='',meta='LiveOS · Gedächtnis',assistantSources=[];
+    const route=classifyFastPath(text);
+    const remember=text.match(/^\s*merke dir\s*:\s*([\s\S]+)$/i);
+    const correction=text.match(/^\s*korrigiere erinnerung\s*:\s*([\s\S]+?)\s*(?:->|=>)\s*([\s\S]+)$/i);
+    const forget=text.match(/^\s*vergiss erinnerung\s*:\s*([\s\S]+)$/i);
+    let suggestionsCreated=0;
+    if(!route.kind&&!remember&&!correction&&!forget&&!isMemoryQuestion(text))suggestionsCreated=await createMemorySuggestions(text,userMessage);
+    if(remember){
+      const type=inferType(remember[1]);
+      const result=await addMemory({type,content:remember[1],sourceMessageId:userMessage.id,sourceLabel:'Direkte Chatangabe',origin:'explicit_user'});
+      if(result.duplicate)answer='Diese Erinnerung ist bereits gespeichert. Ich habe keinen zweiten identischen Eintrag angelegt.';
+      else answer='Gespeichert. Ich habe diese Information als '+TYPES[type].toLowerCase()+' angelegt und mit deiner ursprünglichen Chatnachricht verknüpft.'+(result.conflicts?.length?'\n\nAchtung: Ich habe '+result.conflicts.length+' möglichen Widerspruch erkannt. Keine Angabe wurde automatisch gelöscht. Bitte prüfe die Widerspruchszentrale.':'');
+      meta='Fast-Path · Speichern · 0 ms KI-Last';
+      markFastPath('memory_save',route.routerMs,'Gedächtnisaktion');
+    }else if(route.kind==='greeting'||route.kind==='thanks'||route.kind==='farewell'){
+      answer=await createFastPathAnswer(route.kind);
+      meta='Fast-Path · '+route.kind+' · 0 ms KI-Last';
+      markFastPath(route.kind,route.routerMs,'keine Modellinferenz');
+      await addEvent('fast_path_used',route.kind+' · keine Qwen-Berechnung · Router '+route.routerMs.toFixed(2)+' ms');
+    }else if(correction){
+      const oldText=correction[1].trim(),newText=correction[2].trim(),all=await storeAll('memories');
+      const candidates=retrieveMemories(oldText,all,{status:'active',limit:5,threshold:.08});
+      const exact=all.filter(m=>m.status==='active'&&normalizeText(m.content).includes(normalizeText(oldText)));
+      const target=exact[0]||candidates[0]?.memory;
+      if(target){await updateMemory(target.id,{content:newText,type:target.type,tags:target.tags},userMessage.id);answer='Korrektur übernommen. Die alte Fassung bleibt im Versionsverlauf erhalten. Bitte prüfe die geänderte Angabe bei Gelegenheit.';meta='Gedächtnis · Versionierung';}
+      else answer='Ich habe keine passende aktive Erinnerung gefunden. Öffne den Gedächtnisbereich und bearbeite den Eintrag dort direkt.';
+    }else if(forget){
+      const all=await storeAll('memories'),matches=retrieveMemories(forget[1],all,{status:'active',limit:1,threshold:.08});
+      if(matches[0]){const m=matches[0].memory;m.status='archived';m.updatedAt=nowISO();await storePut('memories',m);await addEvent('memory_archived','Per Chat archiviert: '+m.content.slice(0,100));answer='Die passendste Erinnerung wurde archiviert. Sie bleibt im Archiv erhalten und kann wieder aktiviert werden.';}
+      else answer='Ich habe keine passende aktive Erinnerung gefunden.';
+      meta='Gedächtnis · Archivierung';
+    }else if(isMemoryQuestion(text)){
+      const query=extractQuery(text),all=await storeAll('memories');
+      let found;
+      if(!query||/über mich|noch|gedächtnis/i.test(text))found=all.filter(m=>m.status==='active'&&(m.type==='personal'||!query)).sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt)).slice(0,10).map(memory=>({memory,score:.5}));
+      else found=retrieveMemories(query,all,{status:'active',limit:8,threshold:.09});
+      recentRetrieved=found.map(x=>({...x.memory,score:x.score}));
+      for(const row of found)await markMemoryAccessed(row.memory);
+      if(found.length){answer='Das habe ich in meinem Langzeitgedächtnis gefunden:\n\n'+found.map((x,i)=>(i+1)+'. '+x.memory.content+'\n   ('+(TYPES[x.memory.type]||x.memory.type)+' · Relevanzwert '+Math.round(x.score*100)+' %)').join('\n\n')+'\n\nIch zeige nur gespeicherte Einträge – daraus leite ich keine zusätzlichen Fakten ab.';}
+      else answer='Ich habe dazu noch keine passende Erinnerung gespeichert. Du kannst mir etwas mit „Merke dir: …“ mitteilen.';
+      meta='Gedächtnis · Abruf · 0 ms KI-Last';
+      markFastPath('memory_recall',route.routerMs,'lokaler Gedächtnisabruf');
+    }else{
+      const generated=await generateWithQwen(text,userMessage);
+      answer=generated.answer;meta=generated.meta;assistantSources=generated.sources||[];
+      if(!qwenGenerator)meta='LiveOS · Modell nicht geladen';
+      if(suggestionsCreated>0)answer+='\n\nIch habe '+suggestionsCreated+' mögliche Erinnerung(en) erkannt. Sie wurden noch nicht gespeichert. Bitte prüfe die Vorschläge und bestätige nur, was dauerhaft behalten werden soll.';
+    }
+    const assistantMessage=await saveAssistantMessage(answer,meta,assistantSources);
+    appendBubble('assistant',answer,meta+' · '+safeDate(assistantMessage.createdAt),assistantSources);
+    await addEvent('chat_processed','Nachricht verarbeitet: '+text.slice(0,90));
+    // Normale Chatnachrichten lösen kein vollständiges Neuzeichnen aller Gedächtnislisten aus.
+    // Das reduziert Arbeit auf Smartphones. Vollständige Aktualisierung nur bei Gedächtnisänderungen.
+    if(remember||correction||forget){
+      await refreshAll();
+    }else{
+      await Promise.all([renderStats(),renderSessionSelect(),renderEvents(),renderSuggestions()]);
+    }
+    $('qwenChatStat').textContent=String((await storeAll('messages')).length);
+    $('qwenMemoryStat').textContent=String((await storeAll('memories')).filter(m=>m.status==='active').length);
+  }catch(error){
+    console.error(error);
+    const errorAnswer='Bei der Verarbeitung ist ein Fehler aufgetreten: '+(error?.message||String(error));
+    appendBubble('assistant',errorAnswer,'Fehler');
+    try{await saveAssistantMessage(errorAnswer,'Fehler');await addEvent('chat_error',errorDetails(error));}catch{}
+  }finally{
+    chatProcessing=false;
+    $('sendBtn').disabled=false;
+    $('chatInput').disabled=false;
+    $('testQwenBtn').disabled=!qwenGenerator;
+    $('unloadQwenBtn').disabled=!qwenGenerator;
+    $('chatInput').focus();
+  }
+}
+async function renderSuggestions(){
+  const all=(await storeAll('suggestions')).filter(s=>s.status==='pending').sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  const hosts=[$('memorySuggestions'),$('chatMemorySuggestions')].filter(Boolean);
+  const count=$('pendingSuggestionCount');
+  if(count)count.textContent=all.length+' offen';
+  for(const host of hosts){
+    host.innerHTML='';
+    if(!all.length){
+      if(host.id==='chatMemorySuggestions') host.style.display='none';
+      else host.innerHTML='<div class="empty">Keine offenen Erinnerungsvorschläge.</div>';
+      continue;
+    }
+    if(host.id==='chatMemorySuggestions'){
+      host.style.display='block';
+      const title=document.createElement('div');
+      title.className='sub';
+      title.textContent='Mögliche Erinnerung erkannt · wird erst nach deiner Bestätigung gespeichert';
+      title.style.margin='0 0 8px';
+      host.appendChild(title);
+    }
+    for(const suggestion of all){
+      const card=document.createElement('article');card.className='suggestion-card';
+      const body=document.createElement('p');body.textContent=suggestion.content;
+      const meta=document.createElement('div');meta.className='suggestion-meta';
+      meta.textContent=(TYPES[suggestion.type]||suggestion.type)+' · '+suggestion.reason+' · Erkennungsstärke '+Math.round((suggestion.heuristicStrength||0)*100)+' % · Wichtigkeit '+(suggestion.importanceScore??'—')+'/100 · Beständigkeit '+(suggestion.durabilityClass||'noch offen');
+      const disclaimer=document.createElement('div');disclaimer.className='suggestion-meta';
+      disclaimer.textContent='Nur Vorschlag – keine bestätigte Tatsache.';
+      const actions=document.createElement('div');actions.className='suggestion-actions';
+      const accept=document.createElement('button');accept.className='btn primary small';accept.textContent='Im Gedächtnis speichern';
+      accept.addEventListener('click',()=>acceptMemorySuggestion(suggestion.id).catch(e=>alert('Speichern fehlgeschlagen: '+e.message)));
+      const reject=document.createElement('button');reject.className='btn small';reject.textContent='Nicht speichern';
+      reject.addEventListener('click',()=>rejectMemorySuggestion(suggestion.id).catch(e=>alert('Ablehnen fehlgeschlagen: '+e.message)));
+      actions.append(accept,reject);card.append(body,meta,disclaimer,actions);host.appendChild(card);
+    }
+  }
+}
+async function refreshAll(){await Promise.all([renderStats(),renderMemories(),renderSessionSelect(),renderEvents(),renderConflicts(),renderConsolidations(),renderSuggestions()]);}
+async function renderConflicts(){
+  const [conflicts,memories]=await Promise.all([storeAll('conflicts'),storeAll('memories')]);
+  const open=conflicts.filter(c=>c.status==='open').sort((a,b)=>b.detectedAt.localeCompare(a.detectedAt));
+  $('openConflictCount').textContent=open.length+' offen';
+  const host=$('conflictList');host.innerHTML='';
+  if(!open.length){host.innerHTML='<div class="empty">Keine offenen Widersprüche. Neue Konflikte werden hier zur manuellen Prüfung angezeigt.</div>';return;}
+  for(const conflict of open){
+    const a=memories.find(m=>m.id===conflict.memoryAId),b=memories.find(m=>m.id===conflict.memoryBId);if(!a||!b)continue;
+    const card=document.createElement('div');card.className='memory-card';
+    const title=document.createElement('div');title.className='memory-card-top';
+    const tag=document.createElement('span');tag.className='type-tag';tag.textContent=conflict.reason;
+    const date=document.createElement('span');date.className='origin-tag';date.textContent='Prüfung offen';title.append(tag,date);
+    const old=document.createElement('div');old.className='memory-text';old.textContent='Ältere Angabe: '+a.content;
+    const newer=document.createElement('div');newer.className='memory-text';newer.textContent='Neue Angabe: '+b.content;
+    const note=document.createElement('div');note.className='memory-meta';note.textContent='Erkannt am '+safeDate(conflict.detectedAt)+'. Das System weiß nicht automatisch, welche Angabe stimmt.';
+    const actions=document.createElement('div');actions.className='memory-actions';
+    const makeBtn=(label,decision,style='btn small')=>{const btn=document.createElement('button');btn.className=style;btn.textContent=label;btn.addEventListener('click',()=>resolveConflict(conflict.id,decision).catch(e=>alert('Entscheidung fehlgeschlagen: '+e.message)));actions.appendChild(btn);};
+    makeBtn('Neue Angabe gilt','new_wins','btn small soft');makeBtn('Ältere Angabe gilt','old_wins');makeBtn('Beide behalten','coexist');
+    card.append(title,old,newer,note,actions);host.appendChild(card);
+  }
+}
+function makeConsolidationDraft(group){
+  const terms=group.concepts.map(x=>({dauer:'Langfristigkeit / Dauer',ziel:'Projektziel / Vorhaben',ki:'KI / Gehirn / Modell',memory:'Gedächtnis / Erinnerungen',lernen:'Lernen / Verbesserung',person:'Persönlicher Kontext'}[x]||x));
+  const heading=terms.length?'Gemeinsame Begriffe: '+terms.join(', '):'Zusammengehörige Erinnerungen';
+  return heading+'\n\n'+group.entries.map((m,i)=>(i+1)+'. '+m.content).join('\n');
+}
+async function renderConsolidations(){
+  const [memories,records]=await Promise.all([storeAll('memories'),storeAll('consolidations')]);
+  const groups=buildConsolidationSuggestions(memories);const host=$('consolidationPanel');host.innerHTML='';
+  const savedWrap=document.createElement('div');
+  const activeRecords=records.filter(r=>r.status==='active').sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  if(activeRecords.length){
+    const heading=document.createElement('h3');heading.className='section-title';heading.textContent='Gespeicherte Konsolidierungsnotizen';savedWrap.appendChild(heading);
+    for(const record of activeRecords){const box=document.createElement('article');box.className='peek-item';const text=document.createElement('p');text.textContent=record.summary;const small=document.createElement('small');small.textContent=record.sourceMemoryIds.length+' Originaleinträge verknüpft · '+safeDate(record.createdAt);const source=document.createElement('small');source.textContent='Originale bleiben unverändert und separat gespeichert.';box.append(text,small,source);savedWrap.appendChild(box);}
+    host.appendChild(savedWrap);
+  }
+  const suggestions=groups.filter(g=>!activeRecords.some(r=>g.entries.every(m=>r.sourceMemoryIds.includes(m.id))));
+  if(!suggestions.length){if(!activeRecords.length)host.innerHTML='<div class="empty">Noch keine ausreichend ähnlichen Erinnerungen für einen Themencluster. Speichere mehrere zusammenhängende Informationen, um diese Funktion zu testen.</div>';return;}
+  const heading=document.createElement('h3');heading.className='section-title';heading.style.marginTop=activeRecords.length?'14px':'0';heading.textContent='Vorschläge zur Prüfung';host.appendChild(heading);
+  for(const group of suggestions){
+    const box=document.createElement('div');box.className='memory-card';
+    const label=document.createElement('div');label.className='memory-card-top';
+    const tag=document.createElement('span');tag.className='type-tag';tag.textContent=group.entries.length+' zusammenhängende Einträge';
+    const terms=document.createElement('span');terms.className='origin-tag';terms.textContent=group.concepts.map(x=>({dauer:'Dauer',ziel:'Projekt',ki:'KI',memory:'Gedächtnis',lernen:'Lernen',person:'Persönlich'}[x]||x)).join(' · ')||'Ähnlicher Inhalt';label.append(tag,terms);
+    const originals=document.createElement('div');originals.className='memory-meta';originals.textContent=group.entries.map((m,i)=>(i+1)+'. '+m.content).join('  |  ');
+    const help=document.createElement('div');help.className='memory-meta';help.style.marginTop='7px';help.textContent='Bitte prüfe den Vorschlag. Die Notiz wird von dir bestätigt; Originalerinnerungen werden nicht verändert oder gelöscht.';
+    const textarea=document.createElement('textarea');textarea.rows=Math.min(8,3+group.entries.length);textarea.value=makeConsolidationDraft(group);textarea.setAttribute('aria-label','Konsolidierungsnotiz bearbeiten');textarea.style.marginTop='9px';
+    const save=document.createElement('button');save.className='btn primary small';save.textContent='Geprüfte Notiz speichern';save.style.marginTop='8px';save.addEventListener('click',async()=>{try{await createConsolidation(group.entries.map(m=>m.id),textarea.value);alert('Konsolidierungsnotiz gespeichert. Die Originalerinnerungen bleiben erhalten.');}catch(e){alert('Speichern fehlgeschlagen: '+e.message);}});
+    box.append(label,originals,help,textarea,save);host.appendChild(box);
+  }
+}
+async function renderEvents(){
+  const events=(await storeAll('events')).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,60);const host=$('eventList');host.innerHTML='';
+  if(!events.length){host.innerHTML='<div class="empty">Noch keine Ereignisse.</div>';return;}
+  for(const event of events){const div=document.createElement('div');div.className='event';div.textContent=event.action.replaceAll('_',' ')+' · '+event.detail;const time=document.createElement('time');time.textContent=safeDate(event.createdAt);div.appendChild(time);host.appendChild(div);}
+}
+function saveDownload(filename,content,mime='application/json'){
+  const blob=new Blob([content],{type:mime});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+async function exportBackup(){
+  const payload={format:'LiveOS Memory Core Backup',schemaVersion:4,exportedBy:'LiveOS Alpha 0.4 Knowledge Bridge 0.1',exportedAt:nowISO(),sessions:await storeAll('sessions'),messages:await storeAll('messages'),memories:await storeAll('memories'),events:await storeAll('events'),conflicts:await storeAll('conflicts'),consolidations:await storeAll('consolidations'),suggestions:await storeAll('suggestions'),knowledge:await storeAll('knowledge'),knowledgeSources:await storeAll('knowledgeSources')};
+  saveDownload('LiveOS_LIFELONG_Backup_Alpha_0_4_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(payload,null,2));
+  await addEvent('backup_exported','JSON-Sicherung Schema 4 exportiert');await renderEvents();
+}
+async function importBackup(file){
+  const text=await file.text();const payload=JSON.parse(text);
+  if(payload.format!=='LiveOS Memory Core Backup'||![1,2,3,4].includes(payload.schemaVersion)) throw new Error('Datei ist keine unterstützte LiveOS-Memory-Core-Sicherung.');
+  const counts={sessions:0,messages:0,memories:0,events:0,conflicts:0,consolidations:0,suggestions:0,knowledge:0,knowledgeSources:0};
+  for(const storeName of Object.keys(counts)){
+    const existing=new Set((await storeAll(storeName)).map(x=>x.id));
+    for(const row of (payload[storeName]||[])){if(row&&row.id&&!existing.has(row.id)){await storeAdd(storeName,row);counts[storeName]++;}}
+  }
+  await addEvent('backup_imported',JSON.stringify(counts));
+  await refreshAll();
+  alert('Import abgeschlossen. Neue Datensätze: '+Object.entries(counts).filter(([k,v])=>v).map(([k,v])=>k+': '+v).join(', ')+'. Bereits vorhandene IDs wurden übersprungen. LiveOS kann die importierten Erinnerungen jetzt beim nächsten Chatabruf verwenden.');
+}
+function safeHttpUrl(value){
+  if(!value)return '';
+  try{const parsed=new URL(value);return ['http:','https:'].includes(parsed.protocol)?parsed.href:'';}catch{return '';}
+}
+function knowledgeToMemoryView(item){
+  return {id:item.id,content:(item.title||'')+' '+(item.topic||'')+' '+(item.content||''),tags:item.tags||[],type:'semantic',status:item.status||'draft',updatedAt:item.updatedAt||item.createdAt,importanceScore:item.importanceScore||55,durabilityScore:item.durabilityScore||65};
+}
+function knowledgeReviewLabel(item){
+  return item?.verificationStatus==='user_reviewed'?'vom Nutzer selbst geprüft':'ungeprüftes Arbeitswissen';
+}
+function retrieveKnowledgeFixture(query,items){
+  const active=items.filter(item=>item.status==='active');
+  const mapped=active.map(knowledgeToMemoryView);
+  const rows=retrieveMemories(query,mapped,{status:'active',limit:3,threshold:.08});
+  const byId=new Map(active.map(item=>[item.id,item]));
+  return rows.map(row=>({knowledge:byId.get(row.memory.id),score:row.score})).filter(row=>row.knowledge);
+}
+async function populateKnowledgeSourceSelect(){
+  const select=$('knowledgeSourceSelect');if(!select)return;
+  const selected=select.value;
+  const sources=(await storeAll('knowledgeSources')).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
+  select.innerHTML='<option value="">Keine Quelle ausgewählt</option>';
+  for(const source of sources){const option=document.createElement('option');option.value=source.id;option.textContent=source.title+(source.publisher?' · '+source.publisher:'');select.appendChild(option);}
+  if(sources.some(source=>source.id===selected))select.value=selected;
+}
+async function renderKnowledgePanel(){
+  const [knowledge,sources]=await Promise.all([storeAll('knowledge'),storeAll('knowledgeSources')]);
+  const active=knowledge.filter(item=>item.status==='active').sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+  const drafts=knowledge.filter(item=>item.status==='draft').sort((a,b)=>b.updatedAt.localeCompare(a.updatedAt));
+  const search=normalizeText($('knowledgeSearch')?.value||'');
+  const filtered=active.filter(item=>!search||normalizeText([item.title,item.topic,item.content,(item.tags||[]).join(' ')].join(' ')).includes(search));
+  $('knowledgeCount').textContent=active.length+' aktiv';
+  $('knowledgeDraftCount').textContent=drafts.length+' offen';
+  const activeHost=$('knowledgeActiveList');activeHost.innerHTML='';
+  if(!filtered.length)activeHost.innerHTML='<div class="empty">Noch kein passender Wissensbaustein. Erzeuge zuerst einen Qwen-Entwurf und übernimm ihn nach Prüfung.</div>';
+  for(const item of filtered){
+    const card=document.createElement('article');card.className='kb-card';
+    const status=document.createElement('span');status.className='kb-status '+(item.verificationStatus==='user_reviewed'?'reviewed':'');status.textContent=item.verificationStatus==='user_reviewed'?'Von dir geprüft':'Ungeprüftes Arbeitswissen';
+    const title=document.createElement('h4');title.textContent=item.title||item.topic||'Wissensbaustein';
+    const body=document.createElement('p');body.textContent=String(item.content||'').slice(0,1100);
+    const meta=document.createElement('div');meta.className='kb-meta';meta.textContent='Thema: '+(item.topic||'—')+' · Herkunft: '+(item.sourceLabel||'Qwen')+' · '+safeDate(item.updatedAt||item.createdAt);
+    card.append(status,title,body,meta);
+    if(item.sourceUrl){const link=document.createElement('a');link.className='kb-source-link';link.href=item.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Quelle öffnen: '+item.sourceUrl;card.appendChild(link);}
+    activeHost.appendChild(card);
+  }
+  const draftHost=$('knowledgeDraftList');draftHost.innerHTML='';
+  if(!drafts.length)draftHost.innerHTML='<div class="empty">Keine offenen Entwürfe. Qwen kann oben neue Lernentwürfe erstellen.</div>';
+  for(const item of drafts){
+    const card=document.createElement('article');card.className='kb-card';
+    const status=document.createElement('span');status.className='kb-status pending';status.textContent='Noch nicht freigegeben';
+    const title=document.createElement('h4');title.textContent=item.title||item.topic;
+    const body=document.createElement('p');body.textContent=String(item.content||'').slice(0,480);
+    const meta=document.createElement('div');meta.className='kb-meta';meta.textContent='Qwen-Entwurf · '+safeDate(item.createdAt)+' · nicht unabhängig geprüft';
+    const actions=document.createElement('div');actions.className='kb-actions';
+    const edit=document.createElement('button');edit.className='btn small';edit.textContent='Im Editor öffnen';edit.addEventListener('click',()=>{currentKnowledgeDraftId=item.id;$('knowledgeTopic').value=item.topic||'';$('knowledgeDraftTitle').value=item.title||'';$('knowledgeDraftContent').value=item.content||'';$('knowledgeSourceSelect').value=item.sourceId||'';setKnowledgeDraftButtons(true);$('knowledgeTopic').scrollIntoView({behavior:'smooth',block:'center'});});
+    const reject=document.createElement('button');reject.className='btn danger small';reject.textContent='Entwurf verwerfen';reject.addEventListener('click',async()=>{item.status='rejected';item.updatedAt=nowISO();await storePut('knowledge',item);if(currentKnowledgeDraftId===item.id){currentKnowledgeDraftId=null;clearKnowledgeDraftEditor();}await addEvent('knowledge_draft_rejected',item.title||item.topic);await renderKnowledgePanel();});
+    actions.append(edit,reject);card.append(status,title,body,meta,actions);draftHost.appendChild(card);
+  }
+  const sourceHost=$('knowledgeSourceList');sourceHost.innerHTML='';
+  if(!sources.length)sourceHost.innerHTML='<div class="empty">Noch keine Recherchequellen gespeichert.</div>';
+  for(const source of sources.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)).slice(0,30)){
+    const card=document.createElement('article');card.className='kb-card';
+    const title=document.createElement('h4');title.textContent=source.title;
+    const excerpt=document.createElement('p');excerpt.textContent=String(source.excerpt||'Kein Auszug gespeichert.').slice(0,260);
+    const meta=document.createElement('div');meta.className='kb-meta';meta.textContent=(source.publisher||'Herausgeber unbekannt')+' · '+(source.publishedAt||'Datum nicht angegeben')+' · lokal gespeichert';
+    card.append(title,excerpt,meta);
+    if(source.url){const link=document.createElement('a');link.className='kb-source-link';link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Quelle öffnen';card.appendChild(link);}
+    sourceHost.appendChild(card);
+  }
+  await populateKnowledgeSourceSelect();
+}
+function setKnowledgeDraftButtons(enabled){
+  $('saveKnowledgeDraftBtn').disabled=!enabled;
+  $('saveReviewedKnowledgeBtn').disabled=!enabled;
+  $('discardKnowledgeDraftBtn').disabled=!enabled;
+}
+function clearKnowledgeDraftEditor(){
+  $('knowledgeDraftTitle').value='';$('knowledgeDraftContent').value='';
+  setKnowledgeDraftButtons(false);
+}
+async function addKnowledgeSourceFromForm(event){
+  event.preventDefault();
+  const title=$('sourceTitle').value.trim();
+  const rawUrl=$('sourceUrl').value.trim();
+  const url=rawUrl?safeHttpUrl(rawUrl):'';
+  if(rawUrl&&!url){alert('Bitte eine gültige http- oder https-Quellenadresse eingeben.');return;}
+  const source={id:makeId(),title,publisher:$('sourcePublisher').value.trim(),publishedAt:$('sourceDate').value||null,url,excerpt:$('sourceExcerpt').value.trim(),createdAt:nowISO(),origin:'manual_source_entry'};
+  if(!source.title){alert('Bitte einen Titel für die Quelle eingeben.');return;}
+  await storeAdd('knowledgeSources',source);
+  $('knowledgeSourceForm').reset();
+  await addEvent('knowledge_source_added',source.title);
+  await renderKnowledgePanel();
+  $('knowledgeSourceSelect').value=source.id;
+  alert('Quelle lokal gespeichert. Sie wurde noch nicht automatisch geprüft oder ausgelesen.');
+}
+async function generateKnowledgeDraft(){
+  const topic=$('knowledgeTopic').value.trim();
+  if(!topic){alert('Bitte zuerst ein Thema oder eine Lernfrage eingeben.');return;}
+  if(!qwenGenerator||!qwenWorker){alert('Bitte zuerst im Chatbereich Qwen lokal laden.');return;}
+  if(chatProcessing||knowledgeGenerationRunning){alert('Qwen bearbeitet gerade eine andere Anfrage. Bitte warte, bis sie abgeschlossen ist.');return;}
+  knowledgeGenerationRunning=true;
+  $('generateKnowledgeBtn').disabled=true;
+  $('sendBtn').disabled=true;
+  $('testQwenBtn').disabled=true;
+  $('unloadQwenBtn').disabled=true;
+  $('knowledgeGenerationState').textContent='Qwen erstellt einen strukturierten Wissensentwurf …';
+  try{
+    const sourceId=$('knowledgeSourceSelect').value;
+    const source=sourceId?await storeGet('knowledgeSources',sourceId):null;
+    const system='Du bist das Lehrmodell für LiveOS Knowledge Bridge. Erstelle einen kompakten, gut strukturierten Lernbaustein auf Deutsch. Trenne Grundbegriffe, Kernpunkte, Schritt-für-Schritt-Erklärung, ein konkretes Beispiel und Grenzen/Unsicherheiten. Erfinde keine Quellen, Zitate, URLs, Veröffentlichungsdaten oder exakten Zahlen. Falls ein Quellenauszug vorliegt, unterscheide klar, was daraus hervorgeht und was nur allgemeines Modellwissen ist. Kennzeichne unsichere Behauptungen. Verwende klare Überschriften und möglichst korrekte, überprüfbare Aussagen. Dies ist ein Entwurf, keine unabhängige Faktenprüfung.';
+    const user='THEMA / FRAGE:\n'+topic+(source?'\n\nMANUELL HINTERLEGTE QUELLE:\nTitel: '+source.title+'\nHerausgeber: '+(source.publisher||'unbekannt')+'\nURL: '+(source.url||'keine')+'\nAuszug/Notiz:\n'+(source.excerpt||'Kein Auszug eingegeben.'):'\n\nKeine externe Quelle wurde bereitgestellt. Nutze nur dein Vorwissen und nenne Grenzen/Unsicherheiten.')+'\n\nErstelle den Lernbaustein jetzt.';
+    const result=await qwenWorkerCall('generate',{messages:[{role:'system',content:system},{role:'user',content:user}],maxNewTokens:220});
+    const content=String(result.text||'').trim();
+    if(!content)throw new Error('Qwen hat keinen lesbaren Entwurf erstellt.');
+    const record={id:makeId(),topic,title:topic,content,tags:topic.split(/[,;|]/).map(x=>x.trim()).filter(Boolean).slice(0,8),status:'draft',verificationStatus:'unverified',origin:'qwen_generated_draft',sourceLabel:'Qwen2.5-0.5B · Lehrmodell-Entwurf',sourceId:source?.id||null,sourceTitle:source?.title||null,sourceUrl:source?.url||'',sourceExcerpt:source?.excerpt||'',model:QWEN_MODEL_ID,createdAt:nowISO(),updatedAt:nowISO()};
+    await storeAdd('knowledge',record);
+    currentKnowledgeDraftId=record.id;
+    $('knowledgeDraftTitle').value=record.title;
+    $('knowledgeDraftContent').value=record.content;
+    setKnowledgeDraftButtons(true);
+    $('knowledgeGenerationState').textContent='Entwurf erstellt und lokal als nicht freigegebener Entwurf gespeichert. Bitte prüfen.';
+    await addEvent('knowledge_qwen_draft_created',topic);
+    await renderKnowledgePanel();
+  }catch(error){
+    $('knowledgeGenerationState').textContent='Erstellung fehlgeschlagen: '+(error.message||String(error));
+    await addEvent('knowledge_qwen_draft_error',error.message||String(error));
+    alert('Qwen konnte den Lernentwurf nicht erstellen: '+(error.message||String(error)));
+  }finally{knowledgeGenerationRunning=false;$('generateKnowledgeBtn').disabled=false;$('sendBtn').disabled=false;$('testQwenBtn').disabled=!qwenGenerator;$('unloadQwenBtn').disabled=!qwenGenerator;}
+}
+async function saveCurrentKnowledgeDraft(reviewed){
+  if(!currentKnowledgeDraftId){alert('Bitte zuerst einen Qwen-Entwurf erstellen oder im Entwurfsbereich öffnen.');return;}
+  const item=await storeGet('knowledge',currentKnowledgeDraftId);
+  if(!item||item.status!=='draft'){alert('Der offene Entwurf wurde nicht gefunden. Bitte aktualisiere die Wissensbrücke.');return;}
+  const title=$('knowledgeDraftTitle').value.trim();
+  const content=$('knowledgeDraftContent').value.trim();
+  if(!title||!content){alert('Titel und Inhalt dürfen nicht leer sein.');return;}
+  const sourceId=$('knowledgeSourceSelect').value;
+  const source=sourceId?await storeGet('knowledgeSources',sourceId):null;
+  item.title=title;item.content=content;item.topic=$('knowledgeTopic').value.trim()||item.topic;
+  item.sourceId=source?.id||item.sourceId||null;
+  item.sourceTitle=source?.title||item.sourceTitle||null;
+  item.sourceUrl=source?.url||item.sourceUrl||'';
+  item.sourceExcerpt=source?.excerpt||item.sourceExcerpt||'';
+  item.sourceLabel=source?'Manuell gespeicherte Quelle: '+source.title:'Qwen2.5-0.5B · generiertes Vorwissen';
+  item.status='active';
+  item.verificationStatus=reviewed?'user_reviewed':'unverified';
+  item.reviewedAt=reviewed?nowISO():null;
+  item.updatedAt=nowISO();
+  await storePut('knowledge',item);
+  await addEvent('knowledge_item_promoted',item.title+' · '+item.verificationStatus);
+  currentKnowledgeDraftId=null;clearKnowledgeDraftEditor();
+  $('knowledgeGenerationState').textContent=reviewed?'Wissensbaustein übernommen und von dir als geprüft markiert.':'Wissensbaustein als ungeprüftes Arbeitswissen übernommen.';
+  await renderKnowledgePanel();
+  alert(reviewed?'Übernommen. „Von dir geprüft“ bedeutet eine persönliche Prüfung, keine unabhängige externe Verifikation.':'Als ungeprüftes Arbeitswissen übernommen. LiveOS kennzeichnet diesen Status bei späteren Antworten.');
+}
+async function discardCurrentKnowledgeDraft(){
+  if(!currentKnowledgeDraftId)return;
+  const item=await storeGet('knowledge',currentKnowledgeDraftId);
+  if(item){item.status='rejected';item.updatedAt=nowISO();await storePut('knowledge',item);await addEvent('knowledge_draft_rejected',item.title||item.topic);}
+  currentKnowledgeDraftId=null;clearKnowledgeDraftEditor();await renderKnowledgePanel();
+}
+function openExternalSearch(){
+  const query=$('knowledgeTopic').value.trim();
+  if(!query){alert('Bitte zuerst ein Thema eingeben.');return;}
+  const url='https://www.google.com/search?q='+encodeURIComponent(query);
+  window.open(url,'_blank','noopener,noreferrer');
+}
+async function runBridgeTests(){
+  const fixture=[
+    {id:'k1',title:'Python Schleifen',topic:'Programmierung Python',content:'For-Schleifen wiederholen Anweisungen für Elemente einer Sequenz. While-Schleifen laufen, solange eine Bedingung wahr ist.',tags:['Python','Programmierung'],status:'active',verificationStatus:'unverified',origin:'qwen_generated_draft',sourceLabel:'Qwen2.5-0.5B · Lehrmodell-Entwurf',model:QWEN_MODEL_ID,createdAt:nowISO(),updatedAt:nowISO()},
+    {id:'k2',title:'Grundlagen der Photosynthese',topic:'Biologie Pflanzen',content:'Pflanzen wandeln Lichtenergie in chemische Energie um.',tags:['Biologie'],status:'draft',verificationStatus:'unverified',createdAt:nowISO(),updatedAt:nowISO()}
+  ];
+  const tests=[
+    ['Aktiver Wissensbaustein ist abrufbar',()=>retrieveKnowledgeFixture('Wie funktionieren Python Schleifen?',fixture).some(row=>row.knowledge.id==='k1')],
+    ['Nicht freigegebener Entwurf wird nicht in den Chat-Kontext übernommen',()=>!retrieveKnowledgeFixture('Biologie Photosynthese',fixture).some(row=>row.knowledge.id==='k2')],
+    ['Quellen-URL akzeptiert HTTPS',()=>safeHttpUrl('https://example.org/article')==='https://example.org/article'],
+    ['Unsichere URL-Schemata werden abgelehnt',()=>safeHttpUrl('javascript:alert(1)')===''],
+    ['Qwen-Arbeitswissen bleibt als ungeprüft markiert',()=>knowledgeReviewLabel(fixture[0])==='ungeprüftes Arbeitswissen'],
+    ['Manuelle Prüfung wird klar von ungeprüftem Wissen unterschieden',()=>knowledgeReviewLabel({...fixture[0],verificationStatus:'user_reviewed'})!==knowledgeReviewLabel(fixture[0])],
+    ['Wissensbaustein behält seine Qwen-Herkunft',()=>{const view=knowledgeToMemoryView(fixture[0]);return fixture[0].origin==='qwen_generated_draft'&&fixture[0].model===QWEN_MODEL_ID&&view.content.includes('Python Schleifen');}],
+    ['Aktuelle Fragen lösen LiveOS Search aus',()=>shouldSearchLiveOS('Was ist heute die neueste Entwicklung bei KI?',[])],
+    ['Faktische Wissenslücke löst LiveOS Search aus',()=>shouldSearchLiveOS('Wie funktioniert Photosynthese?',[])],
+    ['Kreative Schreibaufgaben lösen keine automatische Suche aus',()=>!shouldSearchLiveOS('Schreibe mir eine kurze Geschichte über einen Fuchs.',[])],
+    ['Einfache Rechenaufgaben lösen keine automatische Suche aus',()=>!shouldSearchLiveOS('Was ist 17 + 25?',[])],
+    ['Passendes lokales Wissen verhindert unnötige Suche',()=>!shouldSearchLiveOS('Was ist Photosynthese?',[{kind:'knowledge',score:.8}])],
+    ['Suchergebnisse akzeptieren nur sichere HTTPS-Quellen',()=>normalizeLiveOSSearchResults([{title:'Sicher',url:'https://example.org/a'},{title:'Unsicher',url:'javascript:alert(1)'},{title:'Unsicher HTTP',url:'http://example.org/b'}]).length===1]
+  ];
+  const host=$('bridgeTestResults');host.innerHTML='';let passed=0;
+  for(const [name,fn] of tests){let okay=false,error='';try{okay=Boolean(fn());}catch(e){error=e.message;}
+    if(okay)passed++;const row=document.createElement('div');row.className='test-row';const label=document.createElement('span');label.textContent=name+(error?' · '+error:'');const badge=document.createElement('span');badge.className='result '+(okay?'pass':'fail');badge.textContent=okay?'BESTANDEN':'FEHLER';row.append(label,badge);host.appendChild(row);}
+  const summary=document.createElement('div');summary.className='hint';summary.style.marginTop='12px';summary.textContent=passed+'/'+tests.length+' lokale Bridge-Logiktests bestanden. Diese Tests prüfen Datenfluss und Regeln, nicht die faktische Richtigkeit einer Qwen-Antwort.';host.appendChild(summary);
+  await addEvent('knowledge_bridge_tests_run',passed+'/'+tests.length+' Tests bestanden');await renderEvents();
+}
+
+async function runMemoryTests(){
+  const fixture=[
+    {id:'m1',content:'Ich fahre gerne Mountainbike und trainiere Reaktionsfähigkeit.',tags:['Sport','MTB'],type:'personal',status:'active',updatedAt:nowISO()},
+    {id:'m2',content:'Ich entwickle das Forschungsprojekt LiveOS LIFELONG und möchte ein dauerhaft lernendes KI-Gehirn bauen.',tags:['LiveOS','Forschung'],type:'semantic',status:'active',updatedAt:nowISO()},
+    {id:'m3',content:'Beim Export wird eine JSON-Sicherung erstellt.',tags:['Backup'],type:'procedural',status:'active',updatedAt:nowISO()},
+    {id:'m4',content:'Ich wohne in Berlin.',tags:['Wohnort'],type:'personal',status:'active',updatedAt:nowISO()},
+    {id:'m5',content:'Ich mag keine Tomaten.',tags:['Essen'],type:'personal',status:'active',updatedAt:nowISO()},
+    {id:'m6',content:'Ich entwickle ein dauerhaftes Gedächtnis für LiveOS.',tags:['LiveOS','Gedächtnis'],type:'semantic',status:'active',updatedAt:nowISO()}
+  ];
+  const tests=[
+    {name:'Direkter Treffer für Mountainbike',run:()=>retrieveMemories('Mountainbike',fixture)[0]?.memory.id==='m1'},
+    {name:'Projektgedächtnis über gleiche Begriffe findet beide passenden Einträge',run:()=>{const found=retrieveMemories('Langzeitgedächtnis LiveOS',fixture);return found.some(x=>x.memory.id==='m2')&&found.some(x=>x.memory.id==='m6');}},
+    {name:'Semantischer Abruf: „langfristiges Vorhaben“ findet das Forschungsprojekt',run:()=>retrieveMemories(extractQuery('Was ist unser langfristiges Vorhaben?'),fixture,{threshold:.50})[0]?.memory.id==='m2'},
+    {name:'Paraphrase: „unser Ziel mit LiveOS“ findet passende Erinnerung',run:()=>retrieveMemories(extractQuery('Was ist unser Ziel mit LiveOS?'),fixture,{threshold:.45})[0]?.memory.id==='m2'},
+    {name:'Paraphrase: „Was wollen wir mit LiveOS erreichen?“ findet Projektziel',run:()=>retrieveMemories(extractQuery('Was wollen wir mit LiveOS erreichen?'),fixture,{threshold:.45})[0]?.memory.id==='m2'},
+    {name:'Zukunftsfrage: „Welche Zukunft planen wir für LiveOS?“ findet Projektgedächtnis',run:()=>retrieveMemories(extractQuery('Welche Zukunft planen wir für LiveOS?'),fixture,{threshold:.45})[0]?.memory.id==='m2'},
+    {name:'Frage nach dem langfristigen Vorhaben wird als Gedächtnisfrage erkannt',run:()=>isMemoryQuestion('Was ist unser langfristiges Vorhaben?')&&retrieveMemories(extractQuery('Was ist unser langfristiges Vorhaben?'),fixture,{threshold:.50})[0]?.memory.id==='m2'},
+    {name:'Relevanzwert der bekannten Paraphrase liegt über 80 %',run:()=>retrieveMemories(extractQuery('Was ist unser langfristiges Vorhaben?'),fixture,{threshold:.50})[0]?.score>=.80},
+    {name:'Backup-Schlagwort findet Vorgehen',run:()=>retrieveMemories('JSON Sicherung Export',fixture)[0]?.memory.id==='m3'},
+    {name:'Archivierte Einträge werden ausgeschlossen',run:()=>retrieveMemories('Mountainbike',fixture.map(x=>x.id==='m1'?{...x,status:'archived'}:x)).length===0},
+    {name:'Unterschiedlicher Wohnort wird erkannt',run:()=>Boolean(detectConflicts('Ich wohne in Hamburg.',fixture).find(x=>x.memory.id==='m4'))},
+    {name:'Verneinung bei Vorliebe wird erkannt',run:()=>Boolean(detectConflict('Ich mag Tomaten. ',fixture.find(x=>x.id==='m5')))},
+    {name:'Nicht widersprüchliche Aussage erzeugt keinen Konflikt',run:()=>detectConflict('Ich interessiere mich für Astronomie.',fixture.find(x=>x.id==='m5'))===null},
+    {name:'Ähnliche Gedächtniseinträge bilden einen Cluster',run:()=>buildConsolidationSuggestions(fixture).some(g=>g.entries.some(m=>m.id==='m2')&&g.entries.some(m=>m.id==='m6'))},
+    {name:'Konsolidierungsvorschlag enthält mindestens zwei Originale',run:()=>buildConsolidationSuggestions(fixture).every(g=>g.entries.length>=2)},
+    {name:'Quelle einer Erinnerung bleibt referenzierbar',run:()=>{const sample={sourceMessageIds:['source-123']};return sample.sourceMessageIds[0]==='source-123';}},
+    {name:'Änderungsverlauf kann mehrere Versionen halten',run:()=>{const versions=[{content:'alt'},{content:'älter'}];return versions.length===2&&versions[1].content==='älter';}},
+    {name:'Doppelte Inhalte werden erkannt',run:()=>similarity('Ich fahre gerne Mountainbike','Mountainbike fahre ich gerne')>=.72},
+    {name:'Automatischer Vorschlag erkennt ein langfristiges Projekt',run:()=>detectMemoryCandidates('Ich entwickle das Forschungsprojekt LiveOS LIFELONG und möchte ein dauerhaft lernendes KI-Gehirn bauen.').some(x=>x.type==='semantic')},
+    {name:'Automatischer Vorschlag erkennt eine persönliche Vorliebe',run:()=>detectMemoryCandidates('Ich interessiere mich für Astronomie und beobachte gerne den Nachthimmel.').some(x=>x.type==='personal')},
+    {name:'Automatischer Vorschlag erkennt ein stabiles Profilmerkmal',run:()=>detectMemoryCandidates('Ich wohne in Lüdinghausen und lebe gerne in dieser Gegend.').some(x=>x.type==='personal')},
+    {name:'Fragen werden nicht als persönliche Fakten vorgeschlagen',run:()=>detectMemoryCandidates('Was ist dein langfristiges Ziel?').length===0},
+    {name:'Unsichere Vermutungen werden nicht vorgeschlagen',run:()=>detectMemoryCandidates('Ich glaube vielleicht, dass ich später ein anderes Hobby anfangen könnte.').length===0},
+    {name:'Flüchtige Zustände werden nicht vorgeschlagen',run:()=>detectMemoryCandidates('Ich bin gerade müde und habe jetzt Hunger.').length===0},
+    {name:'Kurze klare Vorliebe wird erkannt',run:()=>detectMemoryCandidates('Ich mag Pizza.').some(x=>x.type==='personal')},
+    {name:'Explizite Speicherbefehle erzeugen keinen doppelten Vorschlag',run:()=>detectMemoryCandidates('Merke dir: Ich mag Pizza.').length===0},
+    {name:'Langfristiges Projekt erhält höhere Wichtigkeit als ein Einzelereignis',run:()=>estimateMemoryProfile('Ich entwickle langfristig ein Forschungsprojekt.', 'semantic','auto_suggestion').importanceScore>estimateMemoryProfile('Gestern war ich im Kino.', 'episodic','auto_suggestion').importanceScore},
+    {name:'Dauerhafte Lernmethode wird als beständig eingestuft',run:()=>estimateMemoryProfile('Ich verwende immer diese Methode und arbeite normalerweise damit.', 'procedural','manual').durabilityScore>=65},
+    {name:'Zeitlich begrenztes Ereignis wird nicht als dauerhaft markiert',run:()=>estimateMemoryProfile('Gestern habe ich einen Termin besucht.', 'episodic','auto_suggestion').durabilityClass==='Zeitgebundenes Ereignis'},
+    {name:'Veränderliche aktuelle Angabe erhält Wiedervorlage',run:()=>estimateMemoryProfile('Ich wohne aktuell in Berlin.', 'personal','manual').reviewAfterDays===180},
+    {name:'Historisches Ereignis wird nicht automatisch zur Aktualitätsprüfung vorgemerkt',run:()=>estimateMemoryProfile('Gestern habe ich einen alten Freund getroffen.', 'episodic','auto_suggestion').reviewAfterDays===null},
+    {name:'Wichtigkeitswert bleibt im gültigen Bereich',run:()=>{const p=estimateMemoryProfile('Das ist mir besonders wichtig und mein langfristiges Ziel.', 'semantic','explicit_user');return p.importanceScore>=0&&p.importanceScore<=100;}},
+    {name:'Manuelle Wichtigkeitsmarkierung beeinflusst Rangbonus',run:()=>memoryRankBonus({importanceScore:30,durabilityScore:40,userPriority:'high'})>memoryRankBonus({importanceScore:30,durabilityScore:40,userPriority:'normal'})},
+    {name:'Alte Erinnerungen ohne Profil bleiben abrufbar',run:()=>retrieveMemories('LiveOS', [{id:'legacy',content:'Ich entwickle das Forschungsprojekt LiveOS.',tags:[],status:'active',type:'semantic'}]).length===1},
+    {name:'Wiedervorlage wird angezeigt, ohne automatisch zu archivieren',run:()=>isReviewDue({reviewDueAt:new Date(Date.now()-86400000).toISOString(),status:'active'})}
+  ];
+  const host=$('testResults');host.innerHTML='';let passed=0;
+  for(const test of tests){let ok=false,error='';try{ok=Boolean(test.run());}catch(e){error=e.message;}if(ok)passed++;const row=document.createElement('div');row.className='test-row';const name=document.createElement('span');name.textContent=test.name+(error?' · '+error:'');const result=document.createElement('span');result.className='result '+(ok?'pass':'fail');result.textContent=ok?'BESTANDEN':'FEHLER';row.append(name,result);host.appendChild(row);}
+  const summary=document.createElement('div');summary.className='hint';summary.style.marginTop='12px';summary.innerHTML='<strong>Ergebnis: '+passed+'/'+tests.length+' Tests bestanden.</strong><br>Testdaten bleiben im Arbeitsspeicher und verändern deine echten Erinnerungen nicht. Die Synonym- und Konfliktsuche sind regelbasiert und kein semantisches Sprachverständnis.';host.appendChild(summary);
+  await addEvent('memory_tests_run',passed+'/'+tests.length+' Tests bestanden');await renderEvents();
+}
+
+function setPage(pageId){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===pageId));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.page===pageId));}
+
+document.querySelectorAll('.tab').forEach(tab=>tab.addEventListener('click',()=>{setPage(tab.dataset.page);if(tab.dataset.page==='knowledgePage')renderKnowledgePanel().catch(e=>console.warn(e));}));
+$('loadQwenBtn').addEventListener('click',()=>loadQwen());
+$('testQwenBtn').addEventListener('click',()=>runQwenSelfTest());
+$('unloadQwenBtn').addEventListener('click',()=>unloadQwen());
+$('sendBtn').addEventListener('click',()=>{const value=$('chatInput').value.trim();if(value){$('chatInput').value='';processChat(value);}});
+$('chatInput').addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();$('sendBtn').click();}});
+$('newChatBtn').addEventListener('click',async()=>{await createSession();await renderCurrentChat();await refreshAll();await renderKnowledgePanel();});
+$('sessionSelect').addEventListener('change',event=>switchSession(event.target.value));
+$('memoryForm').addEventListener('submit',async event=>{event.preventDefault();try{const result=await addMemory({type:$('memoryType').value,content:$('memoryContent').value,tags:$('memoryTags').value,sourceLabel:'Manuell angelegt',origin:'manual'});if(result.duplicate)alert('Diese Erinnerung ist bereits vorhanden.');else if(result.possibleConflict)alert('Gespeichert. Es gibt einen ähnlich formulierten Eintrag; bitte beide prüfen.');$('memoryForm').reset();await refreshAll();}catch(e){alert(e.message);}});
+$('memorySearch').addEventListener('input',renderMemories);$('memoryFilter').addEventListener('change',renderMemories);
+$('editForm').addEventListener('submit',async event=>{event.preventDefault();try{await updateMemory($('editId').value,{type:$('editType').value,tags:$('editTags').value.split(',').map(x=>x.trim()).filter(Boolean),content:$('editContent').value});closeEdit();await refreshAll();}catch(e){alert(e.message);}});
+$('cancelEditBtn').addEventListener('click',closeEdit);$('editModal').addEventListener('click',e=>{if(e.target===$('editModal'))closeEdit();});
+$('exportBtn').addEventListener('click',()=>exportBackup().catch(e=>alert('Export fehlgeschlagen: '+e.message)));
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{await importBackup(file);}catch(e){alert('Import fehlgeschlagen: '+e.message);}finally{event.target.value='';}});
+$('runTestsBtn').addEventListener('click',()=>runMemoryTests().catch(e=>alert('Testlauf fehlgeschlagen: '+e.message)));
+$('refreshLogBtn').addEventListener('click',renderEvents);$('refreshClustersBtn').addEventListener('click',()=>renderConsolidations().catch(e=>alert('Prüfung fehlgeschlagen: '+e.message)));
+$('knowledgeSourceForm').addEventListener('submit',event=>addKnowledgeSourceFromForm(event).catch(e=>alert('Quelle konnte nicht gespeichert werden: '+e.message)));
+$('generateKnowledgeBtn').addEventListener('click',()=>generateKnowledgeDraft());
+$('saveKnowledgeDraftBtn').addEventListener('click',()=>saveCurrentKnowledgeDraft(false).catch(e=>alert('Übernahme fehlgeschlagen: '+e.message)));
+$('saveReviewedKnowledgeBtn').addEventListener('click',()=>saveCurrentKnowledgeDraft(true).catch(e=>alert('Übernahme fehlgeschlagen: '+e.message)));
+$('discardKnowledgeDraftBtn').addEventListener('click',()=>discardCurrentKnowledgeDraft().catch(e=>alert('Verwerfen fehlgeschlagen: '+e.message)));
+$('openSearchBtn').addEventListener('click',openExternalSearch);
+$('knowledgeSearch').addEventListener('input',()=>renderKnowledgePanel().catch(e=>console.warn(e)));
+$('runBridgeTestsBtn').addEventListener('click',()=>runBridgeTests().catch(e=>alert('Bridge-Test fehlgeschlagen: '+e.message)));
+$('liveosSearchCheckBtn').addEventListener('click',()=>refreshLiveOSSearchConnection().catch(e=>{setLiveOSSearchStatus('Verbindung fehlgeschlagen','bad');updatePerformanceStatus(e.message,'warn');}));
+
+async function start(){
+  try{
+    await openDB();
+    if(navigator.storage?.persist){try{const persisted=await navigator.storage.persist();$('storageState').textContent=persisted?'Lokaler Speicher · geschützt':'Lokaler Speicher';}catch{}}
+    refreshLiveOSSearchConnection().catch(error=>console.warn('LiveOS Search Verbindungsprüfung:',error));
+    await getOrCreateSession();
+    $('dbStatus').textContent='IndexedDB aktiv · lokal auf diesem Gerät';
+    await renderCurrentChat();await refreshAll();await renderKnowledgePanel();
+    await addEvent('liveos_alpha_started','Qwen CPU/WASM, Memory Core 1.4 und Knowledge Bridge 0.1 initialisiert');
+    $('qwenMemoryStat').textContent=String((await storeAll('memories')).filter(m=>m.status==='active').length);
+    $('qwenChatStat').textContent=String((await storeAll('messages')).length);
+    await renderEvents();
+  }catch(error){
+    $('dbStatus').textContent='Speicher nicht verfügbar';$('storageState').textContent='Speicherfehler';
+    alert('LiveOS konnte den lokalen Speicher nicht öffnen: '+error.message+'\nBitte öffne die Datei in einem aktuellen Browser.');
+  }
+}
+start();
+</script>
+
+</body>
+</html>

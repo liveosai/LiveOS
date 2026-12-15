@@ -1,4 +1,4 @@
-const ALLOWED_ORIGINS = new Set(["https://urlaub-assistent.github.io","https://liveos.github.io","https://urlaub-assistent.netlify.app"]);
+const ALLOWED_ORIGINS = new Set(["https://urlaub-assistent.github.io","https://liveos.github.io","https://urlaub-assistent.netlify.app","https://liveosai.github.io"]);
 const rateState = new Map<string,{start:number;count:number}>();
 const WINDOW_MS = 5 * 60 * 1000;
 function corsHeaders(origin:string){return {

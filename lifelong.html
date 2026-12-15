@@ -244,7 +244,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{
           <div class="field" style="margin-top:12px"><label for="knowledgeDraftTitle">Titel des Entwurfs</label><input id="knowledgeDraftTitle" placeholder="Wird nach der Generierung vorgeschlagen"></div>
           <div class="field" style="margin-top:9px"><label for="knowledgeDraftContent">Wissensinhalt (vor Übernahme bearbeitbar)</label><textarea id="knowledgeDraftContent" rows="10" placeholder="Der Qwen-Entwurf erscheint hier. Bitte prüfe ihn vor der Übernahme."></textarea></div>
           <div class="toolbar" style="margin-top:10px"><button class="btn primary" id="saveKnowledgeDraftBtn" disabled>Als ungeprüftes Arbeitswissen übernehmen</button><button class="btn soft" id="saveReviewedKnowledgeBtn" disabled>Nach eigener Prüfung übernehmen</button><button class="btn danger" id="discardKnowledgeDraftBtn" disabled>Entwurf verwerfen</button></div>
-          <div class="notice">Qwen kann Fakten erfinden oder veraltete Informationen liefern. „Nach eigener Prüfung“ bedeutet nur, dass du den Entwurf selbst kontrolliert hast – nicht, dass LiveOS ihn unabhängig verifiziert hat. Modellantworten enthalten in dieser Version keine automatisch geprüften Quellen.</div>
+          <div class="notice">Qwen kann Fakten erfinden oder veraltete Informationen liefern. „Nach eigener Prüfung“ bedeutet nur, dass du den Entwurf selbst kontrolliert hast – nicht, dass LiveOS ihn unabhängig verifiziert hat. Für diesen separaten Lernentwurf werden keine LiveOS-Search-Treffer automatisch eingebunden; bitte prüfe ihn vor der Übernahme.</div>
         </div>
       </section>
       <section class="card">
@@ -296,7 +296,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{
     <div class="notice"><strong>Automatische Vorschläge sind keine bestätigten Fakten:</strong> Der Erkenner nutzt feste deutsche Sprachmuster. Er kann Aussagen übersehen oder falsch einordnen. Kein Vorschlag wird ohne deine Bestätigung gespeichert. Die Stärke des Regel-Treffers ist keine Wahrscheinlichkeit und kein Wahrheitswert.<br><br><strong>Relevanzwert ist kein Wahrheitswert:</strong> Er ordnet abgerufene Erinnerungen danach, wie gut ihre Themenmerkmale zu deiner Frage passen. Ein hoher Wert beweist nicht, dass die gespeicherte Aussage wahr ist.<br><br><strong>Technischer Status:</strong> Memory Core 1.4 ergänzt nachvollziehbare Wichtigkeits- und Beständigkeitsprofile, eine optionale manuelle Wichtigkeitsmarkierung und Wiedervorlage-Hinweise. Diese Werte sind Heuristiken, keine Wahrheitswahrscheinlichkeiten. Es wird nichts automatisch gelöscht oder archiviert. Die Suche bleibt eine transparente, handgepflegte Offline-Heuristik – keine neuronalen Embeddings, kein Qwen/LLM und kein Training von Sprachmodellgewichten. Die Datenbankstruktur bleibt bei Version 4; bestehende Alpha-0.5-Erinnerungen bleiben kompatibel.</div>
   </section>
 
-  <div class="footer">LiveOS LIFELONG Alpha 0.7 · Fast-Path, lokales Qwen und vorhandene LiveOS Search · Gedächtnis, Wissensbasis und Prüfmodule arbeiten im Hintergrund. Daten werden lokal im Browser dieser Installation gespeichert. Browserdaten können gelöscht werden oder verloren gehen – exportiere deshalb regelmäßig eine JSON-Sicherung. Ein Wechsel zu einem anderen Browser oder Gerät überträgt die Daten nicht automatisch.</div>
+  <div class="footer">LiveOS LIFELONG Alpha 0.7 · Lokales Qwen und vorhandene LiveOS Search. Qwen2.5-0.5B-Instruct läuft über Transformers.js und WebAssembly auf der CPU (device=wasm); WebGPU wird nicht aktiviert. Der erste Start benötigt Internet für Laufzeit und Modellgewichte. Persönliche Erinnerungen, Wissensbausteine, Quellen, Entwürfe, Chatverläufe und Suchquellen werden lokal in IndexedDB gespeichert. Bei aktuellen oder faktischen Fragen kann automatisch die vorhandene LiveOS-Search-Funktion aufgerufen werden. Sie durchsucht ausschließlich den eigenen kuratierten RSS-/Atom-Quellenindex; die Anfrage verwendet localOnly=true und hat keinen externen Suchanbieter-Fallback. Dafür muss die App über HTTPS auf der LiveOS-Domain und im selben Browser wie die normale LiveOS-Haupt-App geöffnet sein. Der Suchbegriff und die passenden Quellenauszüge werden an Supabase übermittelt; das persönliche Langzeitgedächtnis und die Qwen-Inferenz bleiben lokal. Bei fehlender Verbindung oder ohne Treffer bleibt Qwen lokal und weist transparent darauf hin. Quellenlinks werden am Chatverlauf gespeichert. Der Antwort-Scorer prüft technische Eigenschaften, nicht die faktische Richtigkeit. Es findet kein Fine-Tuning und keine Änderung der Modellgewichte statt. Die Datenbank wurde auf Version 4 erweitert; nach dem Öffnen dieser Alpha-Version solltest du nicht wieder mit Alpha 0.3 auf dieselbe lokale Datenbank zugreifen. Exportiere regelmäßig eine JSON-Sicherung.</div>
 </div>
 
 <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editTitle">
@@ -1363,7 +1363,8 @@ function shouldSearchLiveOS(userText,contextItems=[]){
 }
 function buildLiveOSSearchQuery(userText){
   let query=extractQuery(String(userText||''));
-  query=query.replace(/^(kannst du|bitte|recherchiere|recherchier|finde heraus|suche online|suche im internet)\s+/i,'');
+  query=query.replace(/^(?:kannst du|bitte)\s+/i,'');
+  query=query.replace(/^(?:bitte|recherchiere|recherchier|finde heraus|suche online|suche im internet)\s+/i,'');
   query=query.replace(/\s+/g,' ').trim();
   return (query||String(userText||'').trim()).slice(0,200);
 }
@@ -2092,8 +2093,6 @@ async function start(){
 }
 start();
 </script>
-
-  <div class="footer">LiveOS LIFELONG Alpha 0.7 · Local Qwen & LiveOS Search. Qwen2.5-0.5B-Instruct läuft über Transformers.js und WebAssembly auf der CPU (device=wasm); WebGPU wird nicht aktiviert. Der erste Start benötigt Internet für Laufzeit und Modellgewichte. Persönliche Erinnerungen, Wissensbausteine, Quellen, Entwürfe und Chatverläufe werden lokal in IndexedDB gespeichert. Qwen-generierte Wissensbausteine bleiben Entwürfe, bis du sie übernimmst; auch danach gelten ungeprüfte Bausteine nicht als unabhängig verifizierte Fakten. Bei aktuellen oder faktischen Fragen kann automatisch die vorhandene LiveOS-Search-Edge-Function aufgerufen werden. Sie durchsucht ausschließlich den eigenen kuratierten RSS-/Atom-Quellenindex; localOnly=true verhindert einen externen Suchanbieter-Fallback. Dafür muss die App über HTTPS auf der LiveOS-Domain geöffnet und im selben Browser wie die Haupt-App angemeldet sein. Bei fehlender Verbindung oder ohne Treffer bleibt Qwen lokal und weist transparent darauf hin. Der Scorer prüft technische Eigenschaften der Chat-Ausgabe, nicht ihre faktische Richtigkeit. Es findet kein Fine-Tuning und keine Änderung der Modellgewichte statt. Die Datenbank wurde auf Version 4 erweitert; nach dem Öffnen dieser Alpha-Version solltest du nicht wieder mit Alpha 0.3 auf dieselbe lokale Datenbank zugreifen. Exportiere regelmäßig eine JSON-Sicherung.</div>
 
 </body>
 </html>

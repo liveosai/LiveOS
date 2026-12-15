@@ -22,12 +22,14 @@ LiveOS verwendet ein kostenloses, codebasiertes Freischaltungssystem. Es gibt ke
 - Der Administrator sieht erstellte Codes, Einlösestatus und zugeordnete Nutzer und kann Codes einzeln widerrufen.
 - Der Server prüft Adminrechte, Codegültigkeit, Einmalverwendung und Stufenwechsel. Die lokale Modellwahl bekommt anschließend die bestätigte Stufe.
 
-## KI und Recherche
-- Normale Textnachrichten werden ausschließlich lokal auf dem Gerät verarbeitet.
-- Das lokale KI-Modul hat keinen Cloud-Fallback. Wenn WebGPU oder das lokale Modell nicht verfügbar ist, zeigt LiveOS einen Fehler, statt eine Nachricht an einen externen KI-Anbieter weiterzugeben.
-- Die Modellwahl berücksichtigt sowohl die freigeschaltete Stufe als auch die erkennbare Gerätehardware. Auf zu schwacher Hardware bleibt LiveOS bei der kompakten Variante.
-- LiveOS Search durchsucht ausschließlich den eigenen, kuratierten Quellenindex in Supabase. Es gibt keinen externen Suchanbieter als Backup.
-- Der eigene Index wird über freigegebene RSS-/Atom-Quellen aktualisiert. Diese Quellenabrufe sind Webzugriffe; sie sind keine externen KI-Anfragen.
+## KI, Recherche und LIFELONG
+- Normale Textantworten werden ausschließlich lokal auf dem Gerät mit Qwen über WebGPU erzeugt. Es gibt keinen externen KI-Fallback.
+- Die Qwen-Modellvarianten werden anhand der freigeschalteten Stufe und der Gerätehardware gewählt. Die Modellzuordnung ist zentral im lokalen Engine-Modul hinterlegt, damit eine spätere Qwen-Generation ergänzt werden kann, ohne einen zweiten KI-Anbieter einzubauen.
+- Bei aktuellen oder ausdrücklich recherchierten Fragen fragt LiveOS zuerst den eigenen, kuratierten Supabase-Quellenindex über `liveos-search` ab.
+- Wenn der eigene Index keine passenden Treffer liefert, kann `liveos-web-research` DuckDuckGo-Suchergebnisse über die öffentliche HTML-Seite abrufen und ausgewählte öffentliche Webseiten auslesen. Dafür wird kein bezahlter Such-API-Key verwendet. Es ist aber ein Netzwerkzugriff zu DuckDuckGo und den gefundenen Webseiten.
+- Die Rechercheauszüge werden an das lokale Qwen-Modell übergeben. Qwen formuliert daraus die Antwort und LiveOS zeigt die Originalquellen an. Wenn Qwen bei einer normalen Frage selbst eine Wissenslücke signalisiert, kann LiveOS einmal nachrecherchieren und lokal neu formulieren.
+- LIFELONG speichert bestätigte persönliche Erinnerungen und offene Erinnerungsvorschläge in IndexedDB im Browser. Die Daten sind nach LiveOS-Konto getrennt, bleiben aber lokal auf dem jeweiligen Gerät und werden nicht mit anderen Geräten synchronisiert. Neue Erinnerungsvorschläge werden nicht ohne Bestätigung gespeichert.
+- Diktat nutzt die browserseitige SpeechRecognition-/webkitSpeechRecognition-Schnittstelle. Der erkannte Text wird zunächst nur in das Chat-Eingabefeld geschrieben; die Nachricht wird nicht automatisch gesendet. Die konkrete Spracherkennung und deren Datenverarbeitung hängen vom Browser und Betriebssystem ab und sind nicht Teil der lokalen Qwen-Inferenz.
 - Die lokale KI kann Text- und Code-Dateien verarbeiten. Bild- und PDF-Analysen sind deaktiviert.
 - KI kann Fehler machen. Wichtige Informationen und Entscheidungen sollten anhand verlässlicher Quellen geprüft werden.
 
@@ -36,9 +38,10 @@ LiveOS verwendet ein kostenloses, codebasiertes Freischaltungssystem. Es gibt ke
 - `public.liveos_user_preferences`: persönliche Einstellungen.
 - `public.liveos_ai_bonus_codes`: gehashte einmalige Zugangscodes mit Stufe, Einlösefrist und Widerrufsstatus.
 - `liveos-bonus`: Authentifizierung, Pro-/Ultra-Code-Erstellung, Einlösung, Stufenstatus, Code-Liste und Einzelwiderruf.
-- `liveos-search`: eigener Quellenindex mit geschützter Suche und synchronisierten RSS-/Atom-Quellen.
+- `liveos-search`: eigener Quellenindex mit geschützter Suche und synchronisierten RSS-/Atom-Quellen. Wird als erste Recherchequelle verwendet.
+- `liveos-web-research`: browserauthentifizierte Web-Recherche ohne bezahlten Such-API-Key; wird nur verwendet, wenn der eigene Quellenindex keine passenden Treffer liefert.
 - `liveos-openrouter`: nimmt keine KI-Anfragen mehr an und antwortet mit HTTP 410 (`LOCAL_ONLY_MODE`).
-- `liveos-chat`: weist neue KI-Anfragen ebenfalls mit HTTP 410 zurück. Nur das Löschen bereits vorhandener externer Gemini-Sitzungen bleibt aus Datenschutzgründen möglich.
+- `liveos-chat`: Legacy-Backend für alte externe Chat-Sitzungen. Neue KI-Anfragen werden mit HTTP 410 zurückgewiesen; die öffentliche Chatoberfläche nutzt die Funktion ausschließlich, um bestehende externe Alt-Sitzungen beim Löschen alter Chats zu bereinigen.
 
 ## Datenschutz und Betrieb
 - Chatnachrichten werden weiterhin im privaten LiveOS-Konto synchronisiert. Die Kontosynchronisierung und der Suchindex benötigen Internetzugang.

@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "liveos-shell-v44";
+const CACHE_NAME = "liveos-shell-v45";
 const SHELL_FILES = [
   "./index.html",
   "./search.html",
@@ -7,6 +7,7 @@ const SHELL_FILES = [
   "./assets/liveos-icon.svg",
   "./assets/liveos-icon-192.png",
   "./assets/liveos-local-ai.js",
+  "./assets/liveos-lifelong-core.js",
   "./assets/liveos-ai-worker.js",
   "./rechtliches.html",
   "./assets/legal.css"

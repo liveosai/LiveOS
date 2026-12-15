@@ -66,7 +66,8 @@ export function createLiveOSTeacherPipeline({ knowledgeCore } = {}) {
 
     progress("Teacher-Modell wird vorbereitet", "LiveOS verwendet das aktuell aktive lokale Qwen-Modell. Es wird kein zweites KI-Modell geladen.");
     const teacherPrompt = [
-      "Recherchiere und erarbeite einen hochwertigen, wiederverwendbaren Wissensbaustein zum folgenden Thema: " + cleanTopic,
+      "Recherchiere das Thema: " + cleanTopic, 
+      "Erarbeite daraus einen hochwertigen, wiederverwendbaren Wissensbaustein für LiveOS.",
       "Erkläre das Thema so, dass LiveOS die Fähigkeit später auch ohne das Teacher-Modell direkt aus einem lokalen Knowledge Core abrufen kann.",
       "Nutze die mitgelieferten Rechercheauszüge. Erfinde keine Fundstellen. Verweise auf die echten Rechercheauszüge über sourceRefs als 1-basierte Nummern.",
       "Gib ausschließlich ein valides JSON-Objekt zurück, ohne Markdown-Codeblock, mit genau diesen Feldern:",
@@ -113,7 +114,7 @@ export function createLiveOSTeacherPipeline({ knowledgeCore } = {}) {
       "Du bist die kritische zweite Prüfrunde der LiveOS Teacher Pipeline.",
       "Prüfe das folgende Lernartefakt streng. Achte auf fachliche Fehler, Widersprüche, unbelegte Behauptungen, unklare Schritte und ob die beigefügten echten Fundstellen das Thema plausibel stützen.",
       "Wenn du etwas nicht sicher beurteilen kannst, lehne ab. Erfinde keine zusätzliche Quelle.",
-      'Gib ausschließlich valides JSON zurück: {"approved":true,"score":0,"issues":[],"reason":"..."}',
+      'Gib ausschließlich valides JSON zurück: {"approved":true,"score":90,"issues":[],"reason":"..."}',
       "Ein Wert unter 80 bedeutet Ablehnung. approved darf nur true sein, wenn keine wesentlichen fachlichen oder logischen Fehler erkennbar sind.",
       "Lernartefakt: " + JSON.stringify(artifact),
       "Tatsächlich abgerufene Fundstellen: " + JSON.stringify(selectedSources.map(source => ({ title:source.title, url:source.url, summary:source.summary })))

@@ -5217,7 +5217,7 @@
 
       $('#gpuCompatibilityRetry').addEventListener('click', () => window.location.reload());
 
-      async function bootLiveOSAfterGpuCheck() {
+      async function bootLiveOS() {
         // The app shell, login, personal memory and Knowledge Core must not be gated by WebGPU.
         // Verified Knowledge Core matches can answer directly without starting Qwen.
         window.liveosStartupStage = 'App-Oberfläche wird vorbereitet';

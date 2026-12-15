@@ -70,7 +70,7 @@ export async function inspectLocalModelCache() {
 
 function modelLabelFromId(id) {
   const value = String(id || "");
-  const version = value.match(/Qwen(\\d+(?:\\.\\d+)?)/i)?.[1] || ACTIVE_MODEL_CATALOG.release;
+  const version = value.match(/Qwen(\d+(?:\\.\d+)?)/i)?.[1] || ACTIVE_MODEL_CATALOG.release;
   const size = value.match(/(0\\.5B|1\\.5B|3B|4B|7B)/i)?.[1] || value;
   return "Qwen " + version + " · " + size;
 }

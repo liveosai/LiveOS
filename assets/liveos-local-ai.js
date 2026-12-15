@@ -169,6 +169,7 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
   let unrecoverableLoadError = null;
   let disposed = false;
   let modelSetupPreflightPromise = null;
+  let modelSetupPreflightDone = false;
   let modelSetupViewOpened = false;
   const activePlanTier = Object.prototype.hasOwnProperty.call(TIER_RANK, planTier) ? planTier : "free";
 
@@ -251,7 +252,8 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
 
   async function ensureModelSetupView() {
     assertNotDisposed();
-    if (modelSetupViewOpened) return true;
+    if (engine) return false;
+    if (modelSetupPreflightDone) return modelSetupViewOpened;
     if (modelSetupPreflightPromise) return await modelSetupPreflightPromise;
     modelSetupPreflightPromise = (async () => {
       const cacheState = await inspectLocalModelCache();
@@ -268,8 +270,12 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
         if (!accepted) throw new Error("Die lokale KI-Einrichtung wurde abgebrochen. Sende deine Nachricht erneut, um sie zu starten.");
         modelSetupViewOpened = true;
       }
+      modelSetupPreflightDone = true;
       return modelSetupViewOpened;
-    })().finally(() => { modelSetupPreflightPromise = null; });
+    })().catch(error => {
+      modelSetupPreflightDone = false;
+      throw error;
+    }).finally(() => { modelSetupPreflightPromise = null; });
     return await modelSetupPreflightPromise;
   }
 
@@ -510,11 +516,13 @@ export function createLiveOSAI({ supabaseClient, onStatus, onFirstDownload, mode
       try { await navigator.storage?.persist?.(); } catch { /* Cache bleibt auch ohne persist() nutzbar. */ }
       try { localStorage.setItem(MODEL_READY_KEY, activeModel || requestedModelId); } catch { /* Modell kann auch ohne Bereitschaftsmarker erneut aus dem Cache geladen werden. */ }
       modelSetupViewOpened = false;
+      modelSetupPreflightDone = false;
       setStatus(onStatus, "local", "KI auf Gerät", "Antworten werden direkt im Browser berechnet: " + activeModel);
       return engine;
     })().catch(error => {
       enginePromise = null;
       modelSetupViewOpened = false;
+      modelSetupPreflightDone = false;
       throw error;
     });
 

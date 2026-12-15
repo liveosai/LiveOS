@@ -2400,7 +2400,7 @@
       </div>
       <div class="setting-group">
         <div class="setting-label">KI-Verbindung</div>
-        <div class="setting-status" id="aiConnectionStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg><span>Geprüfte Treffer aus dem lokalen Knowledge Core können direkt ohne Qwen und ohne WebGPU beantwortet werden. Für neue, nicht abgedeckte Antworten nutzt LiveOS das lokal aktive Qwen-Modell über WebGPU. Teacher Pipeline und Web-Recherche bauen den Knowledge Core schrittweise aus. Es gibt keinen externen KI-Chat-Fallback.</span></div>
+        <div class="setting-status" id="aiConnectionStatus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 10v6m0-9h.01"/></svg><span>Qwen bleibt LiveOS als lokales Denkmodell erhalten. Es wird beim ersten Bedarf geladen und bleibt danach in dieser Browser-Sitzung verfügbar. Vor jeder neuen Modellantwort durchsucht LiveOS dein persönliches Gedächtnis und den geprüften Knowledge Core und gibt passende Inhalte an Qwen weiter. Eindeutige Knowledge-Core-Treffer können direkt ohne Modellinferenz beantwortet werden. Es gibt keinen externen KI-Chat-Fallback.</span></div>
       </div>
       <div class="modal-actions">
         <button class="text-danger" id="clearChatsBtn" type="button">Alle Unterhaltungen löschen</button>
@@ -2768,17 +2768,23 @@
         const statusPill = $('#aiEngineStatus');
         if (statusPill) {
           statusPill.dataset.mode = mode;
-          statusPill.title = 'LiveOS verarbeitet Nachrichten ausschließlich mit lokaler KI.';
+          const activeModelLabel = localAIClient?.getModelLabel?.() || '';
+          const contextWindow = localAIClient?.getContextWindow?.();
+          statusPill.title = mode === 'local'
+            ? 'Qwen ' + activeModelLabel + ' ist lokal geladen und bleibt in dieser Browser-Sitzung verfügbar.'
+            : mode === 'idle'
+              ? 'Qwen bleibt als lokales Denkmodell verfügbar und wird erst bei Bedarf geladen.'
+              : 'LiveOS verwendet ausschließlich lokale KI. ' + detail;
           const statusLabel = $('#aiEngineStatusLabel');
-          if (statusLabel) statusLabel.textContent = mode === 'idle' ? 'Nur lokal' : mode === 'local' ? 'Lokale KI' : label;
+          if (statusLabel) statusLabel.textContent = mode === 'idle' ? 'Qwen bei Bedarf' : mode === 'local' ? (activeModelLabel || 'Qwen lokal') : label;
         }
         const connectionCopy = $('#aiConnectionStatus')?.querySelector('span');
         if (connectionCopy) {
           connectionCopy.textContent = mode === 'local'
-            ? 'Geprüfte Knowledge-Core-Treffer können ohne Qwen-Inferenz beantwortet werden. Neue Antworten formuliert Qwen lokal auf diesem Gerät; aktuelle Fragen nutzen den eigenen Quellenindex und danach Web Research.'
+            ? 'Qwen ' + (activeModelLabel || 'ist lokal geladen') + ' ist aktiv und bleibt in dieser Browser-Sitzung verfügbar' + (contextWindow ? ' (Kontextfenster ' + contextWindow + ').' : '.') + ' LiveOS durchsucht vor jeder Antwort das persönliche Gedächtnis und den Knowledge Core. Passende Inhalte fließen in Qwens Kontext ein; eindeutige Treffer können direkt beantwortet werden.'
             : mode === 'loading' || mode === 'search' || mode === 'unavailable'
               ? detail
-              : 'LiveOS verwendet den lokalen Knowledge Core für bereits geprüfte Inhalte und Qwen lokal für neue Antworten. Der Teacher-Lernlauf baut geprüfte Wissensbausteine auf; ein externer KI-Chat-Fallback wird nicht verwendet.';
+              : 'Qwen ist dein dauerhaft vorgesehenes lokales Denkmodell. Es wird erst bei Bedarf geladen und danach in dieser Browser-Sitzung weiterverwendet. LiveOS holt vor einer Modellantwort relevante persönliche Erinnerungen und geprüfte Knowledge-Core-Bausteine. Ein externer KI-Chat-Fallback wird nicht verwendet.';
         }
         const typingLabel = document.getElementById('chatTypingLabel');
         if (typingLabel && mode === 'loading') typingLabel.textContent = label;
@@ -4332,23 +4338,76 @@
             let knowledgeMatches = [];
             let directKnowledge = null;
             const timeSensitiveQuestion = /\b(aktuell\w*|heute|gestern|morgen|neueste|neuesten|neuester|jetzt|momentan|derzeit|preis\w*|öffnung\w*|stand|news|nachrichten|wetter|recherch\w*|quelle\w*|gesetz\w*|regelung\w*|präsident\w*|minister\w*|kurs\w*|wechselkurs\w*|verfügbarkeit|spielplan|ergebnis\w*|version\w*|update\w*|wahl\w*|regierung|börsenkurs|termin\w*|fahrplan|flugstatus|sportergebnis)\b/i.test(clean);
+
+            // Current question first, then the two most recent user prompts.
+            // This lets "mach es kürzer" or "baue darauf auf" retrieve the context
+            // that the current wording alone does not contain.
+            const contextQueries = [...new Set([
+              clean,
+              ...history.filter(item => item?.role === 'user').slice(-2).map(item => String(item.content || '').trim())
+            ].filter(query => query.length >= 3))].slice(0, 3);
+
             if (lifelong) {
-              try { memories = await lifelong.retrieve(currentUser.id, clean, 4); }
-              catch (error) { console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error); }
+              try {
+                const memoryBatches = await Promise.all(contextQueries.map(query =>
+                  lifelong.retrieve(currentUser.id, query, 5).catch(error => {
+                    console.warn('LiveOS Erinnerungsabruf für einen Kontextbegriff fehlgeschlagen:', error);
+                    return [];
+                  })
+                ));
+                const memoryMap = new Map();
+                for (const row of memoryBatches.flat()) {
+                  const id = row?.memory?.id;
+                  if (!id) continue;
+                  const previous = memoryMap.get(id);
+                  if (!previous || (Number(row.rankScore) || Number(row.score) || 0) > (Number(previous.rankScore) || Number(previous.score) || 0)) {
+                    memoryMap.set(id, row);
+                  }
+                }
+                memories = [...memoryMap.values()]
+                  .sort((a, b) => (Number(b.rankScore) || Number(b.score) || 0) - (Number(a.rankScore) || Number(a.score) || 0))
+                  .slice(0, 5);
+              } catch (error) {
+                console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error);
+              }
             }
+            const needsQwenComposition = /\b(schreib\w*|formulier\w*|erstell\w*|programmier\w*|entwickel\w*|bau\w*|implementier\w*|generier\w*|entwerf\w*|entwirf|kombinier\w*|bearbeit\w*|analysier\w*|vergleich\w*|übersetz\w*|zusammenfass\w*|optimier\w*|debugg\w*|reparier\w*|erweiter\w*|plan\w*|gestalt\w*|schreib mir|mach mir)\b/i.test(clean)
+              || memories.some(row => Number(row.score) >= 0.22);
+
             try {
               knowledgeCore = await getKnowledgeCore();
-              if (!attachments.length && !timeSensitiveQuestion) {
-                directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
-                if (!directKnowledge) knowledgeMatches = await knowledgeCore.findRelevant(currentUser.id, clean, 3);
+              if (!timeSensitiveQuestion) {
+                if (!attachments.length) directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
+                if (directKnowledge) {
+                  // Give the exact verified card to Qwen whenever it needs to compose or personalize.
+                  knowledgeMatches = [directKnowledge];
+                } else {
+                  const knowledgeBatches = await Promise.all(contextQueries.map(query =>
+                    knowledgeCore.findRelevant(currentUser.id, query, 4).catch(error => {
+                      console.warn('LiveOS Knowledge-Core-Abruf für einen Kontextbegriff fehlgeschlagen:', error);
+                      return [];
+                    })
+                  ));
+                  const knowledgeMap = new Map();
+                  for (const row of knowledgeBatches.flat()) {
+                    const id = row?.item?.id;
+                    if (!id) continue;
+                    const previous = knowledgeMap.get(id);
+                    if (!previous || (Number(row.score) || 0) > (Number(previous.score) || 0)) knowledgeMap.set(id, row);
+                  }
+                  knowledgeMatches = [...knowledgeMap.values()]
+                    .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
+                    .slice(0, 4);
+                }
               }
             } catch (error) {
               console.warn('LiveOS Knowledge Core konnte nicht durchsucht werden:', error);
             }
 
+            const answerDirectlyFromKnowledge = Boolean(directKnowledge && !needsQwenComposition && !attachments.length && !timeSensitiveQuestion);
             let citations = [];
             let answerText = '';
-            if (directKnowledge) {
+            if (answerDirectlyFromKnowledge) {
               answerText = directKnowledge.answer;
               citations = (Array.isArray(directKnowledge.item.sources) ? directKnowledge.item.sources : [])
                 .map(source => ({ title:source.title, url:source.url }));

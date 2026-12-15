@@ -66,10 +66,13 @@ export function createLiveOSTeacherPipeline({ knowledgeCore } = {}) {
     const progress = (label, detail) => { try { onProgress?.({ label, detail }); } catch {} };
 
     progress("Teacher-Modell wird vorbereitet", "LiveOS verwendet das aktuell aktive lokale Qwen-Modell. Es wird kein zweites KI-Modell geladen.");
+    // Continue from the existing verified Knowledge Core instead of teaching every topic from zero.
+    const previousKnowledge = await knowledgeCore.findRelevant(userId, cleanTopic, 4);
     const teacherPrompt = [
       "Recherchiere das Thema: " + cleanTopic, 
       "Erarbeite daraus einen hochwertigen, wiederverwendbaren Wissensbaustein für LiveOS.",
       "Erkläre das Thema so, dass LiveOS die Fähigkeit später auch ohne das Teacher-Modell direkt aus einem lokalen Knowledge Core abrufen kann.",
+      "Baue auf bereits vorhandenen, passenden Knowledge-Core-Bausteinen auf. Ergänze echte Wissenslücken, korrigiere klar belegte Fehler und vermeide redundante Duplikate.",
       "Nutze die mitgelieferten Rechercheauszüge. Erfinde keine Fundstellen. Verweise auf die echten Rechercheauszüge über sourceRefs als 1-basierte Nummern.",
       "Gib ausschließlich ein valides JSON-Objekt zurück, ohne Markdown-Codeblock, mit genau diesen Feldern:",
       "{",
@@ -89,7 +92,12 @@ export function createLiveOSTeacherPipeline({ knowledgeCore } = {}) {
     ].join("\n");
 
     progress("Teacher Pipeline: Wissen wird erarbeitet", "Das aktuelle Modell erstellt Erklärung, Schritte, Beispiele und überprüfbare Kriterien.");
-    const generated = await aiClient.ask(teacherPrompt, [], { replyStyle:"detailed", thinkingMode:"high" });
+    const generated = await aiClient.ask(teacherPrompt, [], {
+      replyStyle:"detailed",
+      thinkingMode:"high",
+      maxTokens:1200,
+      knowledge:previousKnowledge
+    });
     const teacherModel = cleanText(aiClient.getModelLabel?.() || generated?.model || "Aktives lokales Qwen-Modell", 160);
     const raw = parseJSON(generated?.text);
     if (!raw) {

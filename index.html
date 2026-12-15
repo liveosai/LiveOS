@@ -4337,7 +4337,7 @@
             }
             try {
               knowledgeCore = await getKnowledgeCore();
-              directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
+              directKnowledge = attachments.length ? null : await knowledgeCore.getDirectAnswer(currentUser.id, clean);
               if (!directKnowledge) knowledgeMatches = await knowledgeCore.findRelevant(currentUser.id, clean, 3);
             } catch (error) {
               console.warn('LiveOS Knowledge Core konnte nicht durchsucht werden:', error);
@@ -4349,7 +4349,7 @@
               answerText = directKnowledge.answer;
               citations = (Array.isArray(directKnowledge.item.sources) ? directKnowledge.item.sources : [])
                 .map(source => ({ title:source.title, url:source.url }));
-              void knowledgeCore.markUsed(currentUser.id, directKnowledge.item.id);
+              void knowledgeCore.markUsed(currentUser.id, directKnowledge.item.id).catch(error => console.warn('Knowledge-Core-Nutzung konnte nicht gezählt werden:', error));
               if (settingsOverlay.classList.contains('open')) void renderTeacherKnowledgeSettings();
             } else {
               const ai = await getLocalAIClient();

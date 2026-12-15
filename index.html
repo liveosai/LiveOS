@@ -2818,14 +2818,18 @@
 
         return new Promise(resolve => {
           let settled = false;
+          let autoStartTimer = null;
           const finish = value => {
             if (settled) return;
             settled = true;
+            if (autoStartTimer !== null) window.clearTimeout(autoStartTimer);
+            autoStartTimer = null;
             modelSetupStart.onclick = null;
             modelSetupCancel.onclick = null;
             resolve(value);
           };
           const beginSetup = () => {
+            if (settled) return;
             modelSetupActive = true;
             modelSetupStart.disabled = true;
             modelSetupCancel.disabled = true;
@@ -2841,7 +2845,7 @@
             finish(false);
             closeModelSetup();
           };
-          if (autoStart) window.setTimeout(beginSetup, 120);
+          if (autoStart) autoStartTimer = window.setTimeout(beginSetup, 120);
         });
       }
 

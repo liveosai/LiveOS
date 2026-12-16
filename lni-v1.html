@@ -52,8 +52,6 @@ async function init(){
  window.liveosDebug={lni,knowledgeCore,memoryCore};
  status("Bereit · lokale Wissensquellen");
  $("#notice").textContent="LNI v1 ist aktiv. Qwen wird nur für einen strukturierten Wissensbericht aufgerufen; die sichtbare Antwort erstellt LNI. Langzeitgedächtnis und Knowledge Core sind lokal und browsergebunden.";
-;
- }catch(e){status("Startfehler");bubble("LNI konnte nicht gestartet werden: "+e.message,"assistant")}
 }
 $("#form").addEventListener("submit",async e=>{
  e.preventDefault();

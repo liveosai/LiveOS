@@ -4005,17 +4005,18 @@
       function updateChatScrollHint() {
         if (!chatScrollHint) return;
         const chat = getActiveChat();
+        const isThinking = chatBusy;
         const awayFromBottom = chatStream.classList.contains('visible') && !isChatNearBottom();
-        chatScrollHint.hidden = !(awayFromBottom || thinking);
-        chatScrollHintSpinner.hidden = !thinking;
-        chatScrollHintArrow.hidden = thinking;
-        const loadingModel = thinking && aiEngineState.mode === 'loading';
+        chatScrollHint.hidden = !(awayFromBottom || isThinking);
+        chatScrollHintSpinner.hidden = !isThinking;
+        chatScrollHintArrow.hidden = isThinking;
+        const loadingModel = isThinking && aiEngineState.mode === 'loading';
         const busyLabel = loadingModel ? aiEngineState.label : 'LiveOS denkt nach …';
-        chatScrollHintLabel.textContent = thinking ? busyLabel : 'Zum Ende springen';
+        chatScrollHintLabel.textContent = isThinking ? busyLabel : 'Zum Ende springen';
         chatScrollHint.title = loadingModel ? aiEngineState.detail : '';
         const typingLabel = document.getElementById('chatTypingLabel');
-        if (typingLabel && thinking) typingLabel.textContent = busyLabel;
-        chatScrollHint.setAttribute('aria-label', thinking
+        if (typingLabel && isThinking) typingLabel.textContent = busyLabel;
+        chatScrollHint.setAttribute('aria-label', isThinking
           ? (loadingModel ? 'Lokale KI lädt: ' + busyLabel : 'Zur aktuellen Antwort springen. LiveOS denkt nach.')
           : 'Zum Ende der Unterhaltung springen');
       }

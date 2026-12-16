@@ -3013,7 +3013,7 @@
             });
             const facts = String(result.text || '')
               .split(/\n+|(?<=[.!?])\s+(?=[A-ZÄÖÜ0-9])/)
-              .map(line => line.replace(/^[-•*\\d.)\\s]+/,'').trim())
+              .map(line => line.replace(/^[-•*0-9.) ]+/,'').trim())
               .filter(line => line.length > 24)
               .slice(0,5);
             return { available:true, facts, model:result.model };

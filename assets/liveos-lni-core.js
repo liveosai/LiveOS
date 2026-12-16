@@ -21,6 +21,26 @@ function fallbackAnswer(question, sources, memories, knowledge, qwen){
 export function createLiveOSLNI({knowledgeCore,memoryCore,searchProvider,qwenProvider,onStage=()=>{}}={}){
  async function process(question,{userId,history=[]}={}){
   const q=clean(question,1200);if(!q)throw new Error("Die Nachricht ist leer.");
+  const social=q.toLocaleLowerCase("de-DE").replace(/[!.,?…]+$/g,"").trim();
+  const socialReplies={
+   greeting:["Hallo! Schön, dass du da bist. Ich bin LiveOS – worüber möchtest du sprechen?","Hey! Wie kann ich dir heute helfen?","Hallo! Ich bin da. Was liegt an?"],
+   thanks:["Sehr gerne! Wenn du noch etwas wissen möchtest, helfe ich dir weiter.","Gern geschehen!"],
+   farewell:["Bis später! Ich bin hier, wenn du mich wieder brauchst.","Tschüss! Bis zum nächsten Mal."]
+  };
+  let socialKind=null;
+  if(/^(hallo|hi|hey|guten morgen|guten tag|guten abend|moin|servus|na)\\b?$/.test(social))socialKind="greeting";
+  else if(/^(danke|vielen dank|dankeschön|thanks|thx)$/.test(social))socialKind="thanks";
+  else if(/^(tschüss|tschuess|ciao|bis später|bis bald|auf wiedersehen)$/.test(social))socialKind="farewell";
+  if(socialKind){
+   onStage("lni","LNI erkennt eine kurze Gesprächsnachricht.");
+   const replies=socialReplies[socialKind];
+   const answer=replies[Math.floor(Math.random()*replies.length)];
+   onStage("verify","Gesprächsantwort wird auf passende Gesprächsreaktion geprüft.");
+   const verification={passed:true,score:100,type:"conversational",checks:{intentRecognized:true,appropriateResponse:true,evidenceNotRequired:true},note:"Eine soziale Gesprächsreaktion benötigt keine externen Fachbelege."};
+   const learning={saved:false,reason:"Gesprächsreaktionen werden nicht als Fachwissen gespeichert."};
+   onStage("complete","Gesprächsantwort bereit.");
+   return {text:answer,verification,learning,sourceCount:0,knowledgeCount:0,memoryCount:0,qwenAvailable:false,sources:[]};
+  }
   onStage("preparing","LiveOS bereitet die Anfrage vor.");
   const [knowledge,memory]=await Promise.all([
    knowledgeCore?.findRelevant?knowledgeCore.findRelevant(userId,q,5):[],

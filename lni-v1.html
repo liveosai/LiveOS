@@ -25,9 +25,14 @@ function bubble(text,who,meta=""){const el=document.createElement("div");el.clas
 function setupConsent(info){return Promise.resolve(confirm("Qwen wird lokal auf diesem Gerät eingerichtet. Dafür werden Modell-Dateien heruntergeladen und Browser-Speicher verwendet. Möchtest du die lokale Qwen-Wissensquelle jetzt starten?"))}
 async function init(){
  try{
-  const supabaseModule=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
-  supabase=supabaseModule.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-  const {data}=await supabase.auth.getSession();if(data?.session?.user?.id)userId=data.session.user.id;
+  await Promise.race([
+   (async()=>{
+    const supabaseModule=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+    supabase=supabaseModule.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+    const {data}=await supabase.auth.getSession();if(data?.session?.user?.id)userId=data.session.user.id;
+   })(),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Supabase-Startzeit überschritten")),10000))
+  ]);
  }catch(e){console.warn("Supabase nicht erreichbar; lokaler Gastmodus:",e)}
  const knowledgeCore=createLiveOSKnowledgeCore(),memoryCore=createLiveOSLifelongCore();
  const searchProvider=async query=>{
@@ -50,7 +55,6 @@ async function init(){
 ;
  }catch(e){status("Startfehler");bubble("LNI konnte nicht gestartet werden: "+e.message,"assistant")}
 }
-document.addEventListener("DOMContentLoaded",()=>{});
 $("#form").addEventListener("submit",async e=>{
  e.preventDefault();
  const q=input.value.trim();if(!q||send.disabled)return;

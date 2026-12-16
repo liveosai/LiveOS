@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f4f6fa"><title>LiveOS LNI v1</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--ink:#172033;--muted:#7d8798;--line:#e6eaf0;--blue:#2563eb;--pale:#eef4ff;--green:#14845c;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(145deg,#f8f9fc,#eef2f8);color:var(--ink)}button,textarea{font:inherit}.shell{max-width:1120px;margin:auto;padding:22px;min-height:100vh;display:flex;flex-direction:column}.head{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 22px}.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border-radius:14px;background:#172033;color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:-1px}.brand strong{font-size:19px;letter-spacing:-.5px}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.tag{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 12px;color:#667085;font-size:11px}.layout{display:grid;grid-template-columns:1fr 280px;gap:18px;flex:1;min-height:0}.chat,.side{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:22px;box-shadow:0 12px 40px #18243a0a}.chat{display:flex;flex-direction:column;min-height:650px;overflow:hidden}.chathead{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.chathead b{font-size:14px}.chathead span{font-size:11px;color:var(--muted)}.messages{flex:1;padding:26px;overflow:auto;display:flex;flex-direction:column;gap:17px}.welcome{margin:auto;text-align:center;max-width:440px;padding:30px 12px}.orb{margin:0 auto 18px;width:62px;height:62px;border-radius:21px;background:var(--pale);color:var(--blue);display:grid;place-items:center;font-size:23px;font-weight:800}.welcome h1{font-size:26px;letter-spacing:-1px;margin:0 0 9px}.welcome p{font-size:13px;color:var(--muted);line-height:1.7}.bubble{max-width:86%;padding:14px 16px;border-radius:17px;font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#172033;color:white;border-bottom-right-radius:5px}.assistant{align-self:flex-start;background:#f2f5f9;border:1px solid #e8edf3;border-bottom-left-radius:5px}.meta{font-size:10px;color:var(--muted);margin-top:7px}.composer{border-top:1px solid var(--line);padding:15px;display:flex;gap:10px;align-items:flex-end}.composer textarea{resize:vertical;min-height:48px;max-height:150px;flex:1;border:1px solid var(--line);border-radius:14px;padding:13px 14px;outline:none;font-size:13px;background:#fbfcfe}.composer textarea:focus{border-color:#9bb8f7;box-shadow:0 0 0 3px #2563eb12}.send{height:48px;border:0;border-radius:13px;background:#172033;color:white;padding:0 20px;font-weight:700;cursor:pointer}.send:disabled{opacity:.45;cursor:wait}.side{padding:19px;align-self:start}.side h3{margin:2px 0 15px;font-size:13px}.stage{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f0f2f6}.dot{width:8px;height:8px;border-radius:50%;background:#cbd2de;margin-top:4px;flex:0 0 auto}.stage.active .dot{background:var(--blue);box-shadow:0 0 0 4px #2563eb15}.stage.done .dot{background:var(--green)}.stage b{font-size:11px;display:block}.stage small{font-size:10px;color:var(--muted);line-height:1.5;display:block;margin-top:3px}.stats{margin-top:18px;padding:13px;background:#f7f9fc;border-radius:13px}.stats div{display:flex;justify-content:space-between;padding:5px 0;font-size:10px;color:var(--muted)}.stats b{color:var(--ink);font-variant-numeric:tabular-nums}.notice{font-size:10px;line-height:1.55;color:var(--muted);margin-top:15px}.source-list{margin-top:12px;font-size:10px;color:var(--muted)}.source-list a{color:#315fc0;text-decoration:none}.source-list a:hover{text-decoration:underline}.footer{padding:15px 4px;color:#9aa3b2;font-size:10px;text-align:center}@media(max-width:820px){.shell{padding:12px}.layout{grid-template-columns:1fr}.side{order:-1}.chat{min-height:62vh}.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stage{border:0}.stage small{display:none}.side{padding:14px}.stats,.notice{display:none}.head{padding:5px 4px 14px}.tag{font-size:10px}}@media(max-width:480px){.messages{padding:17px}.bubble{max-width:94%}.composer{padding:10px}.send{padding:0 15px}}
+</style></head><body><main class="shell"><header class="head"><div class="brand"><div class="mark">L</div><div><strong>LiveOS</strong><small>Learning & Neural Intelligence · LNI v1</small></div></div><div class="tag">Architektur-Test · Version 1</div></header>
+<div class="layout"><section class="chat"><div class="chathead"><b>Gespräch mit LNI</b><span id="status">System wird gestartet …</span></div><div class="messages" id="messages"><div class="welcome" id="welcome"><div class="orb">L</div><h1>Hallo, ich bin LNI.</h1><p>Ich teste die neue LiveOS-Architektur: Wissensbeschaffung, eigene Verarbeitung, Antwortprüfung und langfristiges Lernen. Stelle mir eine Frage – zum Beispiel zu JavaScript oder HTML.</p></div></div><form class="composer" id="form"><textarea id="input" placeholder="Schreibe eine Nachricht …" rows="1"></textarea><button class="send" id="send">Senden</button></form></section>
+<aside class="side"><h3>Verarbeitungsablauf</h3><div class="stages" id="stages">
+<div class="stage" data-stage="preparing"><i class="dot"></i><div><b>1 · Eingabe</b><small>Frage vorbereiten</small></div></div>
+<div class="stage" data-stage="sources"><i class="dot"></i><div><b>2 · Wissensquellen</b><small>Knowledge Core, Search, Gedächtnis</small></div></div>
+<div class="stage" data-stage="qwen"><i class="dot"></i><div><b>3 · Qwen</b><small>Zusätzliche Wissenshinweise</small></div></div>
+<div class="stage" data-stage="lni"><i class="dot"></i><div><b>4 · LNI</b><small>Zusammenführen und formulieren</small></div></div>
+<div class="stage" data-stage="verify"><i class="dot"></i><div><b>5 · Verifier</b><small>Antwort und Belege prüfen</small></div></div>
+<div class="stage" data-stage="complete"><i class="dot"></i><div><b>6 · Lernen</b><small>Geprüftes Wissen speichern</small></div></div></div>
+<div class="stats"><div><span>Knowledge-Core-Treffer</span><b id="kc">0</b></div><div><span>Gedächtnis-Treffer</span><b id="mem">0</b></div><div><span>Recherchequellen</span><b id="src">0</b></div><div><span>Verifier</span><b id="verify">Bereit</b></div><div><span>Wissensspeicherung</span><b id="learn">Bereit</b></div></div><p class="notice" id="notice">Die erste Version nutzt eine transparente regelbasierte Antwortlogik. Der Verifier ist ebenfalls regelbasiert und noch kein vollwertiger semantischer Faktenprüfer. Daten im Knowledge Core und Langzeitgedächtnis werden lokal im Browser gespeichert.</p><div class="source-list" id="sources"></div></aside></div><footer class="footer">LNI v1 · LiveOS Code orchestriert · Qwen ist Wissensquelle, nicht Antwortgenerator</footer></main>
+<script type="module">
+import {createLiveOSKnowledgeCore} from "./assets/liveos-knowledge-core.js";
+import {createLiveOSLifelongCore} from "./assets/liveos-lifelong-core.js";
+import {createLiveOSLNI} from "./assets/liveos-lni-core.js";
+const $=s=>document.querySelector(s),messages=$("#messages"),input=$("#input"),send=$("#send");
+const SUPABASE_URL="https://hwopliqwicmzpeuvzvlk.supabase.co",SUPABASE_KEY="sb_publishable_6K8t-SMi_1j7ZwMqzr3MNw_HB3K55eY";
+let supabase=null,userId="lni-local-guest",ai=null;
+function status(t){$("#status").textContent=t}
+function stage(name,label){status(label);document.querySelectorAll(".stage").forEach(el=>{const order=["preparing","sources","qwen","lni","verify","complete"];el.classList.toggle("done",order.indexOf(el.dataset.stage)<order.indexOf(name));el.classList.toggle("active",el.dataset.stage===name)})}
+function bubble(text,who,meta=""){const el=document.createElement("div");el.className="bubble "+who;el.textContent=text;if(meta){const m=document.createElement("div");m.className="meta";m.textContent=meta;el.append(m)}messages.append(el);messages.scrollTop=messages.scrollHeight;return el}
+function setupConsent(info){return Promise.resolve(confirm("Qwen wird lokal auf diesem Gerät eingerichtet. Dafür werden Modell-Dateien heruntergeladen und Browser-Speicher verwendet. Möchtest du die lokale Qwen-Wissensquelle jetzt starten?"))}
+async function init(){
+ try{
+  const supabaseModule=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  supabase=supabaseModule.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data}=await supabase.auth.getSession();if(data?.session?.user?.id)userId=data.session.user.id;
+ }catch(e){console.warn("Supabase nicht erreichbar; lokaler Gastmodus:",e)}
+ const knowledgeCore=createLiveOSKnowledgeCore(),memoryCore=createLiveOSLifelongCore();
+ const searchProvider=async query=>{
+  if(!supabase?.functions?.invoke)return {attempted:false,results:[]};
+  const local=await supabase.functions.invoke("liveos-search",{body:{action:"search",query,limit:6,language:null,localOnly:true}});
+  let results=(local.data?.results||[]).map(x=>({...x,provider:"liveos"}));
+  if(!results.length){const web=await supabase.functions.invoke("liveos-web-research",{body:{action:"search",query,mode:"web"}});results=(web.data?.results||[]).map(x=>({...x,provider:"web-research"}))}
+  return {attempted:true,results};
+ };
+ const qwenProvider=async(question)=>{
+  if(!ai){const {createLiveOSAI}=await import("./assets/liveos-local-ai.js");ai=createLiveOSAI({supabaseClient:supabase,onStatus:(kind,label,detail)=>status(label),onFirstDownload:setupConsent,modelOverride:"auto",planTier:"free"});}
+  const result=await ai.ask("Du bist hier ausschließlich eine zusätzliche Wissensquelle für LNI. Erstelle KEINE Antwort an den Nutzer. Gib ausschließlich einen knappen, strukturierten Wissensbericht mit maximal 5 konkreten fachlichen Hinweisen, Definitionen oder möglichen Lösungsansätzen zur Frage. Kennzeichne Unsicherheit. Frage: "+question,[],{replyStyle:"detailed",thinkingMode:"high",maxTokens:420});
+  const facts=result.text.split(/\n+/).map(x=>x.replace(/^[-•*\d.)\s]+/,"").trim()).filter(x=>x.length>25).slice(0,5);
+  return {available:true,facts,model:result.model};
+ };
+ const lni=createLiveOSLNI({knowledgeCore,memoryCore,searchProvider,qwenProvider,onStage:stage});
+ window.liveosDebug={lni,knowledgeCore,memoryCore};
+ status("Bereit · lokale Wissensquellen");
+ $("#notice").textContent="LNI v1 ist aktiv. Qwen wird nur für einen strukturierten Wissensbericht aufgerufen; die sichtbare Antwort erstellt LNI. Langzeitgedächtnis und Knowledge Core sind lokal und browsergebunden.";
+ $("#form").addEventListener("submit",async e=>{
+  e.preventDefault();const q=input.value.trim();if(!q)return;
+  $("#welcome")?.remove();bubble(q,"user");input.value="";send.disabled=true;
+  const wait=bubble("LNI verarbeitet die Anfrage …","assistant");
+  try{
+   const result=await lni.process(q,{userId});
+   wait.textContent=result.text;
+   const meta=(result.verification.passed?"Verifier bestanden":"Verifier nicht bestanden")+" · "+result.sourceCount+" Recherchequellen · "+result.knowledgeCount+" Knowledge-Core-Treffer · "+result.memoryCount+" Gedächtnistreffer"+(result.learning.saved?" · Wissen gespeichert":"");
+   const m=document.createElement("div");m.className="meta";m.textContent=meta;wait.append(m);
+   $("#kc").textContent=result.knowledgeCount;$("#mem").textContent=result.memoryCount;$("#src").textContent=result.sourceCount;$("#verify").textContent=result.verification.passed?"Bestanden":"Nicht bestanden";$("#learn").textContent=result.learning.saved?"Gespeichert":"Nicht gespeichert";
+   $("#sources").replaceChildren();result.sources.slice(0,5).forEach(s=>{if(!s.url)return;const a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.title||s.url;const row=document.createElement("div");row.append(a);$("#sources").append(row)});
+   stage("complete",result.learning.saved?"Antwort geprüft · Wissen gespeichert":"Antwort geprüft");
+  }catch(err){wait.textContent="LNI konnte die Anfrage nicht vollständig verarbeiten: "+(err.message||err);status("Verarbeitung fehlgeschlagen")}
+  finally{send.disabled=false;input.focus()}
+ });
+ }catch(e){status("Startfehler");bubble("LNI konnte nicht gestartet werden: "+e.message,"assistant")}
+}
+init();
+</script></body></html>

@@ -28,7 +28,7 @@ export function createLiveOSLNI({knowledgeCore,memoryCore,searchProvider,qwenPro
    farewell:["Bis später! Ich bin hier, wenn du mich wieder brauchst.","Tschüss! Bis zum nächsten Mal."]
   };
   let socialKind=null;
-  if(/^(hallo|hi|hey|guten morgen|guten tag|guten abend|moin|servus|na)\\b?$/.test(social))socialKind="greeting";
+  if(/^(hallo|hi|hey|guten morgen|guten tag|guten abend|moin|servus|na)$/.test(social))socialKind="greeting";
   else if(/^(danke|vielen dank|dankeschön|thanks|thx)$/.test(social))socialKind="thanks";
   else if(/^(tschüss|tschuess|ciao|bis später|bis bald|auf wiedersehen)$/.test(social))socialKind="farewell";
   if(socialKind){

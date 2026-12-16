@@ -2633,6 +2633,7 @@
       let lifelongCorePromise = null;
       let knowledgeCorePromise = null;
       let teacherPipelinePromise = null;
+      let lniClientPromise = null;
       let aiEngineState = { mode:'idle', label:'Lokale KI', detail:'' };
 
       async function getLifelongCore() {
@@ -2946,6 +2947,96 @@
             });
         }
         return await localAIClientPromise;
+      }
+
+      async function getLNIClient(knowledgeCore, memoryCore) {
+        if (lniClientPromise) return await lniClientPromise;
+        lniClientPromise = (async () => {
+          const { createLiveOSLNI } = await import('./assets/liveos-lni-core.js');
+          if (typeof createLiveOSLNI !== 'function') throw new Error('Der LNI Neural Core konnte nicht geladen werden.');
+          const searchProvider = async query => {
+            if (!supabase?.functions?.invoke) return { attempted:false, results:[] };
+            let results = [];
+            try {
+              const local = await supabase.functions.invoke('liveos-search', {
+                body:{ action:'search', query, limit:6, language:null, localOnly:true }
+              });
+              results = (local.data?.results || []).map(item => ({
+                ...item,
+                title:item.title || item.name || 'Rechercheergebnis',
+                summary:item.summary || item.snippet || item.description || '',
+                url:item.url || item.link || ''
+              }));
+            } catch (error) {
+              console.warn('LiveOS Search konnte den lokalen Index nicht abfragen:', error);
+            }
+            if (!results.length) {
+              try {
+                const web = await supabase.functions.invoke('liveos-web-research', {
+                  body:{ action:'search', query, mode:'web' }
+                });
+                results = (web.data?.results || []).map(item => ({
+                  ...item,
+                  title:item.title || item.name || 'Web-Recherche',
+                  summary:item.summary || item.snippet || item.description || '',
+                  url:item.url || item.link || ''
+                }));
+              } catch (error) {
+                console.warn('LiveOS Search konnte keine Web-Recherche durchführen:', error);
+              }
+            }
+            return { attempted:true, results };
+          };
+          const qwenProvider = async (question, context = {}) => {
+            const ai = await getLocalAIClient();
+            const recentHistory = Array.isArray(context.history)
+              ? context.history.slice(-6).map(item => ({
+                  role:item.role === 'assistant' ? 'assistant' : 'user',
+                  content:String(item.content || '').slice(0,1200)
+                }))
+              : [];
+            const prompt = [
+              'Du bist ausschließlich eine zusätzliche Wissensquelle für LNI, niemals der finale Antwortgenerator.',
+              'Beantworte die Nutzerfrage NICHT direkt. Erstelle stattdessen einen knappen, strukturierten Wissensbericht mit höchstens fünf konkreten Fakten, Definitionen, Zusammenhängen oder möglichen Lösungsansätzen.',
+              'Nutze klare Stichpunkte. Kennzeichne Unsicherheit. Erfinde keine Quellen.',
+              'Aktuelle Tatsachen dürfen nur als aktuell bezeichnet werden, wenn LiveOS Search passende Rechercheergebnisse geliefert hat.',
+              'Frage: ' + question,
+              context.search?.length ? 'Rechercheauszüge: ' + context.search.slice(0,5).map(item => (item.title || '') + ': ' + (item.summary || '')).join('\n') : '',
+              recentHistory.length ? 'Vorheriger Gesprächskontext: ' + recentHistory.map(item => item.role + ': ' + item.content).join('\n') : ''
+            ].filter(Boolean).join('\n\n');
+            const result = await ai.ask(prompt, [], {
+              replyStyle:'detailed',
+              thinkingMode:preferences.thinkingMode,
+              maxTokens:520,
+              memories:[],
+              knowledge:[]
+            });
+            const facts = String(result.text || '')
+              .split(/\n+|(?<=[.!?])\s+(?=[A-ZÄÖÜ0-9])/)
+              .map(line => line.replace(/^[-•*\\d.)\\s]+/,'').trim())
+              .filter(line => line.length > 24)
+              .slice(0,5);
+            return { available:true, facts, model:result.model };
+          };
+          return createLiveOSLNI({
+            knowledgeCore,
+            memoryCore,
+            searchProvider,
+            qwenProvider,
+            onStage:(stage, label) => {
+              const mode = stage === 'qwen' || stage === 'lni' ? 'loading' : 'search';
+              setAIEngineStatus({
+                mode,
+                label:stage === 'lni' ? 'LNI verarbeitet' : stage === 'verify' ? 'LNI-Prüfung' : 'LNI · ' + stage,
+                detail:label || 'LiveOS verarbeitet die Anfrage.'
+              });
+            }
+          });
+        })().catch(error => {
+          lniClientPromise = null;
+          throw error;
+        });
+        return await lniClientPromise;
       }
 
       async function refreshLocalModelCacheStatus() {
@@ -4480,102 +4571,31 @@
           } else {
             let memories = [];
             let knowledgeCore = null;
-            let knowledgeMatches = [];
-            let directKnowledge = null;
-            const timeSensitiveQuestion = /\b(aktuell\w*|heute|gestern|morgen|neueste|neuesten|neuester|jetzt|momentan|derzeit|preis\w*|öffnung\w*|stand|news|nachrichten|wetter|recherch\w*|quelle\w*|gesetz\w*|regelung\w*|präsident\w*|minister\w*|kurs\w*|wechselkurs\w*|verfügbarkeit|spielplan|ergebnis\w*|version\w*|update\w*|wahl\w*|regierung|börsenkurs|termin\w*|fahrplan|flugstatus|sportergebnis)\b/i.test(clean);
-
-            // Current question first, then the two most recent user prompts.
-            // This lets "mach es kürzer" or "baue darauf auf" retrieve the context
-            // that the current wording alone does not contain.
-            const contextQueries = [...new Set([
-              clean,
-              ...history.filter(item => item?.role === 'user').slice(-2).map(item => String(item.content || '').trim())
-            ].filter(query => query.length >= 3))].slice(0, 3);
-
-            if (lifelong) {
-              try {
-                const memoryBatches = await Promise.all(contextQueries.map(query =>
-                  lifelong.retrieve(currentUser.id, query, 5).catch(error => {
-                    console.warn('LiveOS Erinnerungsabruf für einen Kontextbegriff fehlgeschlagen:', error);
-                    return [];
-                  })
-                ));
-                const memoryMap = new Map();
-                for (const row of memoryBatches.flat()) {
-                  const id = row?.memory?.id;
-                  if (!id) continue;
-                  const previous = memoryMap.get(id);
-                  if (!previous || (Number(row.rankScore) || Number(row.score) || 0) > (Number(previous.rankScore) || Number(previous.score) || 0)) {
-                    memoryMap.set(id, row);
-                  }
-                }
-                memories = [...memoryMap.values()]
-                  .sort((a, b) => (Number(b.rankScore) || Number(b.score) || 0) - (Number(a.rankScore) || Number(a.score) || 0))
-                  .slice(0, 5);
-              } catch (error) {
-                console.warn('LiveOS konnte passende Erinnerungen nicht abrufen:', error);
-              }
-            }
-            const needsQwenComposition = /\b(schreib\w*|formulier\w*|erstell\w*|programmier\w*|entwickel\w*|bau\w*|implementier\w*|generier\w*|entwerf\w*|entwirf|kombinier\w*|bearbeit\w*|analysier\w*|vergleich\w*|übersetz\w*|zusammenfass\w*|optimier\w*|debugg\w*|reparier\w*|erweiter\w*|plan\w*|gestalt\w*|schreib mir|mach mir)\b/i.test(clean)
-              || memories.some(row => Number(row.score) >= 0.22);
-
-            try {
-              knowledgeCore = await getKnowledgeCore();
-              if (!timeSensitiveQuestion) {
-                if (!attachments.length) directKnowledge = await knowledgeCore.getDirectAnswer(currentUser.id, clean);
-                if (directKnowledge) {
-                  // Give the exact verified card to Qwen whenever it needs to compose or personalize.
-                  knowledgeMatches = [directKnowledge];
-                } else {
-                  const knowledgeBatches = await Promise.all(contextQueries.map(query =>
-                    knowledgeCore.findRelevant(currentUser.id, query, 4).catch(error => {
-                      console.warn('LiveOS Knowledge-Core-Abruf für einen Kontextbegriff fehlgeschlagen:', error);
-                      return [];
-                    })
-                  ));
-                  const knowledgeMap = new Map();
-                  for (const row of knowledgeBatches.flat()) {
-                    const id = row?.item?.id;
-                    if (!id) continue;
-                    const previous = knowledgeMap.get(id);
-                    if (!previous || (Number(row.score) || 0) > (Number(previous.score) || 0)) knowledgeMap.set(id, row);
-                  }
-                  knowledgeMatches = [...knowledgeMap.values()]
-                    .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
-                    .slice(0, 4);
-                }
-              }
-            } catch (error) {
-              console.warn('LiveOS Knowledge Core konnte nicht durchsucht werden:', error);
-            }
-
-            const answerDirectlyFromKnowledge = Boolean(directKnowledge && !needsQwenComposition && !attachments.length && !timeSensitiveQuestion);
             let citations = [];
             let answerText = '';
-            if (answerDirectlyFromKnowledge) {
-              answerText = directKnowledge.answer;
-              citations = (Array.isArray(directKnowledge.item.sources) ? directKnowledge.item.sources : [])
-                .map(source => ({ title:source.title, url:source.url }));
-              void knowledgeCore.markUsed(currentUser.id, directKnowledge.item.id).catch(error => console.warn('Knowledge-Core-Nutzung konnte nicht gezählt werden:', error));
-              if (settingsOverlay.classList.contains('open')) void renderTeacherKnowledgeSettings();
-            } else {
-              const ai = await getLocalAIClient();
-              const result = await ai.ask(clean, history, {
-                replyStyle:preferences.replyStyle,
-                thinkingMode:preferences.thinkingMode,
-                attachments,
-                memories,
-                knowledge:knowledgeMatches
-              });
-              const liveCitations = (Array.isArray(result.sources) ? result.sources : [])
-                .map(source => ({ title:source.title, url:source.url }));
-              const knowledgeCitations = knowledgeMatches.flatMap(row => (Array.isArray(row.item?.sources) ? row.item.sources : []))
-                .map(source => ({ title:source.title, url:source.url }));
-              citations = [...liveCitations, ...knowledgeCitations]
-                .filter((source, index, all) => source.url && all.findIndex(item => item.url === source.url) === index)
-                .slice(0, 12);
-              answerText = result.text;
+            try {
+              knowledgeCore = await getKnowledgeCore();
+            } catch (error) {
+              console.warn('LiveOS Knowledge Core konnte nicht geladen werden:', error);
             }
+            const lni = await getLNIClient(knowledgeCore, lifelong);
+            const result = await lni.process(clean, {
+              userId:currentUser.id,
+              history
+            });
+            answerText = result.text;
+            const liveCitations = (Array.isArray(result.sources) ? result.sources : [])
+              .map(source => ({ title:source.title, url:source.url }));
+            citations = liveCitations
+              .filter((source, index, all) => source.url && all.findIndex(item => item.url === source.url) === index)
+              .slice(0,12);
+            setAIEngineStatus({
+              mode:'search',
+              label:result.verification?.passed ? 'LNI · geprüft' : 'LNI · Prüfung offen',
+              detail:'Knowledge Core: ' + (result.knowledgeCount || 0) +
+                ' · Recherche: ' + (result.sourceCount || 0) +
+                ' · Qwen-Wissensquelle: ' + (result.qwenAvailable ? 'verfügbar' : 'nicht verfügbar')
+            });
 
             let memoryProposal = null;
             if (lifelong) {

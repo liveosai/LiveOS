@@ -75,3 +75,13 @@ Das unveränderte LiveOS-Gehirn-SVG liegt in `assets/liveos-icon.svg`.
 
 ## Notfallkopie
 Die vorherige Alltagsassistent-Version bleibt als `index-alltagsassistent-backup.html` erhalten.
+
+
+## LNI v1 – Architektur-Prototyp
+- Testoberfläche: [lni-v1.html](./lni-v1.html) (nach Veröffentlichung über `https://liveosai.github.io/LiveOS/lni-v1.html`).
+- Orchestrierung: `assets/liveos-lni-core.js`. LiveOS-Code bereitet die Anfrage vor und ruft getrennte Wissensquellen ab.
+- Wissensquellen: lokaler Knowledge Core, lokales LIFELONG-Gedächtnis, LiveOS Search/Web Research und Qwen.
+- Qwen wird im LNI-Prototyp ausschließlich als zusätzliche Wissensquelle für strukturierte Hinweise aufgerufen. Die sichtbare Antwort wird anschließend von der regelbasierten LNI-Antwortlogik erstellt.
+- Ein separater regelbasierter Verifier prüft Mindestqualität und vorhandene Belege. Neue Recherche-Erkenntnisse werden nur nach bestandener Prüfung und mit echten Quellen-URLs als Knowledge-Core-Kandidat gespeichert.
+- **Prototyp-Grenze:** LNI v1 besitzt noch kein eigenes trainiertes Sprachmodell. Antwortformulierung und Verifier sind regelbasiert; die Prüfung ist noch keine unabhängige semantische Faktenprüfung. Qwen benötigt weiterhin lokale WebGPU-Inferenz. Knowledge Core und persönliches Gedächtnis liegen lokal im jeweiligen Browser.
+- Die neue Testoberfläche ist zunächst separat, damit der bestehende Chat nicht durch einen unvollständigen LNI-Umbau beeinträchtigt wird.

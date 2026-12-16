@@ -51,7 +51,7 @@ export function createLiveOSLNI({knowledgeCore,memoryCore,searchProvider,qwenPro
   if(searchProvider){try{search=await searchProvider(q); }catch(e){search={attempted:true,results:[],error:clean(e.message,300)};}}
   onStage("qwen","Qwen wird – sofern verfügbar – nur als zusätzliche Wissensquelle befragt.");
   let qwen=null;
-  if(qwenProvider){try{qwen=await qwenProvider(q,{knowledge,memory,search:search.results||[]});}catch(e){qwen={available:false,error:clean(e.message,300),facts:[]};}}
+  if(qwenProvider){try{qwen=await qwenProvider(q,{knowledge,memory,search:search.results||[],history});}catch(e){qwen={available:false,error:clean(e.message,300),facts:[]};}}
   onStage("lni","LNI kombiniert die Quellen und formuliert die Antwort.");
   let answer=fallbackAnswer(q,search.results||[],memory||[],knowledge||[],qwen);
   onStage("verify","Der separate Verifier prüft Quellenbezug und Antwortqualität.");

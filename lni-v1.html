@@ -18,7 +18,7 @@ import {createLiveOSLifelongCore} from "./assets/liveos-lifelong-core.js";
 import {createLiveOSLNI} from "./assets/liveos-lni-core.js";
 const $=s=>document.querySelector(s),messages=$("#messages"),input=$("#input"),send=$("#send");
 const SUPABASE_URL="https://hwopliqwicmzpeuvzvlk.supabase.co",SUPABASE_KEY="sb_publishable_6K8t-SMi_1j7ZwMqzr3MNw_HB3K55eY";
-let supabase=null,userId="lni-local-guest",ai=null;
+let supabase=null,userId="lni-local-guest",ai=null,lni=null,initPromise=null;
 function status(t){$("#status").textContent=t}
 function stage(name,label){status(label);document.querySelectorAll(".stage").forEach(el=>{const order=["preparing","sources","qwen","lni","verify","complete"];el.classList.toggle("done",order.indexOf(el.dataset.stage)<order.indexOf(name));el.classList.toggle("active",el.dataset.stage===name)})}
 function bubble(text,who,meta=""){const el=document.createElement("div");el.className="bubble "+who;el.textContent=text;if(meta){const m=document.createElement("div");m.className="meta";m.textContent=meta;el.append(m)}messages.append(el);messages.scrollTop=messages.scrollHeight;return el}
@@ -43,26 +43,37 @@ async function init(){
   const facts=result.text.split(/\n+/).map(x=>x.replace(/^[-•*\d.)\s]+/,"").trim()).filter(x=>x.length>25).slice(0,5);
   return {available:true,facts,model:result.model};
  };
- const lni=createLiveOSLNI({knowledgeCore,memoryCore,searchProvider,qwenProvider,onStage:stage});
+ lni=createLiveOSLNI({knowledgeCore,memoryCore,searchProvider,qwenProvider,onStage:stage});
  window.liveosDebug={lni,knowledgeCore,memoryCore};
  status("Bereit · lokale Wissensquellen");
  $("#notice").textContent="LNI v1 ist aktiv. Qwen wird nur für einen strukturierten Wissensbericht aufgerufen; die sichtbare Antwort erstellt LNI. Langzeitgedächtnis und Knowledge Core sind lokal und browsergebunden.";
- $("#form").addEventListener("submit",async e=>{
-  e.preventDefault();const q=input.value.trim();if(!q)return;
-  $("#welcome")?.remove();bubble(q,"user");input.value="";send.disabled=true;
-  const wait=bubble("LNI verarbeitet die Anfrage …","assistant");
-  try{
-   const result=await lni.process(q,{userId});
-   wait.textContent=result.text;
-   const meta=(result.verification.passed?"Verifier bestanden":"Verifier nicht bestanden")+" · "+result.sourceCount+" Recherchequellen · "+result.knowledgeCount+" Knowledge-Core-Treffer · "+result.memoryCount+" Gedächtnistreffer"+(result.learning.saved?" · Wissen gespeichert":"");
-   const m=document.createElement("div");m.className="meta";m.textContent=meta;wait.append(m);
-   $("#kc").textContent=result.knowledgeCount;$("#mem").textContent=result.memoryCount;$("#src").textContent=result.sourceCount;$("#verify").textContent=result.verification.passed?"Bestanden":"Nicht bestanden";$("#learn").textContent=result.learning.saved?"Gespeichert":"Nicht gespeichert";
-   $("#sources").replaceChildren();result.sources.slice(0,5).forEach(s=>{if(!s.url)return;const a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.title||s.url;const row=document.createElement("div");row.append(a);$("#sources").append(row)});
-   stage("complete",result.learning.saved?"Antwort geprüft · Wissen gespeichert":"Antwort geprüft");
-  }catch(err){wait.textContent="LNI konnte die Anfrage nicht vollständig verarbeiten: "+(err.message||err);status("Verarbeitung fehlgeschlagen")}
-  finally{send.disabled=false;input.focus()}
- });
+;
  }catch(e){status("Startfehler");bubble("LNI konnte nicht gestartet werden: "+e.message,"assistant")}
 }
-init();
+document.addEventListener("DOMContentLoaded",()=>{});
+$("#form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const q=input.value.trim();if(!q||send.disabled)return;
+ $("#welcome")?.remove();
+ bubble(q,"user");input.value="";send.disabled=true;
+ const wait=bubble("LiveOS bereitet LNI vor …","assistant");
+ try{
+  if(!lni){
+   status("System wird initialisiert …");
+   await initPromise;
+  }
+  if(!lni)throw new Error("LNI konnte nicht initialisiert werden. Bitte Seite neu laden.");
+  wait.textContent="LNI verarbeitet die Anfrage …";
+  const result=await lni.process(q,{userId});
+  wait.textContent=result.text;
+  const meta=(result.verification.passed?"Verifier bestanden":"Verifier nicht bestanden")+" · "+result.sourceCount+" Recherchequellen · "+result.knowledgeCount+" Knowledge-Core-Treffer · "+result.memoryCount+" Gedächtnistreffer"+(result.learning.saved?" · Wissen gespeichert":"");
+  const m=document.createElement("div");m.className="meta";m.textContent=meta;wait.append(m);
+  $("#kc").textContent=result.knowledgeCount;$("#mem").textContent=result.memoryCount;$("#src").textContent=result.sourceCount;$("#verify").textContent=result.verification.passed?"Bestanden":"Nicht bestanden";$("#learn").textContent=result.learning.saved?"Gespeichert":"Nicht gespeichert";
+  $("#sources").replaceChildren();result.sources.slice(0,5).forEach(s=>{if(!s.url)return;const a=document.createElement("a");a.href=s.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent=s.title||s.url;const row=document.createElement("div");row.append(a);$("#sources").append(row)});
+  stage("complete",result.learning.saved?"Antwort geprüft · Wissen gespeichert":"Antwort geprüft");
+ }catch(err){wait.textContent="LNI konnte die Anfrage nicht vollständig verarbeiten: "+(err.message||err);status("Verarbeitung fehlgeschlagen")}
+ finally{send.disabled=false;input.focus()}
+});
+
+initPromise=init();
 </script></body></html>

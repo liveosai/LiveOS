@@ -56,7 +56,9 @@ export function createLiveOSLNI({knowledgeCore,memoryCore,searchProvider,qwenPro
   let answer=fallbackAnswer(q,search.results||[],memory||[],knowledge||[],qwen);
   onStage("verify","Der separate Verifier prüft Quellenbezug und Antwortqualität.");
   const verification=verify({question:q,answer,sources:search.results||[],knowledge:knowledge||[],memory:memory||[],qwen});
-  if(!verification.passed)answer="Ich kann diese Antwort noch nicht zuverlässig freigeben. "+verification.reason;
+  if(!verification.passed && verification.reason!=="Es liegen keine verwertbaren Belege vor.")answer="Ich kann diese Antwort noch nicht zuverlässig freigeben. "+verification.reason;
+  // Bei fehlenden Quellen bleibt die ehrliche Diagnose aus fallbackAnswer sichtbar.
+  // Sie wird ausdrücklich NICHT als geprüfte Fachantwort markiert.
   let learning={saved:false,reason:"Keine ausreichend belegte neue Wissenseinheit."};
   if(verification.passed && knowledgeCore?.saveVerified && (search.results||[]).length){
    const evidence=(search.results||[]).filter(s=>/^https?:\/\//i.test(s.url||"")).slice(0,5);

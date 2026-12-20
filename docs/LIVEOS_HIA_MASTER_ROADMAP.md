@@ -39,7 +39,7 @@ Die Nutzung normaler Suchmaschinen und öffentlicher Webseiten als Informationsq
 | Neural Transformer 1.3 | Forschungsstand vorhanden | Drei Seeds und sechs Varianten ausgewertet; kleiner Prototyp, noch kein leistungsfähiger Chatbot |
 | LiveOS Search Core 0.1 | Implementiert auf Feature-Branch | Einheitliche Index-/Web-Suche-Schnittstelle; verwendet keine KI-Antworterzeugung |
 | Central Intelligence Controller 0.1 | Implementiert auf Feature-Branch | Regelbasierte Anfrageanalyse, Gedächtnis-/Wissensabruf, Suchentscheidung und Adapter-Schnittstellen |
-| Eigener Neural-Inference-Adapter | Noch offen | Der Trainingsprototyp ist noch nicht mit einer produktiven Inferenz-Laufzeit verbunden |
+| Eigener Neural-Inference-Adapter | Runtime 0.1 implementiert | CPU-JavaScript-Runtime für den vollständigen 1.2/1.3-Export angelegt; Validierung mit den tatsächlich trainierten Gewichten steht noch aus |
 | Eigene Spezialisten | In Arbeit / getrennte Module | Müssen einzeln über definierte Schnittstellen angeschlossen und geprüft werden |
 | Produktionsintegration | Noch offen | Neue Komponenten zunächst separat testen; Legacy-Chat nicht ungeprüft ersetzen |
 
@@ -52,8 +52,9 @@ Die Nutzung normaler Suchmaschinen und öffentlicher Webseiten als Informationsq
 
 ### Phase B – Eigenes Sprachmodell zur Inferenz bringen
 - Den tatsächlich trainierten LIVEOS-Checkpoint inklusive Tokenizer und Modellkonfiguration exportieren.
-- Eigenen Runtime-Adapter für genau diese Architektur entwickeln.
-- Tokenisierung, Logits, Sampling, EOS, Kontextgrenzen und reproduzierbare Testprompts prüfen.
+- Den neuen Runtime-Adapter mit genau diesem Export laden und gegen die Vorhersagen des Trainingsprogramms prüfen.
+- Tokenisierung, Logits, Sampling, EOS, Kontextgrenzen und reproduzierbare Testprompts vergleichen.
+- Danach die Runtime als languageModel-Adapter an den Central Intelligence Controller anschließen.
 - Der Adapter meldet Modellversion und Hardware-Runtime.
 - Keine fremde Modellbasis oder KI als Ersatz einsetzen.
 
@@ -81,4 +82,4 @@ Das Modell kann weiterentwickelt und trainiert werden. Ein Trainingsbericht alle
 
 ## 7. Nächster konkreter Schritt
 
-Der Central Intelligence Controller 0.1 ist als isolierter Prototyp angelegt. Als Nächstes wird der Exportpfad des eigenen Neural Transformers geprüft und daraus ein eigenständiger LIVEOS-Inferenzadapter geplant. Erst wenn der eigene Modellanschluss funktioniert, kann die vollständige HIA-Antwortkette natürliche Antworten ausschließlich mit dem eigenen LIVEOS-Sprachmodell erzeugen.
+Der Central Intelligence Controller 0.1 und der eigene Neural Transformer Runtime 0.1 sind als isolierte Prototypen angelegt. Als Nächstes wird der vollständige JSON-Export aus Abschnitt 6 der Trainingsdatei mit der Runtime geladen und gegen reale Modellgewichte getestet. Danach verbinden wir die Runtime mit dem Controller. Erst dann kann die HIA-Antwortkette Antworten ausschließlich mit dem eigenen LIVEOS-Sprachmodell erzeugen.

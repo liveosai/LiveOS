@@ -76,7 +76,7 @@ const result = await hia.process('Was ist heute neu in der KI-Forschung?', {
 
 ## Boundaries and next work
 
-- Version 0.1 does not yet connect the experimental Neural Transformer 1.3 training artifact to an inference runtime. That adapter must be built and tested separately before natural-language generation can run through this controller.
+- The own Neural Transformer Runtime 0.1 now implements the browser-side CPU inference path for the full Transformer 1.2/1.3 JSON export and exposes the required liveos-neural adapter interface. It has only been tested with synthetic weights so far; it must still be validated with the user's real trained export before it is attached to the controller.
 - The controller does not automatically save answers as memories or turn them into training data. Memory writes and learning-data approval need explicit, separate policies.
 - The current web search adapter is the existing LiveOS public web-research Edge Function. It currently uses DuckDuckGo HTML results and reads selected public pages; no Google AI Overview integration is implemented here.
 - Search result recency and source trust are not yet fully calibrated. A matching lexical score is not a factual confidence value.

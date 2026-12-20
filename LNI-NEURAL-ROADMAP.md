@@ -1,3 +1,13 @@
+> **HISTORISCHER PLANUNGSSTAND – NICHT MEHR VERBINDLICH**
+>
+> Diese ältere Roadmap enthält überholte Modellstrategie-Entscheidungen (unter anderem ein offenes Fremd-Basismodell und Qwen als optionale Wissensquelle). Sie ist nur noch zur historischen Nachvollziehbarkeit vorhanden.
+>
+> Die aktuelle, verbindliche Architektur ist **LIVEOS HIA mit eigenem, von LIVEOS entwickeltem und trainiertem Sprachmodell**. Es werden keine fremden KI-Sprachmodelle als Antwortgenerator, Ersatzmodell oder zusätzliche Denk-/Wissens-KI eingesetzt.
+>
+> Maßgeblich ist jetzt: [docs/LIVEOS_HIA_MASTER_ROADMAP.md](./docs/LIVEOS_HIA_MASTER_ROADMAP.md).
+
+---
+
 # LNI Neural Core – Architektur- und Entwicklungsfahrplan
 
 Status: Architekturentscheidung beschlossen; Umsetzung noch nicht begonnen.

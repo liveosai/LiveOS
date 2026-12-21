@@ -11,9 +11,9 @@ It does not use a third-party language model, remote AI API, model server, WebLL
 
 ## Expected export
 
-Use the full file exported by the 1.3 or 1.4 training page:
+Use the full JSON file exported by the 1.4 training page:
 
-- File name: LiveOS_NeuralTransformer_1_3.json
+- Suggested file name: LiveOS_NeuralTransformer_1_4.json
 - Type: byte-level-bpe-decoder-transformer-preln
 - Version: 14 (the same architecture remains compatible with versions 12 and 13)
 - Config: vocab 354, context 192, dimension 32, feed-forward 64, one head, one layer, Pre-LayerNorm
@@ -50,6 +50,15 @@ The runtime exposes the kind marker liveos-neural and the generate() shape expec
 
 The runtime creates QAT inference views once when a variant is selected, rather than recalculating the quantization on every generated token.
 
+## Prompt format
+
+The 1.4 training documents use the structured format:
+
+    Frage: ...
+    Antwort: ...
+
+The default runtime prompt now emits the same single-newline delimiter. Prompt normalization preserves line breaks rather than flattening every whitespace sequence into a space. Context blocks are separated from the final question with a blank line. This fixes a formatting mismatch in the initial runtime draft; it does not, by itself, make the current small model a reliable answer generator.
+
 ## Safety and output behavior
 
 - Import validation checks export type/version, architecture dimensions, all expected parameter lengths, finite values and BPE merge dependencies.
@@ -60,24 +69,27 @@ The runtime creates QAT inference views once when a variant is selected, rather 
 
 ## Current limitations
 
-1. The 1.3 export has been structurally inspected and the model's numerical last-token path has been compared with the training reference. The exact browser module still needs an end-to-end import test with this export.
+1. The 1.4 export has been structurally inspected and tested with the training-reference inference path. The exact browser module still needs an end-to-end import test in the user's browser.
 2. It currently uses JavaScript CPU inference. No WebGPU, WebAssembly SIMD or streaming token callback is implemented.
-3. The 1.3 model was trained as a next-token language-model prototype, not an instruction-tuned assistant. Structured HIA prompts may not be followed reliably.
+3. The 1.4 model was trained with a next-token objective and a small set of structured Q&A documents. It is not yet a reliably instruction-tuned assistant.
 4. Context memory, knowledge and search excerpts can exceed the model's 192-token context. Version 0.1 has basic head/tail prompt truncation and includes recent dialogue, but not semantic evidence selection or source-aware compression.
 5. The 37,570-parameter architecture is a small prototype, not a powerful general chatbot.
 
-## Validation with the uploaded 1.3 export
+## Validation with the uploaded 1.4 export
 
-The uploaded full JSON export was inspected independently:
+The uploaded full JSON export was independently inspected and exercised:
 
-- Export type/version/config match the expected 1.3 format.
+- Export name, type, version 14, and architecture match the runtime's supported format.
 - All six variants contain all 16 expected parameter arrays, with 37,570 finite values each.
 - The 96 BPE merges rebuild successfully, and UTF-8 round-trip for German umlauts, punctuation and an emoji passed.
-- A numerical parity harness compared the training page's exact full-sequence forward pass with the runtime's last-token inference calculation over four prompts and all six variants (24 comparisons). Maximum absolute logit difference was approximately 4.77e-7.
-- A real-weight generation smoke test produced short, mostly incoherent fragments and sometimes stopped immediately with EOS. This is a model-quality limitation, not evidence of a tensor-shape problem.
+- A numerical parity harness compared the training page's exact full-sequence forward pass with an independent last-token inference calculation across four prompts and all six variants (24 comparisons). Maximum absolute logit difference was approximately 9.54e-7.
+- Real-weight generation tests used the trained FP32 and QAT checkpoints with the Q&A prompt format. Outputs were mostly incoherent fragments and often ended early with EOS. Greedy decoding was also incoherent, so sampling temperature alone does not explain the weak output.
+- FP32 had the lowest test loss (4.1809); Staged-QAT was the strongest quantized variant (4.2991). The quantized variants remain behind FP32 on this export.
 
-The parity harness used the exact 1.3 training forward implementation as reference and an independent implementation of the runtime's last-token calculation. The browser runtime itself still needs an end-to-end import test in the user's browser. A reusable Node smoke-test script is provided:
+This is evidence that the tensors, tokenizer and tested forward calculation are structurally consistent, not evidence that the model answers questions well. The browser runtime itself has not yet been launched against this export in Safari. A reusable Node smoke-test script is provided:
 
-    node tests/liveos-neural-runtime-real-export.test.mjs /path/to/LiveOS_NeuralTransformer_1_3.json
+    node tests/liveos-neural-runtime-real-export.test.mjs /path/to/LiveOS_NeuralTransformer_1_4.json
 
-The test checks actual export import, variant selection, BPE round-trip and generation execution. It does not grade answer quality or factual correctness.
+The test checks actual export import, variant selection, BPE round-trip and generation execution. It does not grade answer quality or factual correctness. Prompt formatting regression coverage is in:
+
+    node tests/liveos-neural-runtime-prompt.test.mjs

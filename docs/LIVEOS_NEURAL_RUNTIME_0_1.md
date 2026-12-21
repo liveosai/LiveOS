@@ -57,7 +57,7 @@ The 1.4 training documents use the structured format:
     Frage: ...
     Antwort: ...
 
-The default runtime prompt now emits the same single-newline delimiter. Prompt normalization preserves line breaks rather than flattening every whitespace sequence into a space. Context blocks are separated from the final question with a blank line. This fixes a formatting mismatch in the initial runtime draft; it does not, by itself, make the current small model a reliable answer generator.
+The default runtime prompt now emits the same single-newline delimiter and trailing answer-space as the training documents (`Frage: ...\\nAntwort: `). Prompt normalization preserves line breaks rather than flattening every whitespace sequence into a space. Context blocks are separated from the final question with a blank line. This fixes a formatting mismatch in the initial runtime draft; it does not, by itself, make the current small model a reliable answer generator.
 
 ## Safety and output behavior
 

@@ -39,7 +39,7 @@ Die Nutzung normaler Suchmaschinen und öffentlicher Webseiten als Informationsq
 | Neural Transformer 1.3 | Forschungsstand vorhanden | Drei Seeds und sechs Varianten ausgewertet; kleiner Prototyp, noch kein leistungsfähiger Chatbot |
 | LiveOS Search Core 0.1 | Implementiert auf Feature-Branch | Einheitliche Index-/Web-Suche-Schnittstelle; verwendet keine KI-Antworterzeugung |
 | Central Intelligence Controller 0.1 | Implementiert auf Feature-Branch | Regelbasierte Anfrageanalyse, Gedächtnis-/Wissensabruf, Suchentscheidung und Adapter-Schnittstellen |
-| Eigener Neural-Inference-Adapter | Runtime 0.1 implementiert | CPU-JavaScript-Runtime für den vollständigen 1.2/1.3-Export angelegt; Validierung mit den tatsächlich trainierten Gewichten steht noch aus |
+| Eigener Neural-Inference-Adapter | Runtime 0.1 implementiert; numerisch gegengeprüft | 1.3-Export strukturell vollständig; 24 Logit-Paritätsvergleiche mit maximal ca. 4,77e-7 Abweichung; Browser-End-to-End-Test und Qualitätsverbesserung stehen noch aus |
 | Eigene Spezialisten | In Arbeit / getrennte Module | Müssen einzeln über definierte Schnittstellen angeschlossen und geprüft werden |
 | Produktionsintegration | Noch offen | Neue Komponenten zunächst separat testen; Legacy-Chat nicht ungeprüft ersetzen |
 
@@ -51,10 +51,11 @@ Die Nutzung normaler Suchmaschinen und öffentlicher Webseiten als Informationsq
 - Keine Änderung am produktiven Chat, bis Integrations- und Regressionstests bestehen.
 
 ### Phase B – Eigenes Sprachmodell zur Inferenz bringen
-- Den tatsächlich trainierten LIVEOS-Checkpoint inklusive Tokenizer und Modellkonfiguration exportieren.
-- Den neuen Runtime-Adapter mit genau diesem Export laden und gegen die Vorhersagen des Trainingsprogramms prüfen.
-- Tokenisierung, Logits, Sampling, EOS, Kontextgrenzen und reproduzierbare Testprompts vergleichen.
-- Danach die Runtime als languageModel-Adapter an den Central Intelligence Controller anschließen.
+- Den tatsächlich trainierten LIVEOS-Checkpoint inklusive Tokenizer und Modellkonfiguration exportieren. **Erledigt für Version 1.3.**
+- Den Runtime-Rechenweg gegen den Trainings-Forward-Pass vergleichen. **Referenz-Parität für 24 Prompt-/Varianten-Kombinationen erreicht (max. Logit-Abweichung ca. 4,77e-7).**
+- Den tatsächlichen Runtime-Import im Browser mit dem Originalexport end-to-end ausführen.
+- Modellqualität separat verbessern: Der 1.3-Checkpoint generiert bei ersten Smoke-Tests noch überwiegend unverständliche Fragmente oder beendet manche Antworten sofort mit EOS.
+- Erst nach nachweisbarer Qualitätsverbesserung die Runtime als languageModel-Adapter an den Central Intelligence Controller anschließen.
 - Der Adapter meldet Modellversion und Hardware-Runtime.
 - Keine fremde Modellbasis oder KI als Ersatz einsetzen.
 
@@ -82,4 +83,4 @@ Das Modell kann weiterentwickelt und trainiert werden. Ein Trainingsbericht alle
 
 ## 7. Nächster konkreter Schritt
 
-Der Central Intelligence Controller 0.1 und der eigene Neural Transformer Runtime 0.1 sind als isolierte Prototypen angelegt. Als Nächstes wird der vollständige JSON-Export aus Abschnitt 6 der Trainingsdatei mit der Runtime geladen und gegen reale Modellgewichte getestet. Danach verbinden wir die Runtime mit dem Controller. Erst dann kann die HIA-Antwortkette Antworten ausschließlich mit dem eigenen LIVEOS-Sprachmodell erzeugen.
+Der Central Intelligence Controller 0.1 und der eigene Neural Transformer Runtime 0.1 sind als isolierte Prototypen angelegt. Der vollständige 1.3-JSON-Export ist strukturell geprüft; eine Referenz-Paritätsprüfung über alle sechs Varianten liegt vor. Als Nächstes folgt der Browser-End-to-End-Test der Runtime und die Verbesserung der Textgenerierungsqualität. Erst danach wird die Runtime an den Controller angeschlossen.

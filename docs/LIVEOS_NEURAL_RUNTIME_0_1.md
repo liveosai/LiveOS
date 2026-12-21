@@ -66,6 +66,18 @@ The runtime creates QAT inference views once when a variant is selected, rather 
 4. Context memory, knowledge and search excerpts can exceed the model's useful 192-token context. Prompt selection/compression remains a separate controller task.
 5. The 37,570-parameter architecture is a small prototype, not a powerful general chatbot.
 
-## Local validation
+## Validation with the uploaded 1.3 export
 
-The no-dependency Node test validates model-export schema, exact 37,570-parameter layout, six variants, BPE UTF-8 round-trip, FP32/QAT inference paths, deterministic output and rejection of an incompatible external-model export. Tests use synthetic weights and do not establish quality or performance of the trained checkpoint.
+The uploaded full JSON export was inspected independently:
+
+- Export type/version/config match the expected 1.3 format.
+- All six variants contain all 16 expected parameter arrays, with 37,570 finite values each.
+- The 96 BPE merges rebuild successfully, and UTF-8 round-trip for German umlauts, punctuation and an emoji passed.
+- A numerical parity harness compared the training page's exact full-sequence forward pass with the runtime's last-token inference calculation over four prompts and all six variants (24 comparisons). Maximum absolute logit difference was approximately 4.77e-7.
+- A real-weight generation smoke test produced short, mostly incoherent fragments and sometimes stopped immediately with EOS. This is a model-quality limitation, not evidence of a tensor-shape problem.
+
+The parity harness used the exact 1.3 training forward implementation as reference and an independent implementation of the runtime's last-token calculation. The browser runtime itself still needs an end-to-end import test in the user's browser. A reusable Node smoke-test script is provided:
+
+    node tests/liveos-neural-runtime-real-export.test.mjs /path/to/LiveOS_NeuralTransformer_1_3.json
+
+The test checks actual export import, variant selection, BPE round-trip and generation execution. It does not grade answer quality or factual correctness.

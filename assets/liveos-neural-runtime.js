@@ -7,7 +7,7 @@
 
 const RUNTIME_VERSION = '0.1.0';
 const EXPORT_TYPE = 'byte-level-bpe-decoder-transformer-preln';
-const SUPPORTED_EXPORT_VERSIONS = new Set([12, 13]);
+const SUPPORTED_EXPORT_VERSIONS = new Set([12, 13, 14]);
 const D = 32;
 const H = 64;
 const CTX = 192;

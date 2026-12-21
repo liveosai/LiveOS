@@ -41,16 +41,15 @@ function clean(value, maxLength = 4000) {
 
 export function normalizeLiveOSPrompt(value, maxLength = 12000) {
   return String(value ?? '')
-    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, ' ')
-    .replace(/\\r\\n?/g, '\\n')
-    .split('\\n')
-    .map(line => line.replace(/[ \\t]+/g, ' ').trim())
-    .join('\\n')
-    .replace(/\\n{3,}/g, '\\n\\n')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map(line => line.replace(/[ \t]+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
     .trim()
     .slice(0, maxLength);
 }
-
 function expectedParameterSizes(vocab) {
   return {
     E: vocab * D,

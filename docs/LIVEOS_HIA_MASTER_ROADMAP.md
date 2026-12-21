@@ -37,6 +37,7 @@ Die Nutzung normaler Suchmaschinen und öffentlicher Webseiten als Informationsq
 | Baustein | Status | Einordnung |
 |---|---|---|
 | Neural Transformer 1.3 | Forschungsstand vorhanden | Drei Seeds und sechs Varianten ausgewertet; kleiner Prototyp, noch kein leistungsfähiger Chatbot |
+| Neural Transformer 1.4 | Trainingsprogramm erstellt; Lauf ausstehend | 124 eingebaute Frage-Antwort-Dokumente; gleiche Architektur wie 1.3; Standard 800 Updates je Variante; soll Antwortformat separat testen |
 | LiveOS Search Core 0.1 | Implementiert auf Feature-Branch | Einheitliche Index-/Web-Suche-Schnittstelle; verwendet keine KI-Antworterzeugung |
 | Central Intelligence Controller 0.1 | Implementiert auf Feature-Branch | Regelbasierte Anfrageanalyse, Gedächtnis-/Wissensabruf, Suchentscheidung und Adapter-Schnittstellen |
 | Eigener Neural-Inference-Adapter | Runtime 0.1 implementiert; numerisch gegengeprüft | 1.3-Export strukturell vollständig; 24 Logit-Paritätsvergleiche mit maximal ca. 4,77e-7 Abweichung; Browser-End-to-End-Test und Qualitätsverbesserung stehen noch aus |
@@ -77,10 +78,10 @@ Die Nutzung normaler Suchmaschinen und öffentlicher Webseiten als Informationsq
 
 ## 6. Wichtige Grenze des aktuellen Modells
 
-Der bisherige Neural Transformer 1.3 ist eine kleine Trainings-Baseline mit 37.570 Parametern, einem Transformer-Block und einem Attention-Kopf. Seine bisherigen Loss-/BPB-Werte sind Trainingsmetriken und kein Nachweis für allgemeine Chatfähigkeit. Ein Ausbau braucht echte Gewichts-Checkpoints, eine passende Inferenz-Laufzeit, mehr geeignete Trainingsdaten und skalierte Trainingsressourcen.
+Der Neural Transformer 1.3 ist eine kleine Trainings-Baseline mit 37.570 Parametern, einem Transformer-Block und einem Attention-Kopf. Der 1.4-Trainingslauf behält diese Architektur bei und ergänzt strukturierte Frage-Antwort-Beispiele, um das Antwortformat gezielter zu lernen. Seine bisherigen Loss-/BPB-Werte sind Trainingsmetriken und kein Nachweis für allgemeine Chatfähigkeit. Ein Ausbau braucht echte Gewichts-Checkpoints, eine passende Inferenz-Laufzeit, mehr geeignete Trainingsdaten und skalierte Trainingsressourcen.
 
 Das Modell kann weiterentwickelt und trainiert werden. Ein Trainingsbericht allein enthält jedoch nicht die Modellgewichte. Für das Weitertraining und die spätere Inferenz müssen tatsächliche Checkpoints und die dazugehörige Tokenizer-/Architekturkonfiguration gesichert werden.
 
 ## 7. Nächster konkreter Schritt
 
-Der Central Intelligence Controller 0.1 und der eigene Neural Transformer Runtime 0.1 sind als isolierte Prototypen angelegt. Der vollständige 1.3-JSON-Export ist strukturell geprüft; eine Referenz-Paritätsprüfung über alle sechs Varianten liegt vor. Als Nächstes folgt der Browser-End-to-End-Test der Runtime und die Verbesserung der Textgenerierungsqualität. Erst danach wird die Runtime an den Controller angeschlossen.
+Der Central Intelligence Controller 0.1 und der eigene Neural Transformer Runtime 0.1 sind als isolierte Prototypen angelegt. Der vollständige 1.3-JSON-Export ist strukturell geprüft; eine Referenz-Paritätsprüfung über alle sechs Varianten liegt vor. Der Runtime-Code unterstützt auch den architekturkompatiblen Export 1.4. Als Nächstes wird zuerst der 1.4-Trainingslauf anhand der Frage-Antwort-Daten ausgewertet; parallel folgt der Browser-End-to-End-Test der Runtime. Erst nach ausreichender Textgenerierungsqualität wird sie an den Controller angeschlossen.

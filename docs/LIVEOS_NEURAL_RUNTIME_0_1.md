@@ -1,7 +1,7 @@
 # LIVEOS Neural Transformer Runtime 0.1
 
 **Module:** assets/liveos-neural-runtime.js  
-**Status:** inference runtime prototype for the native Neural Transformer 1.2/1.3 export format.
+**Status:** inference runtime prototype for the native Neural Transformer 1.2/1.3/1.4 export format.
 
 ## Purpose
 
@@ -11,11 +11,11 @@ It does not use a third-party language model, remote AI API, model server, WebLL
 
 ## Expected export
 
-Use the full file exported by the 1.3 training page:
+Use the full file exported by the 1.3 or 1.4 training page:
 
 - File name: LiveOS_NeuralTransformer_1_3.json
 - Type: byte-level-bpe-decoder-transformer-preln
-- Version: 13
+- Version: 14 (the same architecture remains compatible with versions 12 and 13)
 - Config: vocab 354, context 192, dimension 32, feed-forward 64, one head, one layer, Pre-LayerNorm
 - Tokenizer: 96 byte-level-BPE merges
 - Weights: FP32 master weights for each exported variant

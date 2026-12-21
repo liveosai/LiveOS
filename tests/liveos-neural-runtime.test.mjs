@@ -42,9 +42,9 @@ for (const key of ['fp32', 'qat05', 'qat07', 'qat09', 'qatStaged', 'qatRamp']) {
 
 const merges = Array.from({ length: 96 }, (_, index) => [index, index]);
 const exportObject = {
-  name: 'LIVEOS Neural Transformer 1.3 test fixture',
+  name: 'LIVEOS Neural Transformer 1.4 test fixture',
   type: 'byte-level-bpe-decoder-transformer-preln',
-  version: 13,
+  version: 14,
   config: {
     vocab,
     context: 192,
@@ -67,6 +67,7 @@ const runtime = createLiveOSNeuralRuntime(exportObject, {
 });
 
 assert.equal(runtime.kind, 'liveos-neural');
+assert.equal(runtime.getModelInfo().exportVersion, 14);
 assert.equal(runtime.getModelInfo().parameterCount, 37570);
 assert.equal(runtime.getAvailableVariants().length, 6);
 
@@ -90,10 +91,10 @@ assert.equal(qatGenerated.text, ' ');
 
 let rejected = false;
 try {
-  createLiveOSNeuralRuntime({ type: 'third-party-model', version: 13 });
+  createLiveOSNeuralRuntime({ type: 'third-party-model', version: 14 });
 } catch {
   rejected = true;
 }
 assert.equal(rejected, true);
 
-console.log('PASS 6 checks: own runtime identity; 37,570 parameter shape; six variants; BPE UTF-8 round-trip; FP32/QAT inference paths; incompatible export rejection.');
+console.log('PASS 7 checks: own runtime identity; 37,570 parameter shape; six variants; BPE UTF-8 round-trip; FP32/QAT inference paths; incompatible export rejection.');

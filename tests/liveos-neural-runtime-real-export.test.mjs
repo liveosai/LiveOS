@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const exportPath = process.argv[2];
 if (!exportPath) {
-  console.error('Usage: node tests/liveos-neural-runtime-real-export.test.mjs <path-to-LiveOS_NeuralTransformer_1_3.json>');
+  console.error('Usage: node tests/liveos-neural-runtime-real-export.test.mjs <path-to-LiveOS_NeuralTransformer_1_4.json>');
   process.exit(2);
 }
 

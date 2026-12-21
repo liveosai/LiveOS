@@ -1,7 +1,7 @@
 /**
  * LIVEOS Neural Transformer Runtime 0.1
  *
- * Inference runtime for the native LIVEOS Neural Transformer 1.3 export.
+ * Inference runtime for native LIVEOS Neural Transformer 1.2/1.3/1.4 full exports.
  * No external language model, API, model host, or third-party AI dependency is used.
  */
 
@@ -35,6 +35,18 @@ function clean(value, maxLength = 4000) {
   return String(value ?? '')
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ')
     .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength);
+}
+
+export function normalizeLiveOSPrompt(value, maxLength = 12000) {
+  return String(value ?? '')
+    .replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\u007F]/g, ' ')
+    .replace(/\\r\\n?/g, '\\n')
+    .split('\\n')
+    .map(line => line.replace(/[ \\t]+/g, ' ').trim())
+    .join('\\n')
+    .replace(/\\n{3,}/g, '\\n\\n')
     .trim()
     .slice(0, maxLength);
 }
@@ -362,7 +374,7 @@ function sampleToken(logits, tokenizer, generatedBytes, temperature, topK, rando
   return selected[0].id;
 }
 
-function buildDefaultPrompt({ question, context, instructions }) {
+export function buildLiveOSDefaultPrompt({ question, context, instructions }) {
   const blocks = [];
   const rules = Array.isArray(instructions) ? instructions.slice(0, 5).map(item => clean(item, 180)).filter(Boolean) : [];
   const memories = Array.isArray(context?.memory) ? context.memory.slice(0, 2) : [];
@@ -378,14 +390,13 @@ function buildDefaultPrompt({ question, context, instructions }) {
   if (specialistParts.length) blocks.push('Spezialistenergebnisse: ' + specialistParts.join(' | '));
   const dialogue = history.map(item => `${item.role === 'assistant' ? 'LIVEOS' : 'Nutzer'}: ${clean(item.content, 180)}`).filter(Boolean);
   if (dialogue.length) blocks.push('Bisheriger Dialog: ' + dialogue.join(' | '));
-  blocks.push('Frage: ' + clean(question, 700));
-  blocks.push('Antwort:');
+  blocks.push('Frage: ' + clean(question, 700) + '\nAntwort:');
   return blocks.join('\n\n');
 }
 
 export function createLiveOSNeuralRuntime(modelExport, options = {}) {
   if (!modelExport || modelExport.type !== EXPORT_TYPE || !SUPPORTED_EXPORT_VERSIONS.has(Number(modelExport.version))) {
-    throw new Error('Kein kompatibler LIVEOS Neural Transformer 1.2/1.3 Export.');
+    throw new Error('Kein kompatibler LIVEOS Neural Transformer 1.2/1.3/1.4 Export.');
   }
   const config = modelExport.config || {};
   if (config.context !== CTX || config.dimension !== D || config.feedForward !== H || config.heads !== 1 || config.layers !== 1 || config.layerNorm !== 'pre-layernorm') {
@@ -408,7 +419,7 @@ export function createLiveOSNeuralRuntime(modelExport, options = {}) {
   let params = models[activeVariant];
   let weights = makeInferenceWeights(params, activeVariant);
   const createdAt = new Date().toISOString();
-  const promptBuilder = typeof options.promptBuilder === 'function' ? options.promptBuilder : buildDefaultPrompt;
+  const promptBuilder = typeof options.promptBuilder === 'function' ? options.promptBuilder : buildLiveOSDefaultPrompt;
   const defaultMaxNewTokens = Math.max(1, Math.min(Number(options.maxNewTokens) || 80, 240));
 
   function selectVariant(variant) {
@@ -438,7 +449,7 @@ export function createLiveOSNeuralRuntime(modelExport, options = {}) {
     const question = clean(input.question || input.prompt || '', 2400);
     if (question.length < 1) throw new TypeError('Das eigene Sprachmodell benötigt einen Eingabetext.');
     const context = input.context && typeof input.context === 'object' ? input.context : {};
-    const prompt = clean(promptBuilder({ question, context, instructions: input.instructions || [] }), 12000);
+    const prompt = normalizeLiveOSPrompt(promptBuilder({ question, context, instructions: input.instructions || [] }), 12000);
     const encodedPrompt = encodeBPE(prompt, tokenizer);
     const promptTruncated = encodedPrompt.length > CTX - 1;
     let selectedPrompt = encodedPrompt;

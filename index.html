@@ -850,6 +850,26 @@
     </div>
   </div>
 
+  <script>
+    (function () {
+      window.liveosLoadingFallbackTimer = window.setTimeout(function () {
+        var splash = document.getElementById("loadingScreen");
+        if (!splash || splash.hidden) return;
+        splash.hidden = true;
+        var app = document.getElementById("app");
+        var auth = document.getElementById("authScreen");
+        if (app && auth && app.hidden && auth.hidden) {
+          auth.hidden = false;
+          var message = document.getElementById("authMessage");
+          if (message) {
+            message.textContent = "LiveOS konnte nicht rechtzeitig starten. Bitte prüfe deine Internetverbindung und lade die Seite neu.";
+            message.className = "auth-message error";
+          }
+        }
+      }, 15000);
+    })();
+  </script>
+
   <div class="app" id="app" hidden>
     <aside class="sidebar" id="sidebar" aria-label="Unterhaltungen">
       <div class="brand">
@@ -944,6 +964,13 @@ remove completion and modal UI  <script>
       const CHAT_TABLE = "liveos_ai_conversations";
       const $ = function (id) { return document.getElementById(id); };
 
+      function clearLoadingFallback() {
+        if (window.liveosLoadingFallbackTimer) {
+          window.clearTimeout(window.liveosLoadingFallbackTimer);
+          window.liveosLoadingFallbackTimer = null;
+        }
+      }
+
       let supabase = null;
       let currentUser = null;
       let chats = [];
@@ -1033,6 +1060,7 @@ remove completion and modal UI  <script>
       }
 
       function showAuth(message, type) {
+        clearLoadingFallback();
         $("loadingScreen").hidden = true;
         $("app").hidden = true;
         $("authScreen").hidden = false;
@@ -1040,6 +1068,7 @@ remove completion and modal UI  <script>
       }
 
       function showApp() {
+        clearLoadingFallback();
         $("loadingScreen").hidden = true;
         $("authScreen").hidden = true;
         $("app").hidden = false;
@@ -1533,6 +1562,7 @@ remove completion and modal UI  <script>
         } catch (error) {
           showAuth(error && error.message ? error.message : "LiveOS konnte nicht gestartet werden.", "error");
         } finally {
+          clearLoadingFallback();
           $("loadingScreen").hidden = true;
         }
       }

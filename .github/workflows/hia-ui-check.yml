@@ -79,7 +79,7 @@ jobs:
           assert "chatPrefs" not in html
           assert "LiveOSHIA" not in html
           assert "liveos-hia-bridge.js" not in html
-          assert "liveos-hia-shell-v2" in service_worker
+          assert "liveos-hia-shell-v3" in service_worker
           assert "search.html" not in service_worker
           assert not re.search(r"gemini|qwen|webllm|liveos-search|openrouter|web-research|searchQueries|bonus|alltagsassistent", html + service_worker, flags=re.I)
           legacy_paths = [

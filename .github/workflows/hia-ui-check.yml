@@ -34,10 +34,10 @@ jobs:
           from pathlib import Path
           import re
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>', html, flags=re.I)
+          scripts = re.findall(r'<script\b([^>]*)>([\s\S]*?)</script\s*>', html, flags=re.I)
           inline = []
           for attrs, body in scripts:
-              if re.search(r'\\bsrc\\s*=', attrs, flags=re.I):
+              if re.search(r'\bsrc\s*=', attrs, flags=re.I):
                   continue
               if body.strip():
                   inline.append(body)

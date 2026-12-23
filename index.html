@@ -126,6 +126,17 @@
       color: #fff !important; background: #2054b6; white-space: pre-wrap;
       overflow-wrap: anywhere; -webkit-text-fill-color: #fff;
     }
+    .typing-indicator { display:flex; align-items:center; gap:11px; margin:15px 0 22px; }
+    .typing-bubble { display:flex; align-items:center; gap:9px; padding:12px 15px; border:1px solid #e6edf7; border-radius:4px 14px 14px 14px; color:#71809a; background:#fbfcff; font-size:10px; }
+    .typing-dots { display:inline-flex; align-items:center; gap:4px; }
+    .typing-dots i { display:block; width:5px; height:5px; border-radius:50%; background:#4d83df; animation:typing-bounce 1.15s ease-in-out infinite; }
+    .typing-dots i:nth-child(2) { animation-delay:.16s; }
+    .typing-dots i:nth-child(3) { animation-delay:.32s; }
+    @keyframes typing-bounce { 0%,60%,100% { transform:translateY(0); opacity:.5; } 30% { transform:translateY(-4px); opacity:1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .spinner, .typing-dots i { animation:none; }
+      .completion-toast { animation:none; }
+    }
     .composer-wrap { padding: 14px 0 0; border-top: 1px solid var(--line); }
     .composer { display: flex; align-items: flex-end; gap: 10px; padding: 9px; border: 1px solid #e1e7f0; border-radius: 17px; background: #fff; box-shadow: 0 4px 14px rgba(27,48,85,.035); }
     .composer textarea { min-height: 42px; max-height: 150px; flex: 1; resize: vertical; border: 0; outline: 0; padding: 11px 9px; color: var(--ink); background: transparent; font-size: 12px; line-height: 1.5; }
@@ -365,6 +376,7 @@
       let activeChatId = null;
       let authMode = "signin";
       let busy = false;
+      let generatingChatId = null;
       let toastTimer = null;
       let unsubscribeHIA = null;
       let chatRealtimeChannel = null;
@@ -778,7 +790,7 @@
         let match;
         let last = 0;
         while ((match = pattern.exec(raw))) {
-          if (match.index > last) {
+          if (match.index > last && last > 0) {
             const textPart = raw.slice(last, match.index).trim();
             if (textPart) {
               const paragraph = document.createElement("div");
@@ -852,6 +864,24 @@
           outer.append(avatar, body);
           stream.appendChild(outer);
         });
+        if (busy && generatingChatId === chat.id) {
+          const typing = document.createElement("article");
+          typing.className = "typing-indicator";
+          const avatar = document.createElement("div");
+          avatar.className = "message-avatar";
+          avatar.textContent = "HIA";
+          const bubble = document.createElement("div");
+          bubble.className = "typing-bubble";
+          const label = document.createElement("span");
+          label.textContent = "LiveOS HIA erstellt die Antwort";
+          const dots = document.createElement("span");
+          dots.className = "typing-dots";
+          dots.setAttribute("aria-label", "Antwort wird erstellt");
+          for (let i = 0; i < 3; i++) dots.appendChild(document.createElement("i"));
+          bubble.append(label, dots);
+          typing.append(avatar, bubble);
+          stream.appendChild(typing);
+        }
         stream.scrollTop = stream.scrollHeight;
       }
 
@@ -919,6 +949,7 @@
         if (!chat) return;
 
         busy = true;
+        generatingChatId = chat.id;
         renderEngineStatus(window.LiveOSHIA.getStatus());
         $("promptInput").value = "";
         const now = new Date().toISOString();
@@ -956,6 +987,7 @@
           toast(error && error.message ? error.message : "Das HIA-Modell konnte nicht antworten.");
         } finally {
           busy = false;
+          generatingChatId = null;
           renderAll();
           renderEngineStatus(window.LiveOSHIA ? window.LiveOSHIA.getStatus() : null);
           $("promptInput").focus();

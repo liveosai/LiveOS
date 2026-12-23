@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f3f5f8">
-  <meta name="description" content="LiveOS HIA – die Oberfläche für den eigenen Neural Transformer.">
+  <meta name="description" content="LiveOS – deine persönliche KI für Fragen, Texte und Projekte.">
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="https://liveosai.github.io/LiveOS/">
   <link rel="icon" type="image/svg+xml" href="./assets/liveos-icon.svg">
   <link rel="apple-touch-icon" sizes="192x192" href="./assets/liveos-icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
-  <title>LiveOS HIA – Neural Transformer</title>
+  <title>LiveOS – Deine persönliche KI</title>
 <script>
     window.liveosSupabaseReady = new Promise(function (resolve) {
       var script = document.createElement("script");
@@ -30,7 +30,6 @@
       document.head.appendChild(script);
     });
   </script>
-  <script src="./assets/liveos-hia-bridge.js?v=1"></script>
   <style>
     :root {
       color-scheme: light;
@@ -310,7 +309,7 @@
     }
   
 
-    /* Previous LiveOS glass interface, adapted to the HIA-only page. */
+    /* Previous LiveOS glass interface. */
     :root {
       --page: #f3f5f8;
       --panel: rgba(255,255,255,.66);
@@ -806,6 +805,17 @@
       .welcome { animation:none!important; }
     }
 
+  
+    .welcome-icon-wrap { width:82px; height:82px; margin:0 auto 21px; }
+    .welcome-icon {
+      display:block; width:82px; height:82px; border-radius:25px;
+      box-shadow:0 14px 31px rgba(15,23,42,.20),0 2px 6px rgba(15,23,42,.12);
+    }
+    .welcome .eyebrow { margin-top:0; }
+    .welcome h1 { margin:12px 0 9px; }
+    .composer textarea:disabled { opacity:1; color:#8c96a6; cursor:not-allowed; }
+    .composer textarea:disabled::placeholder { color:#9aa3b0; }
+
   </style>
 </head>
 <body>
@@ -815,7 +825,7 @@
     <aside class="sidebar" id="sidebar" aria-label="Unterhaltungen">
       <div class="brand">
         <img src="./assets/liveos-icon.svg" alt="">
-        <div><div class="brand-name">LiveOS</div><div class="brand-sub">HIA Neural Transformer</div></div>
+        <div><div class="brand-name">LiveOS</div><div class="brand-sub">Deine persönliche KI</div></div>
       </div>
       <button class="new-chat" id="newChatButton" type="button"><span aria-hidden="true">＋</span> Neue Unterhaltung</button>
       <div class="section-label">Chatverlauf</div>
@@ -834,34 +844,27 @@
       <header class="topbar">
         <div class="topbar-left">
           <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen">☰</button>
-          <div class="page-title"><strong>LiveOS HIA</strong><span>Dein eigener Neural Transformer</span></div>
+          <div class="page-title"><strong>LiveOS</strong><span>Deine persönliche KI</span></div>
         </div>
         <div class="topbar-spacer" aria-hidden="true"></div>
       </header>
 
       <section class="content">
         <div class="welcome" id="welcomePanel">
-          <div class="welcome-mark">HIA</div>
-          <div class="eyebrow">Hybrid Intelligence Architecture</div>
-          <h1>Ein eigenes Sprachmodell.<br>Ein klarer Mittelpunkt.</h1>
-          <p class="welcome-copy">Die LiveOS-Oberfläche ist auf das HIA-System reduziert. Der Neural-Core-Anschluss ist vorbereitet. Sobald die HIA-Laufzeit verbunden ist, wird dieses Chatfenster für das eigene Modell freigeschaltet.</p>
-          <div class="capabilities">
-            <div class="capability"><strong>Programmierung</strong><span>Code verstehen, entwickeln und prüfen</span></div>
-            <div class="capability"><strong>Logik &amp; Mathematik</strong><span>Schrittweise Probleme lösen</span></div>
-            <div class="capability"><strong>Wissen</strong><span>Geprüfte Informationen verarbeiten</span></div>
-            <div class="capability"><strong>Sprache</strong><span>Natürlich erklären und formulieren</span></div>
-          </div>
+          <div class="welcome-icon-wrap"><img class="welcome-icon" src="./assets/liveos-icon.svg" alt="LiveOS"></div>
+          <div class="eyebrow">DEIN RAUM FÜR IDEEN &amp; LÖSUNGEN</div>
+          <h1>Womit kann ich dir helfen?</h1>
+          <p class="welcome-copy">Von der ersten Idee bis zur fertigen Lösung. Stelle Fragen, entwickle Projekte und denke gemeinsam mit LiveOS weiter.</p>
         </div>
 
         <div class="chat-stream" id="chatStream" aria-live="polite"></div>
 
         <div class="composer-wrap">
           <form class="composer" id="composerForm">
-            <button class="model-picker-trigger" id="modelPickerButton" type="button" aria-label="HIA-Modelle ansehen" title="Modelle ansehen"><span aria-hidden="true">⚡</span></button>
-            <textarea id="promptInput" rows="1" disabled placeholder="HIA 1.6 wird nach der Integration hier verfügbar sein …" aria-label="Nachricht"></textarea>
+            <textarea id="promptInput" rows="1" disabled placeholder="Schreibe eine Nachricht an LiveOS …" aria-label="Nachricht"></textarea>
             <button class="send-button" id="sendButton" type="submit" disabled>Senden</button>
           </form>
-          <p class="composer-note" id="composerNote">Der Neural Core ist noch nicht verbunden. Nachrichten werden bis dahin nicht an einen KI-Dienst gesendet.</p>
+          <p class="composer-note" id="composerNote">Der Chat ist derzeit noch nicht verfügbar.</p>
           <nav class="footer-links" aria-label="Rechtliche Informationen">
             <a href="./rechtliches.html#impressum">Impressum</a>
             <a href="./rechtliches.html#datenschutz">Datenschutz</a>
@@ -874,8 +877,7 @@
 
   <section class="auth-screen" id="authScreen" hidden aria-labelledby="authTitle">
     <div class="auth-card">
-      <div class="auth-brand"><img src="./assets/liveos-icon.svg" alt=""><strong>LiveOS HIA</strong></div>
-      <div class="auth-kicker">Neural Transformer</div>
+      <div class="auth-brand"><img src="./assets/liveos-icon.svg" alt=""><strong>LiveOS</strong></div>
       <h1 id="authTitle">Bei LiveOS anmelden.</h1>
       <p class="auth-copy" id="authCopy">Melde dich an, um deinen privaten Chatverlauf zu öffnen.</p>
       <div class="auth-tabs" id="authTabs">
@@ -904,61 +906,7 @@
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-  <button class="completion-toast" id="completionToast" type="button" aria-live="polite" hidden>
-    <span class="completion-icon" aria-hidden="true">✓</span>
-    <span class="completion-copy"><strong>Antwort ist fertig</strong><span id="completionChatTitle">In einer anderen Unterhaltung</span></span>
-    <span class="completion-arrow" aria-hidden="true">↗</span>
-  </button>
-
-  <div class="dialog-backdrop" id="chatActionDialog" hidden>
-    <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="chatActionHeading">
-      <div class="dialog-head">
-        <div class="dialog-icon" aria-hidden="true">☰</div>
-        <div class="dialog-heading"><strong id="chatActionHeading">Chat verwalten</strong><span>Aktionen für diese Unterhaltung</span></div>
-        <button class="dialog-close" type="button" data-close-dialog="chatActionDialog" aria-label="Schließen">×</button>
-      </div>
-      <p class="dialog-chat-title" id="chatActionTitle"></p>
-      <button class="dialog-action" id="pinChatAction" type="button"><span>📌</span><span id="pinChatActionLabel">Chat anpinnen</span></button>
-      <button class="dialog-action" id="lockChatAction" type="button"><span>🔒</span><span id="lockChatActionLabel">Chat sperren</span></button>
-      <button class="dialog-action danger" id="deleteChatAction" type="button"><span>⌫</span>Chat löschen</button>
-      <button class="dialog-secondary" type="button" data-close-dialog="chatActionDialog">Abbrechen</button>
-    </section>
-  </div>
-
-  <div class="dialog-backdrop" id="chatPinDialog" hidden>
-    <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="chatPinHeading">
-      <div class="dialog-head">
-        <div class="dialog-icon" aria-hidden="true">🔒</div>
-        <div class="dialog-heading"><strong id="chatPinHeading">Chat gesperrt</strong><span id="chatPinCopy">Gib deinen vierstelligen Code ein.</span></div>
-        <button class="dialog-close" type="button" data-close-dialog="chatPinDialog" aria-label="Schließen">×</button>
-      </div>
-      <form id="chatPinForm">
-        <label class="pin-label" for="chatPinInput">Vierstelliger Code</label>
-        <input class="pin-input" id="chatPinInput" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" placeholder="••••" required>
-        <label class="pin-label" id="chatPinConfirmLabel" for="chatPinConfirm">Code wiederholen</label>
-        <input class="pin-input" id="chatPinConfirm" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" minlength="4" autocomplete="off" placeholder="••••">
-        <div class="auth-message" id="chatPinMessage" role="status" aria-live="polite"></div>
-        <button class="dialog-primary" id="chatPinSubmit" type="submit">Chat sperren</button>
-        <button class="dialog-secondary" type="button" data-close-dialog="chatPinDialog">Abbrechen</button>
-      </form>
-    </section>
-  </div>
-
-  <div class="dialog-backdrop" id="modelPickerDialog" hidden>
-    <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="modelPickerHeading">
-      <div class="dialog-head">
-        <div class="dialog-icon yellow" aria-hidden="true">⚡</div>
-        <div class="dialog-heading"><strong id="modelPickerHeading">HIA-Modelle</strong><span>Wähle später das passende Spezialmodell.</span></div>
-        <button class="dialog-close" type="button" data-close-dialog="modelPickerDialog" aria-label="Schließen">×</button>
-      </div>
-      <div class="model-grid" id="modelGrid"></div>
-      <p class="model-payment-note">⚡ Geplant: Später sollen weitere HIA-Modelle je nach Fähigkeit verfügbar sein. Käufe und Abos können dann unter anderem über PayPal laufen. Es ist noch keine Bezahlfunktion angeschlossen.</p>
-      <p class="model-unavailable">Die Modelle sind derzeit in Entwicklung. Noch wird kein Modell durch diese Auswahl gestartet.</p>
-      <button class="dialog-secondary" type="button" data-close-dialog="modelPickerDialog">Schließen</button>
-    </section>
-  </div>
-
-  <script>
+remove completion and modal UI  <script>
     (function () {
       "use strict";
 
@@ -972,27 +920,8 @@
       let chats = [];
       let activeChatId = null;
       let authMode = "signin";
-      let busy = false;
-      let generatingChatId = null;
       let toastTimer = null;
-      let unsubscribeHIA = null;
       let chatRealtimeChannel = null;
-      let completionBus = null;
-      let notificationTimer = null;
-      let notificationChatId = null;
-      let chatPrefs = { pinned: [], locked: [], pinSalt: "", pinHash: "", preferredModel: "" };
-      let selectedChatForMenu = null;
-      let pinDialogMode = "";
-      let pinDialogChat = null;
-      let unlockedChatId = null;
-      const modelCatalog = [
-        { id:"universal", name:"HIA Universal", detail:"Allgemeine Aufgaben, Erklären und Wissen" },
-        { id:"code", name:"HIA Code", detail:"Programmierung, Debugging und Softwareentwicklung" },
-        { id:"reasoning", name:"HIA Reasoning", detail:"Logik, Mathematik und komplexe Schritte" },
-        { id:"language", name:"HIA Language", detail:"Sprache, Schreiben und Übersetzungen" }
-      ];
-      const notifiedCompletions = new Set();
-
       function toast(message) {
         const node = $("toast");
         node.textContent = String(message || "");
@@ -1001,50 +930,12 @@
         toastTimer = window.setTimeout(function () { node.hidden = true; }, 3600);
       }
 
-      function showCompletionNotice(chatId, title, messageKey) {
-        if (!chatId || chatId === activeChatId) return;
-        const key = String(chatId) + ":" + String(messageKey || "");
-        if (notifiedCompletions.has(key)) return;
-        notifiedCompletions.add(key);
-        if (notifiedCompletions.size > 80) notifiedCompletions.clear();
-        notificationChatId = chatId;
-        $("completionChatTitle").textContent = "Chat: " + (title || "Neue Unterhaltung");
-        const notice = $("completionToast");
-        notice.hidden = false;
-        window.clearTimeout(notificationTimer);
-        notificationTimer = window.setTimeout(function () {
-          notice.hidden = true;
-          notificationChatId = null;
-        }, 6500);
-      }
-
-      function announceChatCompletion(chat) {
-        if (!chat || !currentUser) return;
-        const last = chat.messages && chat.messages[chat.messages.length - 1];
-        if (!last || last.role !== "assistant") return;
-        const key = last.time || chat.updatedAt || Date.now();
-        showCompletionNotice(chat.id, chat.title, key);
-        if (completionBus) {
-          completionBus.postMessage({
-            type:"chat-completed",
-            userId:currentUser.id,
-            chatId:chat.id,
-            title:chat.title,
-            messageKey:key
-          });
-        }
-      }
-
       function handleRemoteChatChange(payload, userId) {
         if (currentUser && currentUser.id !== userId) return;
         if (payload.eventType === "DELETE") {
           const deletedId = payload.old && payload.old.id;
           chats = chats.filter(function (chat) { return chat.id !== deletedId; });
-          if (activeChatId === deletedId) {
-            const firstUnlocked = chats.find(chat => !chatPrefs.locked.includes(chat.id));
-            activeChatId = firstUnlocked ? firstUnlocked.id : null;
-            unlockedChatId = null;
-          }
+          if (activeChatId === deletedId) activeChatId = chats[0] ? chats[0].id : null;
           renderAll();
           return;
         }
@@ -1053,14 +944,6 @@
         const index = chats.findIndex(function (chat) { return chat.id === remote.id; });
         if (index < 0) chats.push(remote);
         else if (remote.updatedAt >= chats[index].updatedAt) chats[index] = remote;
-        if (payload.eventType === "UPDATE") {
-          const last = remote.messages[remote.messages.length - 1];
-          const oldUpdated = payload.old && payload.old.updated_at;
-          const newUpdated = payload.new.updated_at;
-          if (last && last.role === "assistant" && oldUpdated !== newUpdated) {
-            showCompletionNotice(remote.id, remote.title, last.time || newUpdated);
-          }
-        }
         renderAll();
       }
 
@@ -1070,7 +953,7 @@
           supabase.removeChannel(chatRealtimeChannel).catch(function () {});
           chatRealtimeChannel = null;
         }
-        chatRealtimeChannel = supabase.channel("liveos-hia-chats-" + userId)
+        chatRealtimeChannel = supabase.channel("liveos-chats-" + userId)
           .on("postgres_changes", {
             event:"*", schema:"public", table:CHAT_TABLE, filter:"user_id=eq." + userId
           }, function (payload) {
@@ -1110,7 +993,7 @@
         $("authConfirm").required = signup || recovery;
         $("authPassword").autocomplete = signup || recovery ? "new-password" : "current-password";
         $("authTitle").textContent = signup ? "Dein LiveOS-Konto." : forgot ? "Passwort zurücksetzen." : recovery ? "Neues Passwort festlegen." : "Bei LiveOS anmelden.";
-        $("authCopy").textContent = signup ? "Erstelle dein Konto für den privaten HIA-Chatverlauf." : forgot ? "Du erhältst per E-Mail einen Link zum Zurücksetzen deines Passworts." : recovery ? "Wähle ein neues Passwort für dein LiveOS-Konto." : "Melde dich an, um deinen privaten Chatverlauf zu öffnen.";
+        $("authCopy").textContent = signup ? "Erstelle dein Konto für den privaten Chatverlauf." : forgot ? "Du erhältst per E-Mail einen Link zum Zurücksetzen deines Passworts." : recovery ? "Wähle ein neues Passwort für dein LiveOS-Konto." : "Melde dich an, um deinen privaten Chatverlauf zu öffnen.";
         $("authSubmit").textContent = signup ? "Konto erstellen" : forgot ? "Reset-Link senden" : recovery ? "Passwort speichern" : "Anmelden";
         $("forgotButton").hidden = !(mode === "signin");
         $("backToSigninButton").hidden = !(forgot || recovery);
@@ -1188,289 +1071,37 @@
       async function loadChats() {
         if (!currentUser) return;
         const userId = currentUser.id;
-        const result = await supabase.from(CHAT_TABLE)
-          .select("id,user_id,title,messages,created_at,updated_at")
-          .eq("user_id", userId)
-          .order("updated_at", { ascending: false })
-          .limit(100);
+        const result = await supabase.from(CHAT_TABLE).select("id,user_id,title,messages,created_at,updated_at")
+          .eq("user_id",userId).order("updated_at",{ascending:false}).limit(100);
         if (result.error) throw result.error;
         if (currentUser.id !== userId) return;
         chats = (result.data || []).map(normalizeChat);
-        const firstUnlocked = chats.find(chat => !chatPrefs.locked.includes(chat.id));
-        activeChatId = firstUnlocked ? firstUnlocked.id : null;
-        unlockedChatId = null;
+        activeChatId = chats.length ? chats[0].id : null;
         renderAll();
       }
 
       function createChat() {
         if (!currentUser) return null;
         const now = Date.now();
-        const chat = {
-          id: crypto.randomUUID(),
-          title: "Neue Unterhaltung",
-          createdAt: now,
-          updatedAt: now,
-          messages: []
-        };
+        const chat = {id:crypto.randomUUID(),title:"Neue Unterhaltung",createdAt:now,updatedAt:now,messages:[]};
         chats.unshift(chat);
         activeChatId = chat.id;
-        unlockedChatId = null;
         renderAll();
         closeSidebar();
         return chat;
       }
 
-
-      function chatPrefsKey() {
-        return "liveos.hia.chat-ui.v1:" + (currentUser ? currentUser.id : "guest");
-      }
-
-      function normalizeChatPrefs(value) {
-        const source = value && typeof value === "object" ? value : {};
-        return {
-          pinned: Array.isArray(source.pinned) ? source.pinned.filter(id => typeof id === "string").slice(0, 300) : [],
-          locked: Array.isArray(source.locked) ? source.locked.filter(id => typeof id === "string").slice(0, 300) : [],
-          pinSalt: typeof source.pinSalt === "string" ? source.pinSalt : "",
-          pinHash: typeof source.pinHash === "string" ? source.pinHash : "",
-          preferredModel: modelCatalog.some(model => model.id === source.preferredModel) ? source.preferredModel : ""
-        };
-      }
-
-      async function loadChatPreferences() {
-        if (!currentUser) return;
-        try {
-          const result = await supabase.from("liveos_user_preferences")
-            .select("preferences").eq("user_id", currentUser.id).maybeSingle();
-          if (result.error) throw result.error;
-          const all = result.data && result.data.preferences && typeof result.data.preferences === "object"
-            ? result.data.preferences : {};
-          chatPrefs = normalizeChatPrefs(all.hiaChatUi);
-          localStorage.setItem(chatPrefsKey(), JSON.stringify(chatPrefs));
-        } catch (error) {
-          console.warn("LiveOS HIA chat preferences could not be loaded from cloud:", error);
-          try { chatPrefs = normalizeChatPrefs(JSON.parse(localStorage.getItem(chatPrefsKey()) || "{}")); }
-          catch { chatPrefs = normalizeChatPrefs(null); }
-        }
-      }
-
-      async function saveChatPreferences() {
-        chatPrefs = normalizeChatPrefs(chatPrefs);
-        try { localStorage.setItem(chatPrefsKey(), JSON.stringify(chatPrefs)); } catch {}
-        if (!currentUser || !supabase) return;
-        try {
-          const existing = await supabase.from("liveos_user_preferences")
-            .select("preferences").eq("user_id", currentUser.id).maybeSingle();
-          if (existing.error) throw existing.error;
-          const all = existing.data && existing.data.preferences && typeof existing.data.preferences === "object"
-            ? { ...existing.data.preferences } : {};
-          all.hiaChatUi = chatPrefs;
-          const saved = await supabase.from("liveos_user_preferences").upsert({
-            user_id: currentUser.id,
-            preferences: all,
-            updated_at: new Date().toISOString()
-          }, { onConflict:"user_id" });
-          if (saved.error) throw saved.error;
-        } catch (error) {
-          console.warn("LiveOS HIA chat preferences cloud sync failed:", error);
-          toast("Die Einstellung wurde auf diesem Gerät gespeichert, aber nicht synchronisiert.");
-        }
-      }
-
-      function derivePinHash(pin, saltHex) {
-        if (!window.crypto || !window.crypto.subtle) {
-          return Promise.reject(new Error("PIN-Schutz benötigt einen sicheren HTTPS-Browser."));
-        }
-        const salt = new Uint8Array((saltHex.match(/.{1,2}/g) || []).map(value => parseInt(value, 16)));
-        return crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"])
-          .then(key => crypto.subtle.deriveBits({
-            name:"PBKDF2", salt, iterations:180000, hash:"SHA-256"
-          }, key, 256))
-          .then(bits => Array.from(new Uint8Array(bits), value => value.toString(16).padStart(2, "0")).join(""));
-      }
-
-      function createPinSalt() {
-        const bytes = crypto.getRandomValues(new Uint8Array(16));
-        return Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
-      }
-
-      function hideDialog(id) { $(id).hidden = true; }
-
-      function openChatActionMenu(chat) {
-        if (!chat) return;
-        selectedChatForMenu = chat;
-        $("chatActionTitle").textContent = chat.title || "Neue Unterhaltung";
-        const pinned = chatPrefs.pinned.includes(chat.id);
-        const locked = chatPrefs.locked.includes(chat.id);
-        $("pinChatActionLabel").textContent = pinned ? "Anpinnen lösen" : "Chat anpinnen";
-        $("lockChatActionLabel").textContent = locked ? "Chat entsperren" : "Chat sperren";
-        $("chatActionDialog").hidden = false;
-      }
-
       function openChat(chat) {
         if (!chat) return;
-        if (chatPrefs.locked.includes(chat.id) && unlockedChatId !== chat.id) {
-          openPinDialog(chat, "unlock-open");
-          return;
-        }
-        if (activeChatId !== chat.id) unlockedChatId = null;
-        if (chatPrefs.locked.includes(chat.id)) unlockedChatId = chat.id;
         activeChatId = chat.id;
         renderAll();
         closeSidebar();
       }
 
-      function openPinDialog(chat, mode) {
-        pinDialogChat = chat;
-        pinDialogMode = mode;
-        $("chatPinForm").reset();
-        $("chatPinMessage").textContent = "";
-        const setup = mode === "setup-lock";
-        const opening = mode === "unlock-open";
-        $("chatPinHeading").textContent = setup ? "Chat mit PIN schützen" : opening ? "Gesperrten Chat öffnen" : "Chat entsperren";
-        $("chatPinCopy").textContent = setup
-          ? "Lege einen vierstelligen Code fest. Du brauchst ihn später zum Öffnen."
-          : "Gib den vierstelligen Code ein, um fortzufahren.";
-        $("chatPinConfirmLabel").hidden = !setup;
-        $("chatPinConfirm").hidden = !setup;
-        $("chatPinConfirm").required = setup;
-        $("chatPinSubmit").textContent = setup ? "PIN festlegen & sperren" : opening ? "Chat öffnen" : "Chat entsperren";
-        $("chatPinDialog").hidden = false;
-        window.setTimeout(() => $("chatPinInput").focus(), 40);
-      }
-
-      async function togglePinForSelectedChat() {
-        const chat = selectedChatForMenu;
-        if (!chat) return;
-        if (chatPrefs.pinned.includes(chat.id)) {
-          chatPrefs.pinned = chatPrefs.pinned.filter(id => id !== chat.id);
-          toast("Chat nicht mehr angepinnt.");
-        } else {
-          chatPrefs.pinned = [chat.id, ...chatPrefs.pinned.filter(id => id !== chat.id)];
-          toast("Chat angepinnt.");
-        }
-        hideDialog("chatActionDialog");
-        await saveChatPreferences();
-        renderHistory();
-      }
-
-      async function toggleLockForSelectedChat() {
-        const chat = selectedChatForMenu;
-        if (!chat) return;
-        hideDialog("chatActionDialog");
-        if (chatPrefs.locked.includes(chat.id)) {
-          openPinDialog(chat, "unlock-remove");
-          return;
-        }
-        if (!chatPrefs.pinHash || !chatPrefs.pinSalt) {
-          openPinDialog(chat, "setup-lock");
-          return;
-        }
-        chatPrefs.locked = [chat.id, ...chatPrefs.locked.filter(id => id !== chat.id)];
-        if (activeChatId === chat.id) {
-          activeChatId = null;
-          unlockedChatId = null;
-        }
-        await saveChatPreferences();
-        renderAll();
-        toast("Chat ist jetzt gesperrt.");
-      }
-
-      async function submitChatPin(event) {
-        event.preventDefault();
-        const chat = pinDialogChat;
-        if (!chat) return;
-        const pin = $("chatPinInput").value.trim();
-        if (!/^\d{4}$/.test(pin)) {
-          $("chatPinMessage").textContent = "Bitte gib genau vier Ziffern ein.";
-          return;
-        }
-        try {
-          if (pinDialogMode === "setup-lock") {
-            if (pin !== $("chatPinConfirm").value.trim()) {
-              $("chatPinMessage").textContent = "Die beiden Codes stimmen nicht überein.";
-              return;
-            }
-            const salt = createPinSalt();
-            const hash = await derivePinHash(pin, salt);
-            chatPrefs.pinSalt = salt;
-            chatPrefs.pinHash = hash;
-            chatPrefs.locked = [chat.id, ...chatPrefs.locked.filter(id => id !== chat.id)];
-            if (activeChatId === chat.id) {
-              activeChatId = null;
-              unlockedChatId = null;
-            }
-            await saveChatPreferences();
-            hideDialog("chatPinDialog");
-            renderAll();
-            toast("PIN gespeichert. Der Chat ist gesperrt.");
-            return;
-          }
-          const hash = await derivePinHash(pin, chatPrefs.pinSalt);
-          if (!chatPrefs.pinHash || hash !== chatPrefs.pinHash) {
-            $("chatPinMessage").textContent = "Der Code ist nicht richtig.";
-            $("chatPinInput").value = "";
-            $("chatPinInput").focus();
-            return;
-          }
-          if (pinDialogMode === "unlock-open") {
-            unlockedChatId = chat.id;
-            activeChatId = chat.id;
-            hideDialog("chatPinDialog");
-            renderAll();
-            closeSidebar();
-            return;
-          }
-          if (pinDialogMode === "unlock-remove") {
-            chatPrefs.locked = chatPrefs.locked.filter(id => id !== chat.id);
-            unlockedChatId = chat.id;
-            await saveChatPreferences();
-            hideDialog("chatPinDialog");
-            renderAll();
-            toast("Chat entsperrt.");
-          }
-        } catch (error) {
-          console.error("HIA chat PIN operation failed:", error);
-          $("chatPinMessage").textContent = error && error.message
-            ? error.message : "Der PIN-Code konnte nicht verarbeitet werden.";
-        }
-      }
-
-      async function deleteSelectedChat() {
-        const chat = selectedChatForMenu;
-        hideDialog("chatActionDialog");
-        selectedChatForMenu = null;
-        if (!chat) return;
-        await deleteChat(chat);
-      }
-
-      function renderModelCards() {
-        const grid = $("modelGrid");
-        grid.replaceChildren();
-        modelCatalog.forEach(model => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "model-choice" + (chatPrefs.preferredModel === model.id ? " preferred" : "");
-          const name = document.createElement("strong");
-          name.textContent = model.name;
-          const detail = document.createElement("small");
-          detail.textContent = model.detail;
-          const state = document.createElement("em");
-          state.textContent = chatPrefs.preferredModel === model.id ? "Vorgemerkt" : "In Entwicklung";
-          button.append(name, detail, state);
-          button.addEventListener("click", async function () {
-            chatPrefs.preferredModel = model.id;
-            await saveChatPreferences();
-            renderModelCards();
-            toast(model.name + " ist vorgemerkt, aber noch nicht verfügbar.");
-          });
-          grid.appendChild(button);
-        });
-      }
-
       function renderHistory() {
         const list = $("historyList");
         list.replaceChildren();
-        const recent = chats.slice().sort((a, b) => b.updatedAt - a.updatedAt);
+        const recent = chats.slice().sort((a,b) => b.updatedAt-a.updatedAt);
         if (!recent.length) {
           const empty = document.createElement("div");
           empty.className = "history-empty";
@@ -1478,92 +1109,30 @@
           list.appendChild(empty);
           return;
         }
-
-        function appendGroup(label, entries) {
-          if (!entries.length) return;
-          const group = document.createElement("section");
-          group.className = "history-group";
-          const heading = document.createElement("div");
-          heading.className = "history-group-title";
-          heading.textContent = label;
-          group.appendChild(heading);
-          entries.forEach(chat => {
-            const locked = chatPrefs.locked.includes(chat.id);
-            const pinned = chatPrefs.pinned.includes(chat.id) && !locked;
-            const item = document.createElement("div");
-            item.className = "history-item" + (chat.id === activeChatId ? " active" : "") +
-              (locked ? " locked" : "");
-            const open = document.createElement("button");
-            open.className = "history-open";
-            open.type = "button";
-            open.setAttribute("aria-label", (locked ? "Gesperrte Unterhaltung öffnen: " : "Unterhaltung öffnen: ") + chat.title);
-            const symbol = document.createElement("span");
-            symbol.className = "history-symbol";
-            symbol.textContent = locked ? "🔒" : pinned ? "📌" : "◷";
-            symbol.setAttribute("aria-hidden", "true");
-            const title = document.createElement("span");
-            title.textContent = chat.title || "Neue Unterhaltung";
-            open.append(symbol, title);
-            open.addEventListener("click", function () { openChat(chat); });
-
-            let pressTimer = null;
-            let longPressed = false;
-            let pressStartX = 0;
-            let pressStartY = 0;
-            open.addEventListener("pointerdown", function (event) {
-              if (event.pointerType === "mouse" && event.button !== 0) return;
-              longPressed = false;
-              pressStartX = event.clientX;
-              pressStartY = event.clientY;
-              window.clearTimeout(pressTimer);
-              pressTimer = window.setTimeout(function () {
-                longPressed = true;
-                item.classList.add("selected");
-                openChatActionMenu(chat);
-              }, 520);
-            });
-            ["pointerup", "pointerleave", "pointercancel"].forEach(type => {
-              open.addEventListener(type, function () { window.clearTimeout(pressTimer); });
-            });
-            open.addEventListener("pointermove", function (event) {
-              if (Math.hypot(event.clientX - pressStartX, event.clientY - pressStartY) > 12) {
-                window.clearTimeout(pressTimer);
-              }
-            });
-            open.addEventListener("click", function (event) {
-              if (longPressed) {
-                event.preventDefault();
-                event.stopImmediatePropagation();
-                longPressed = false;
-              }
-            }, true);
-            open.addEventListener("contextmenu", function (event) {
-              event.preventDefault();
-              item.classList.add("selected");
-              openChatActionMenu(chat);
-            });
-
-            const more = document.createElement("button");
-            more.className = "chat-more";
-            more.type = "button";
-            more.textContent = "•••";
-            more.setAttribute("aria-label", "Aktionen für " + chat.title);
-            more.addEventListener("click", function (event) {
-              event.stopPropagation();
-              openChatActionMenu(chat);
-            });
-            item.append(open, more);
-            group.appendChild(item);
-          });
-          list.appendChild(group);
-        }
-
-        const locked = recent.filter(chat => chatPrefs.locked.includes(chat.id));
-        const pinned = recent.filter(chat => !chatPrefs.locked.includes(chat.id) && chatPrefs.pinned.includes(chat.id));
-        const normal = recent.filter(chat => !chatPrefs.locked.includes(chat.id) && !chatPrefs.pinned.includes(chat.id));
-        appendGroup("Angepinnt", pinned);
-        appendGroup("Chats", normal);
-        appendGroup("Gesperrte Chats", locked);
+        recent.forEach(chat => {
+          const item = document.createElement("div");
+          item.className = "history-item" + (chat.id === activeChatId ? " active" : "");
+          const open = document.createElement("button");
+          open.className = "history-open";
+          open.type = "button";
+          open.setAttribute("aria-label","Unterhaltung öffnen: " + (chat.title || "Neue Unterhaltung"));
+          const symbol = document.createElement("span");
+          symbol.className = "history-symbol";
+          symbol.textContent = "◷";
+          symbol.setAttribute("aria-hidden","true");
+          const title = document.createElement("span");
+          title.textContent = chat.title || "Neue Unterhaltung";
+          open.append(symbol,title);
+          open.addEventListener("click",() => openChat(chat));
+          const remove = document.createElement("button");
+          remove.className = "history-delete";
+          remove.type = "button";
+          remove.textContent = "×";
+          remove.setAttribute("aria-label","Unterhaltung löschen: " + (chat.title || "Neue Unterhaltung"));
+          remove.addEventListener("click",event => {event.stopPropagation();deleteChat(chat);});
+          item.append(open,remove);
+          list.appendChild(item);
+        });
       }
 
       function wrapPreviewDocument(htmlSource, cssSource, jsSource) {
@@ -1755,58 +1324,28 @@
         }
         welcome.hidden = true;
         stream.classList.add("visible");
-        chat.messages.forEach(function (message) {
+        chat.messages.forEach(message => {
           const outer = document.createElement("article");
           outer.className = "message " + message.role;
           const avatar = document.createElement("div");
           avatar.className = "message-avatar";
-          avatar.textContent = message.role === "user" ? "Du" : "HIA";
+          avatar.textContent = message.role === "user" ? "Du" : "L";
           const body = document.createElement("div");
           body.className = "message-body";
           const label = document.createElement("div");
           label.className = "message-label";
-          if (message.role === "assistant") {
-            const modelMark = document.createElement("span");
-            modelMark.className = "model-mini-mark";
-            modelMark.textContent = "⚡";
-            modelMark.setAttribute("aria-hidden", "true");
-            const modelName = document.createElement("span");
-            modelName.textContent = "LiveOS HIA";
-            label.append(modelMark, modelName);
-          } else {
-            label.textContent = "Du";
-          }
-          const text = document.createElement("div");
-          if (message.role === "assistant") {
-            renderMessageContent(body, message.text);
-          } else {
+          label.textContent = message.role === "assistant" ? "LiveOS" : "Du";
+          if (message.role === "assistant") renderMessageContent(body,message.text);
+          else {
             const text = document.createElement("div");
             text.className = "message-text";
             text.textContent = message.text;
             body.appendChild(text);
           }
           body.prepend(label);
-          outer.append(avatar, body);
+          outer.append(avatar,body);
           stream.appendChild(outer);
         });
-        if (busy && generatingChatId === chat.id) {
-          const typing = document.createElement("article");
-          typing.className = "typing-indicator";
-          const avatar = document.createElement("div");
-          avatar.className = "message-avatar";
-          avatar.textContent = "HIA";
-          const bubble = document.createElement("div");
-          bubble.className = "typing-bubble";
-          const label = document.createElement("span");
-          label.textContent = "LiveOS HIA erstellt die Antwort";
-          const dots = document.createElement("span");
-          dots.className = "typing-dots";
-          dots.setAttribute("aria-label", "Antwort wird erstellt");
-          for (let i = 0; i < 3; i++) dots.appendChild(document.createElement("i"));
-          bubble.append(label, dots);
-          typing.append(avatar, bubble);
-          stream.appendChild(typing);
-        }
         stream.scrollTop = stream.scrollHeight;
       }
 
@@ -1820,99 +1359,21 @@
 
       async function deleteChat(chat) {
         if (!chat || !currentUser || !window.confirm("Diese Unterhaltung wirklich löschen?")) return;
-        const result = await supabase.from(CHAT_TABLE)
-          .delete().eq("id", chat.id).eq("user_id", currentUser.id);
-        if (result.error) {
-          toast("Die Unterhaltung konnte nicht gelöscht werden.");
-          return;
-        }
-        chats = chats.filter(function (item) { return item.id !== chat.id; });
-        chatPrefs.pinned = chatPrefs.pinned.filter(id => id !== chat.id);
-        chatPrefs.locked = chatPrefs.locked.filter(id => id !== chat.id);
-        if (activeChatId === chat.id) {
-          const firstUnlocked = chats.find(item => !chatPrefs.locked.includes(item.id));
-          activeChatId = firstUnlocked ? firstUnlocked.id : null;
-        }
-        if (unlockedChatId === chat.id) unlockedChatId = null;
-        await saveChatPreferences();
+        const result = await supabase.from(CHAT_TABLE).delete().eq("id",chat.id).eq("user_id",currentUser.id);
+        if (result.error) { toast("Die Unterhaltung konnte nicht gelöscht werden."); return; }
+        chats = chats.filter(item => item.id !== chat.id);
+        if (activeChatId === chat.id) activeChatId = chats.length ? chats[0].id : null;
         renderAll();
         toast("Unterhaltung gelöscht.");
       }
 
-      function renderEngineStatus(status) {
-        const ready = Boolean(status && status.ready);
-        $("promptInput").disabled = !ready || busy;
-        $("sendButton").disabled = !ready || busy;
-        $("composerNote").textContent = ready
-          ? "Deine Nachricht wird direkt vom verbundenen HIA-Modell verarbeitet."
-          : "Der Neural Core ist noch nicht verbunden. Nachrichten werden bis dahin nicht an einen KI-Dienst gesendet.";
-        $("promptInput").placeholder = ready ? "Nachricht an LiveOS HIA …" : "HIA 1.6 wird nach der Integration hier verfügbar sein …";
-      }
-
-      function closeSidebar() {
-        $("sidebar").classList.remove("open");
-        $("scrim").classList.remove("open");
-      }
-
-      async function submitMessage(text) {
-        const clean = String(text || "").trim();
-        if (!clean || busy) return;
-        if (!window.LiveOSHIA || !window.LiveOSHIA.isReady()) {
-          toast("Der HIA Neural Core ist noch nicht verbunden.");
-          renderEngineStatus(window.LiveOSHIA ? window.LiveOSHIA.getStatus() : null);
-          return;
-        }
-        let chat = activeChat() || createChat();
-        if (!chat) return;
-
-        busy = true;
-        generatingChatId = chat.id;
-        renderEngineStatus(window.LiveOSHIA.getStatus());
-        $("promptInput").value = "";
-        const now = new Date().toISOString();
-        chat.messages.push({ role: "user", text: clean, time: now, attachments: [] });
-        if (chat.messages.filter(function (item) { return item.role === "user"; }).length === 1) {
-          chat.title = clean.length > 42 ? clean.slice(0, 42) + "…" : clean;
-        }
-        chat.updatedAt = Date.now();
-        renderAll();
-
-        try {
-          await persistChat(chat);
-          const payload = {
-            messages: chat.messages.map(function (item) {
-              return { role: item.role, content: item.text };
-            }),
-            options: { temperature: 0.7, maxNewTokens: 512 }
-          };
-          const response = await window.LiveOSHIA.generate(payload);
-          const answer = typeof response === "string" ? response : response && typeof response.text === "string" ? response.text : "";
-          if (!answer.trim()) throw new Error("Das HIA-Modell hat eine leere Antwort zurückgegeben.");
-          chat.messages.push({
-            role: "assistant",
-            text: answer.trim(),
-            time: new Date().toISOString(),
-            attachments: []
-          });
-          chat.updatedAt = Date.now();
-          await persistChat(chat);
-          announceChatCompletion(chat);
-        } catch (error) {
-          console.error("LiveOS HIA generation failed:", error);
-          toast(error && error.message ? error.message : "Das HIA-Modell konnte nicht antworten.");
-        } finally {
-          busy = false;
-          generatingChatId = null;
-          renderAll();
-          renderEngineStatus(window.LiveOSHIA ? window.LiveOSHIA.getStatus() : null);
-          $("promptInput").focus();
-        }
+      function submitMessage(text) {
+        if (String(text || "").trim()) toast("Der Chat ist derzeit noch nicht verfügbar.");
       }
 
       async function activateUser(user) {
         if (!user || !user.id) return;
         currentUser = user;
-        await loadChatPreferences();
         startChatRealtime(user.id);
         showApp();
         try {
@@ -2002,8 +1463,6 @@
         currentUser = null;
         chats = [];
         activeChatId = null;
-        unlockedChatId = null;
-        chatPrefs = normalizeChatPrefs(null);
         showAuth();
         setAuthMode("signin");
       }
@@ -2058,27 +1517,6 @@
       $("backToSigninButton").addEventListener("click", function () { setAuthMode("signin"); });
       $("newChatButton").addEventListener("click", function () { createChat(); });
       $("logoutButton").addEventListener("click", logout);
-      $("pinChatAction").addEventListener("click", togglePinForSelectedChat);
-      $("lockChatAction").addEventListener("click", toggleLockForSelectedChat);
-      $("deleteChatAction").addEventListener("click", deleteSelectedChat);
-      $("chatPinForm").addEventListener("submit", submitChatPin);
-      $("modelPickerButton").addEventListener("click", function () {
-        renderModelCards();
-        $("modelPickerDialog").hidden = false;
-      });
-      document.querySelectorAll("[data-close-dialog]").forEach(function (button) {
-        button.addEventListener("click", function () { hideDialog(button.dataset.closeDialog); });
-      });
-      document.querySelectorAll(".dialog-backdrop").forEach(function (backdrop) {
-        backdrop.addEventListener("click", function (event) {
-          if (event.target === backdrop) backdrop.hidden = true;
-        });
-      });
-      document.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") {
-          document.querySelectorAll(".dialog-backdrop").forEach(backdrop => { backdrop.hidden = true; });
-        }
-      });
       $("menuButton").addEventListener("click", function () {
         $("sidebar").classList.add("open");
         $("scrim").classList.add("open");
@@ -2094,40 +1532,6 @@
           $("composerForm").requestSubmit();
         }
       });
-
-      if ("BroadcastChannel" in window) {
-        try {
-          completionBus = new BroadcastChannel("liveos-hia-chat-completed-v1");
-          completionBus.addEventListener("message", function (event) {
-            const data = event.data || {};
-            if (data.type !== "chat-completed" || !currentUser || data.userId !== currentUser.id) return;
-            showCompletionNotice(data.chatId, data.title, data.messageKey);
-          });
-        } catch (error) {
-          console.warn("LiveOS chat notifications unavailable in this browser:", error);
-        }
-      }
-
-      $("completionToast").addEventListener("click", async function () {
-        const targetId = notificationChatId;
-        $("completionToast").hidden = true;
-        window.clearTimeout(notificationTimer);
-        if (!targetId) return;
-        if (!chats.some(function (chat) { return chat.id === targetId; })) {
-          try { await loadChats(); } catch (error) { console.warn("Could not load notified chat:", error); }
-        }
-        if (chats.some(function (chat) { return chat.id === targetId; })) {
-          openChat(chats.find(function (chat) { return chat.id === targetId; }));
-        } else {
-          toast("Diese Unterhaltung konnte nicht geladen werden.");
-        }
-      });
-
-      if (window.LiveOSHIA && typeof window.LiveOSHIA.subscribe === "function") {
-        unsubscribeHIA = window.LiveOSHIA.subscribe(renderEngineStatus);
-      } else {
-        renderEngineStatus(null);
-      }
 
       window.addEventListener("load", function () {
         if ("serviceWorker" in navigator && location.protocol === "https:") {

@@ -1,56 +1,62 @@
 # LiveOS HIA – Neural Transformer
 
-Die aktive LiveOS-Weboberfläche wird auf den eigenen HIA-Neural-Core vorbereitet. Das Ziel ist eine schlanke Chat-App, deren Antworten ausschließlich vom angeschlossenen LiveOS-HIA-Modell erzeugt werden.
+LiveOS is being prepared as a focused chat interface for the in-house Hybrid Intelligence Architecture (HIA). The long-term goal is for the HIA Neural Core to be the sole answer-generation system.
 
-- Live-App: https://liveosai.github.io/LiveOS/
+- Website: https://liveosai.github.io/LiveOS/
 - Repository: https://github.com/liveosai/LiveOS
-- Supabase-Projekt: `hwopliqwicmzpeuvzvlk` (EU Central / Frankfurt)
-- Aktueller UI-Arbeitszweig: `hia-only-cleanup`
-- Veröffentlichungsstatus: Die Änderungen dieses Zweigs sind noch nicht in `main` übernommen.
+- Supabase project: `hwopliqwicmzpeuvzvlk` (EU Central / Frankfurt)
+- Current working branch: `hia-only-cleanup`
+- Publishing: this branch is not yet merged into `main`.
 
-## Aktive HIA-Oberfläche
+## Active HIA surface
 
-- `index.html` – schlanke HIA-Chatoberfläche mit Kontoanmeldung, privatem Chatverlauf und responsivem Layout.
-- `assets/liveos-hia-bridge.js` – stabile Schnittstelle zwischen Chatoberfläche und späterem HIA-Inferenzadapter. Die Datei enthält keine Modellgewichte und trainiert kein Modell.
-- `sw.js` – Cache ausschließlich für die HIA-Oberfläche und die dafür erforderlichen Dateien.
-- `rechtliches.html` – aktuelle Transparenz- und Datenschutzhinweise zur tatsächlich aktiven Oberfläche.
-- Die Oberfläche zeigt keinen Bonuscode-Bereich und keinen lokalen KI-Statusindikator.
+- `index.html` – responsive HIA chat interface, account sign-in, private conversation history, chat actions, PIN-gated chat views and a future model selector.
+- `assets/liveos-hia-bridge.js` – stable interface between the chat surface and the future HIA inference adapter. It contains no model weights and does not train a model.
+- `assets/liveos-knowledge-core.js` and `assets/liveos-lifelong-core.js` – reusable knowledge and memory components reserved for future HIA integration.
+- `sw.js` – offline cache for the HIA surface only.
+- `rechtliches.html` – current data-protection and legal information for the active surface.
+- `LNI-NEURAL-ROADMAP.md` – separate architecture and research roadmap.
+- `training/` – separate HIA training environment. It is not part of this interface cleanup.
 
-## Chat- und Vorschaufunktionen
+## Conversations and chat controls
 
-- Anmeldung und private Unterhaltungssynchronisierung erfolgen über Supabase Auth und `public.liveos_ai_conversations`.
-- Die Tabelle hat aktivierte Row-Level-Security. Chatdaten werden dem jeweiligen Konto zugeordnet.
-- Fertige Antworten in anderen Chats werden als dezente Benachrichtigung oben rechts angezeigt. Die Synchronisierung nutzt Supabase Realtime; weitere geöffnete Tabs desselben Browsers erhalten Hinweise zusätzlich über BroadcastChannel.
-- HTML-Codeblöcke werden in einer eingebetteten Projektvorschau dargestellt. Die Vorschau läuft in einem isolierten `iframe` ohne Same-Origin-Rechte; eine Content-Security-Policy blockiert externe Netzwerkverbindungen. CSS- und JavaScript-Codeblöcke können an ein HTML-Projekt angefügt werden.
-- Für andere Programmiersprachen zeigt die Karte den Quellcode an. Eine echte Live-Vorschau wird derzeit für HTML/CSS/JavaScript unterstützt.
-- Während die HIA-Antwort erstellt wird, zeigt der Chat einen eigenen Schreibindikator.
+- Authentication and private conversation synchronization use Supabase Auth and `public.liveos_ai_conversations`.
+- Row-Level Security is enabled. Each conversation belongs to its authenticated account.
+- Finishing replies in other chats can appear as a temporary notification at the top-right.
+- Long-press, right-click or the action control on a chat opens its actions: pin, lock or delete.
+- The sidebar separates pinned, regular and locked chats.
+- PINs are four digits. The browser derives a PBKDF2-SHA-256 hash with a random salt; the plaintext PIN is never stored. PIN preferences sync through the account-scoped `public.liveos_user_preferences` row.
+- The chat PIN is an additional interface gate only. It does not encrypt conversation contents and does not replace account authentication or database Row-Level Security.
 
-## HIA-Integration
+## Future model selection and payments
 
-Der HIA-Bridge-Vertrag ist vorbereitet:
+The yellow lightning control opens a model catalogue for planned HIA specializations (general, code, reasoning/math and language). At this stage the catalogue is a preview and lets the user save a preferred model for later. No listed model is currently connected or available through this picker.
+
+PayPal is a possible future payment channel only. There is no active checkout, subscription, payment processing, model store or price list in this version.
+
+## HIA integration status
+
+The HIA bridge contract is prepared:
 
 - `LiveOSHIA.connect(engine, modelInfo)`
 - `LiveOSHIA.generate({ messages, options })`
 - `LiveOSHIA.getStatus()`
 - `LiveOSHIA.subscribe(listener)`
 
-In diesem UI-Zweig ist noch kein HIA-Modelladapter verbunden. Das Nachrichtenfeld bleibt daher gesperrt, bis der echte Neural Core angeschlossen wurde. Es gibt keinen externen KI-Fallback und keine Weiterleitung neuer Prompts an einen anderen Modellanbieter.
+The actual HIA model adapter is not yet connected in this branch. The message composer therefore remains disabled until the real Neural Core is connected. No external AI fallback or third-party answer-generation service is used.
 
-Die HIA-Trainingsumgebung, Modellgewichte, Tokenizer, Checkpoints und die separate LNI-Forschungsroadmap wurden in diesem UI-Arbeitszweig nicht bearbeitet.
+## Data and privacy
 
-## Bewusst getrennte Bestandsdateien
+The active interface uses Supabase for authentication, private conversations and account-scoped interface preferences. The PIN hash/salt and preferred-model marker are stored in the user's preferences; chat messages remain protected by the existing account-based RLS policies and are not encrypted with the chat PIN.
 
-`index-alltagsassistent-backup.html` bleibt als unveränderte Sicherung des früheren Alltagsassistenten erhalten. Ältere Module und Backend-Funktionen werden nicht von der neuen HIA-Oberfläche geladen. Bestehende Konten und Chatdatensätze werden nicht pauschal gelöscht.
+Before connecting the HIA runtime, review and update the privacy information for the actual model execution location, stored artifacts, model files and any data recipients.
 
-## Datenschutz und Betrieb
+The public frontend contains only the Supabase publishable key. Never put a Supabase secret or service-role key in browser code.
 
-Die Chatoberfläche nutzt Supabase zur Anmeldung und Synchronisierung privater Unterhaltungen. Der HIA-Modelladapter ist in diesem Zweig noch nicht verbunden; solange er fehlt, werden Nachrichten nicht an ein KI-Modell gesendet. Die Datenflüsse müssen vor Aktivierung der späteren HIA-Laufzeit erneut geprüft und in `rechtliches.html` ergänzt werden.
+## Development checks
 
-Die öffentlichen LiveOS-Dateien enthalten ausschließlich den für den Browser vorgesehenen Supabase-Publishable-Key. Ein Supabase-Service-Role-Key oder andere geheime Server-Schlüssel dürfen niemals in Frontend-Dateien abgelegt werden.
+The HIA UI workflow checks embedded JavaScript syntax, the HIA bridge, service worker, manifest and key UI invariants. A successful static check does not replace visual testing on mobile and desktop browsers.
 
-## Veröffentlichungsablauf
+## Historical database migrations
 
-1. Änderungen auf `hia-only-cleanup` prüfen.
-2. HTML/JavaScript, Vorschau-Sandbox, Authentifizierung, Chatverlauf und Realtime-Hinweise testen.
-3. Pull Request nach `main` erstellen und erst nach erfolgreicher Prüfung veröffentlichen.
-4. Vor öffentlicher Aktivierung des HIA-Modells Modelllaufzeit, Datenfluss und Lizenzinformationen dokumentieren.
+Earlier migration files are retained as immutable migration history so existing project history remains reproducible. The latest HIA cleanup migration removes the retired tables, schedules and routines from the live database. These historical scripts do not represent active product features.

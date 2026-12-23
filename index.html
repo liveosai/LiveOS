@@ -130,7 +130,7 @@
     .typing-dots i:nth-child(3) { animation-delay:.32s; }
     @keyframes typing-bounce { 0%,60%,100% { transform:translateY(0); opacity:.5; } 30% { transform:translateY(-4px); opacity:1; } }
     @media (prefers-reduced-motion: reduce) {
-      .spinner, .typing-dots i { animation:none; }
+      .app-splash-logo, .app-splash-dots span, .typing-dots i { animation:none; }
       .completion-toast { animation:none; }
     }
     .composer-wrap { padding: 14px 0 0; border-top: 1px solid var(--line); }
@@ -163,15 +163,38 @@
     .auth-submit:disabled { opacity: .58; cursor: wait; }
     .auth-secondary { display: block; margin: 13px auto 0; padding: 5px; border: 0; color: #7c899b; background: transparent; cursor: pointer; font-size: 10px; }
     .auth-secondary:hover { color: var(--blue); }
-    .loading-screen { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: var(--page); color: #738096; font-size: 12px; }
-    .spinner {
-      width: 25px; height: 25px; margin: 0 auto 13px;
-      border: 2px solid #e6edf8; border-top-color: var(--blue);
-      border-right-color: #8fb2f5; border-radius: 50%;
-      animation: spin .8s cubic-bezier(.58,.12,.42,.88) infinite;
-      transform-origin: center; will-change: transform;
+    .loading-screen {
+      position:fixed; z-index:90; inset:0; display:flex; align-items:center; justify-content:center;
+      padding:24px;
+      background:
+        radial-gradient(ellipse at 18% 14%,rgba(218,228,244,.55),transparent 38%),
+        radial-gradient(ellipse at 82% 86%,rgba(220,225,237,.45),transparent 40%),
+        linear-gradient(145deg,#f7f9fc 0%,#fff 54%,#f2f5fa 100%);
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
+    .app-splash-content { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:17px; }
+    .app-splash-logo {
+      display:grid; width:88px; height:88px; place-items:center; padding:15px;
+      border:1px solid rgba(255,255,255,.96); border-radius:27px; background:#0f172a;
+      box-shadow:0 17px 42px rgba(15,23,42,.16),inset 0 1px 0 rgba(255,255,255,.16);
+      animation:splashMarkIn .55s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .app-splash-logo img { display:block; width:100%; height:100%; }
+    .app-splash-dots { display:flex; align-items:center; justify-content:center; gap:7px; height:12px; margin-top:1px; }
+    .app-splash-dots span {
+      width:7px; height:7px; border-radius:50%; background:#0f172a; opacity:.22;
+      animation:splashDotPulse 1.05s ease-in-out infinite;
+    }
+    .app-splash-dots span:nth-child(2) { animation-delay:.16s; }
+    .app-splash-dots span:nth-child(3) { animation-delay:.32s; }
+    @keyframes splashDotPulse {
+      0%,80%,100% { opacity:.24; transform:translateY(0) scale(.82); }
+      40% { opacity:1; transform:translateY(-3px) scale(1); }
+    }
+    @keyframes splashMarkIn {
+      from { opacity:0; transform:translateY(9px) scale(.94); }
+      to { opacity:1; transform:translateY(0) scale(1); }
+    }
+    #loadingScreen[hidden] { display:none; }
     .scrim { display: none; }
     .toast { position: fixed; z-index: 100; left: 50%; bottom: 20px; max-width: calc(100% - 32px); padding: 11px 15px; border: 1px solid var(--line); border-radius: 11px; color: #445169; background: white; box-shadow: var(--shadow); font-size: 11px; transform: translateX(-50%); }
     .topbar-spacer { min-width: 20px; }
@@ -233,10 +256,11 @@
     .chat-more { width:29px; height:29px; flex:0 0 29px; display:grid; place-items:center; border:0; border-radius:8px; color:#8d9ab0; background:transparent; cursor:pointer; font-size:15px; letter-spacing:1px; opacity:.2; }
     .history-item:hover .chat-more, .chat-more:focus-visible { opacity:1; }
     .chat-more:hover { color:#245bc1; background:#edf3ff; }
-    .model-picker-trigger { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border:1px solid #f1d77a; border-radius:13px; color:#8c6500; background:linear-gradient(145deg,#fff8d8,#ffed9d); box-shadow:0 4px 12px rgba(212,166,35,.15),inset 0 1px 0 rgba(255,255,255,.9); cursor:pointer; transition:transform .15s,box-shadow .15s; }
+    .model-picker-trigger { min-width:92px; height:40px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0 12px; border:1px solid #f1d77a; border-radius:13px; color:#8c6500; background:linear-gradient(145deg,#fff8d8,#ffed9d); box-shadow:0 4px 12px rgba(212,166,35,.15),inset 0 1px 0 rgba(255,255,255,.9); cursor:pointer; transition:transform .15s,box-shadow .15s; white-space:nowrap; }
     .model-picker-trigger:hover { transform:translateY(-1px); box-shadow:0 7px 15px rgba(212,166,35,.2); }
     .model-picker-trigger:active { transform:scale(.96); }
-    .model-picker-trigger span { font-size:19px; line-height:1; font-weight:900; }
+    .model-picker-trigger svg, .dialog-icon.yellow svg { display:block; width:18px; height:18px; flex:0 0 18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .model-picker-label { font-size:11px; line-height:1; font-weight:780; letter-spacing:-.01em; }
     .model-mini-mark { display:inline-grid; width:17px; height:17px; place-items:center; margin-right:5px; vertical-align:-3px; border:1px solid #f1dc95; border-radius:6px; color:#927018; background:#fff6d8; font-size:10px; }
     .dialog-backdrop { position:fixed; inset:0; z-index:150; display:grid; place-items:center; padding:16px; background:rgba(20,32,55,.27); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); }
     .dialog-card { width:min(100%,390px); max-height:min(80dvh,650px); overflow:auto; padding:20px; border:1px solid rgba(255,255,255,.95); border-radius:21px; background:#fff; box-shadow:0 24px 75px rgba(26,45,79,.2); animation:dialog-in .16s ease-out both; }
@@ -271,7 +295,7 @@
     @media (max-width:480px) {
       .model-grid { grid-template-columns:1fr; }
       .dialog-card { padding:17px; }
-      .model-picker-trigger { width:38px; height:38px; flex-basis:38px; }
+      .model-picker-trigger { min-width:0; width:auto; height:38px; flex-basis:auto; padding:0 10px; }
       .chat-more { opacity:.55; }
     }
 
@@ -311,7 +335,14 @@
   </style>
 </head>
 <body>
-  <div class="loading-screen" id="loadingScreen"><div><div class="spinner"></div>LiveOS wird vorbereitet …</div></div>
+  <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite" aria-label="LiveOS wird geladen">
+    <div class="app-splash-content">
+      <div class="app-splash-logo">
+        <img src="./assets/liveos-icon.svg" alt="LiveOS">
+      </div>
+      <div class="app-splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+  </div>
 
   <div class="app" id="app" hidden>
     <aside class="sidebar" id="sidebar" aria-label="Unterhaltungen">
@@ -359,7 +390,10 @@
 
         <div class="composer-wrap">
           <form class="composer" id="composerForm">
-            <button class="model-picker-trigger" id="modelPickerButton" type="button" aria-label="HIA-Modelle ansehen" title="Modelle ansehen"><span aria-hidden="true">⚡</span></button>
+            <button class="model-picker-trigger" id="modelPickerButton" type="button" aria-label="Modelle ansehen" title="Modelle ansehen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-11.2a.5.5 0 0 1 .86.46L12.5 9h6.55a1 1 0 0 1 .78 1.63l-9.9 11.2a.5.5 0 0 1-.86-.46L10.5 15H4z"/></svg>
+              <span class="model-picker-label">Modelle</span>
+            </button>
             <textarea id="promptInput" rows="1" disabled placeholder="HIA 1.6 wird nach der Integration hier verfügbar sein …" aria-label="Nachricht"></textarea>
             <button class="send-button" id="sendButton" type="submit" disabled>Senden</button>
           </form>
@@ -449,12 +483,12 @@
   <div class="dialog-backdrop" id="modelPickerDialog" hidden>
     <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="modelPickerHeading">
       <div class="dialog-head">
-        <div class="dialog-icon yellow" aria-hidden="true">⚡</div>
+        <div class="dialog-icon yellow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-11.2a.5.5 0 0 1 .86.46L12.5 9h6.55a1 1 0 0 1 .78 1.63l-9.9 11.2a.5.5 0 0 1-.86-.46L10.5 15H4z"/></svg></div>
         <div class="dialog-heading"><strong id="modelPickerHeading">HIA-Modelle</strong><span>Wähle später das passende Spezialmodell.</span></div>
         <button class="dialog-close" type="button" data-close-dialog="modelPickerDialog" aria-label="Schließen">×</button>
       </div>
       <div class="model-grid" id="modelGrid"></div>
-      <p class="model-payment-note">⚡ Geplant: Später sollen weitere HIA-Modelle je nach Fähigkeit verfügbar sein. Käufe und Abos können dann unter anderem über PayPal laufen. Es ist noch keine Bezahlfunktion angeschlossen.</p>
+      <p class="model-payment-note">Geplant: Später sollen weitere HIA-Modelle je nach Fähigkeit verfügbar sein. Käufe und Abos können dann unter anderem über PayPal laufen. Es ist noch keine Bezahlfunktion angeschlossen.</p>
       <p class="model-unavailable">Die Modelle sind derzeit in Entwicklung. Noch wird kein Modell durch diese Auswahl gestartet.</p>
       <button class="dialog-secondary" type="button" data-close-dialog="modelPickerDialog">Schließen</button>
     </section>
@@ -487,6 +521,13 @@
       let pinDialogMode = "";
       let pinDialogChat = null;
       let unlockedChatId = null;
+      const loadingWatchdog = window.setTimeout(function () {
+        const screen = $("loadingScreen");
+        if (screen && !screen.hidden) {
+          screen.hidden = true;
+          showAuth("LiveOS konnte den Start nicht rechtzeitig abschließen. Bitte prüfe deine Verbindung und lade die Seite neu.", "error");
+        }
+      }, 25000);
       const modelCatalog = [
         { id:"universal", name:"HIA Universal", detail:"Allgemeine Aufgaben, Erklären und Wissen" },
         { id:"code", name:"HIA Code", detail:"Programmierung, Debugging und Softwareentwicklung" },
@@ -1411,14 +1452,32 @@
         }
       }
 
+      function withTimeout(promise, milliseconds, message) {
+        let timer = null;
+        return Promise.race([
+          Promise.resolve(promise),
+          new Promise(function (_, reject) {
+            timer = window.setTimeout(function () { reject(new Error(message)); }, milliseconds);
+          })
+        ]).finally(function () { window.clearTimeout(timer); });
+      }
+
       async function activateUser(user) {
         if (!user || !user.id) return;
         currentUser = user;
-        await loadChatPreferences();
-        startChatRealtime(user.id);
         showApp();
+        startChatRealtime(user.id);
+
         try {
-          await loadChats();
+          await withTimeout(loadChatPreferences(), 2500, "Das Laden der Einstellungen dauert zu lange.");
+        } catch (error) {
+          console.warn("LiveOS chat preferences timed out:", error);
+          try { chatPrefs = normalizeChatPrefs(JSON.parse(localStorage.getItem(chatPrefsKey()) || "{}")); }
+          catch { chatPrefs = normalizeChatPrefs(null); }
+        }
+
+        try {
+          await withTimeout(loadChats(), 5000, "Das Laden des Chatverlaufs dauert zu lange.");
         } catch (error) {
           console.error("LiveOS chats could not be loaded:", error);
           toast("Der Chatverlauf konnte nicht geladen werden.");
@@ -1547,6 +1606,7 @@
         } catch (error) {
           showAuth(error && error.message ? error.message : "LiveOS konnte nicht gestartet werden.", "error");
         } finally {
+          window.clearTimeout(loadingWatchdog);
           $("loadingScreen").hidden = true;
         }
       }

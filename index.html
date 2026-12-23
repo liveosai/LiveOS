@@ -1267,7 +1267,17 @@
           body.className = "message-body";
           const label = document.createElement("div");
           label.className = "message-label";
-          label.textContent = message.role === "user" ? "Du" : "LiveOS HIA";
+          if (message.role === "assistant") {
+            const modelMark = document.createElement("span");
+            modelMark.className = "model-mini-mark";
+            modelMark.textContent = "⚡";
+            modelMark.setAttribute("aria-hidden", "true");
+            const modelName = document.createElement("span");
+            modelName.textContent = "LiveOS HIA";
+            label.append(modelMark, modelName);
+          } else {
+            label.textContent = "Du";
+          }
           const text = document.createElement("div");
           if (message.role === "assistant") {
             renderMessageContent(body, message.text);

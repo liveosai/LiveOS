@@ -1,7 +1,7 @@
 {
-  "name": "LiveOS HIA – Neural Transformer",
-  "short_name": "LiveOS HIA",
-  "description": "Die Chatoberfläche für das eigene LiveOS-HIA-Sprachmodell.",
+  "name": "LiveOS – Deine persönliche KI",
+  "short_name": "LiveOS",
+  "description": "Deine persönliche KI für Fragen, Texte und Projekte.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",

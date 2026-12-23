@@ -893,23 +893,8 @@
         $("accountAvatar").textContent = email.slice(0, 1).toUpperCase();
       }
 
-      async function deleteLegacySession(chat) {
-        if (!chat || !chat.geminiInteractionId) return;
-        // The legacy endpoint is used only to remove a previously created external session.
-        // It is never used to generate new answers or to send new prompts.
-        try {
-          const result = await supabase.functions.invoke("liveos-chat", {
-            body: { action: "delete", conversationId: chat.id }
-          });
-          if (result.error) console.warn("Legacy remote-session cleanup failed:", result.error);
-        } catch (error) {
-          console.warn("Legacy remote-session cleanup failed:", error);
-        }
-      }
-
       async function deleteChat(chat) {
         if (!chat || !currentUser || !window.confirm("Diese Unterhaltung wirklich löschen?")) return;
-        await deleteLegacySession(chat);
         const result = await supabase.from(CHAT_TABLE)
           .delete().eq("id", chat.id).eq("user_id", currentUser.id);
         if (result.error) {

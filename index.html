@@ -1224,7 +1224,7 @@
         $("authConfirm").required = signup || recovery;
         $("authPassword").autocomplete = signup || recovery ? "new-password" : "current-password";
         $("authTitle").textContent = signup ? "Dein LiveOS-Konto." : forgot ? "Passwort zurücksetzen." : recovery ? "Neues Passwort festlegen." : "Bei LiveOS anmelden.";
-        $("authCopy").textContent = signup ? "Erstelle dein Konto für den privaten Chatverlauf." : forgot ? "Du erhältst per E-Mail einen Link zum Zurücksetzen deines Passworts." : recovery ? "Wähle ein neues Passwort für dein LiveOS-Konto." : "Melde dich an, um deinen privaten Chatverlauf zu öffnen.";
+        $("authCopy").textContent = signup ? "Erstelle dein kostenloses Konto, sichere deine Unterhaltungen und nutze LiveOS ohne das 3-Chat-Demo-Limit." : forgot ? "Du erhältst per E-Mail einen Link zum Zurücksetzen deines Passworts." : recovery ? "Wähle ein neues Passwort für dein LiveOS-Konto." : "Melde dich an, um deinen privaten Chatverlauf weiterzuführen.";
         $("authSubmit").textContent = signup ? "Konto erstellen" : forgot ? "Reset-Link senden" : recovery ? "Passwort speichern" : "Anmelden";
         $("forgotButton").hidden = !(mode === "signin");
         $("backToSigninButton").hidden = !(forgot || recovery);

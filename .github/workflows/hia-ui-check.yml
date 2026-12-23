@@ -37,10 +37,10 @@ jobs:
           from pathlib import Path
           import re
           html = Path("index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>', html, flags=re.I)
+          scripts = re.findall(r'<script\b([^>]*)>([\s\\S]*?)</script\s*>', html, flags=re.I)
           inline = []
           for attrs, body in scripts:
-              if re.search(r'\\bsrc\\s*=', attrs, flags=re.I):
+              if re.search(r'\bsrc\s*=', attrs, flags=re.I):
                   continue
               if body.strip():
                   inline.append(body)
@@ -78,7 +78,8 @@ jobs:
           assert "pointerdown" in html
           assert "liveos-hia-shell-v2" in service_worker
           assert "search.html" not in service_worker
-          assert "Die Chatnachrichten nicht" not in legal or "verschlüsselt" in legal
+          assert "verschlüsselt" in legal
+          assert "ersetzt weder die Kontoanmeldung" in legal
           assert "chat PIN" in readme
           assert not re.search(r"gemini|qwen|webllm|liveos-search|openrouter|web-research|searchQueries|bonus|alltagsassistent", html + service_worker, flags=re.I)
           legacy_paths = [

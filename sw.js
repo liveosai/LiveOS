@@ -1,4 +1,4 @@
-const CACHE_NAME = "liveos-hia-shell-v6";
+const CACHE_NAME = "liveos-hia-shell-v7";
 const SHELL_FILES = [
   "./index.html",
   "./manifest.webmanifest",

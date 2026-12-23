@@ -1,0 +1,73 @@
+name: Validate LiveOS HIA UI
+
+on:
+  push:
+    branches: [hia-only-cleanup]
+  pull_request:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "assets/liveos-hia-bridge.js"
+      - "sw.js"
+      - "manifest.webmanifest"
+      - "rechtliches.html"
+      - ".github/workflows/hia-ui-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Extract inline JavaScript
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          html = Path("index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>', html, flags=re.I)
+          inline = []
+          for attrs, body in scripts:
+              if re.search(r'\\bsrc\\s*=', attrs, flags=re.I):
+                  continue
+              if body.strip():
+                  inline.append(body)
+          if len(inline) < 2:
+              raise SystemExit(f"Expected at least two inline scripts, found {len(inline)}")
+          for number, body in enumerate(inline, start=1):
+              Path(f"/tmp/liveos-inline-{number}.js").write_text(body, encoding="utf-8")
+          print(f"Extracted {len(inline)} inline scripts.")
+          PY
+
+      - name: Check JavaScript syntax
+        run: |
+          for file in /tmp/liveos-inline-*.js; do node --check "$file"; done
+          node --check assets/liveos-hia-bridge.js
+          node --check sw.js
+
+      - name: Check manifest and HIA-only shell
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, re
+          html = Path("index.html").read_text(encoding="utf-8")
+          service_worker = Path("sw.js").read_text(encoding="utf-8")
+          with Path("manifest.webmanifest").open(encoding="utf-8") as f:
+              manifest = json.load(f)
+          assert "LiveOS HIA" in manifest["name"]
+          assert "completionToast" in html
+          assert "code-project-card" in html
+          assert 'sandbox", "allow-scripts' in html
+          assert "liveos-hia-shell-v1" in service_worker
+          assert not re.search(r"bonus|model-status|status-dot", html, flags=re.I)
+          print("Manifest and HIA UI checks passed.")
+          PY

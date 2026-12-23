@@ -1,4 +1,4 @@
-const CACHE_NAME = "liveos-hia-shell-v1";
+const CACHE_NAME = "liveos-hia-shell-v2";
 const SHELL_FILES = [
   "./index.html",
   "./manifest.webmanifest",
@@ -26,7 +26,9 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter(name => (name.startsWith("liveos-shell-") || name.startsWith("liveos-hia-shell-")) && name !== CACHE_NAME).map(name => caches.delete(name)));
+    await Promise.all(names.filter(name =>
+      (name.startsWith("liveos-shell-") || name.startsWith("liveos-hia-shell-")) && name !== CACHE_NAME
+    ).map(name => caches.delete(name)));
     await self.clients.claim();
   })());
 });
@@ -38,11 +40,6 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
-    const isLegacySearch = url.pathname.endsWith("/search.html");
-    if (isLegacySearch) {
-      event.respondWith(Response.redirect(new URL("./", self.registration.scope).href, 302));
-      return;
-    }
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
       try {

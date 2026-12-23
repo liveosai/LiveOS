@@ -12,7 +12,7 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <title>LiveOS – Deine persönliche KI</title>
 <script>
-    window.liveosSupabaseReady = new Promise(function (resolve) {
+    window.loadLiveOSSupabase = function () { return new Promise(function (resolve) {
       var sources = [
         "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0",
         "https://unpkg.com/@supabase/supabase-js@2.121.0"
@@ -31,7 +31,7 @@
 
         var script = document.createElement("script");
         var settled = false;
-        var timer = window.setTimeout(function () { finish(false); }, 6000);
+        var timer = window.setTimeout(function () { finish(false); }, 3500);
 
         function finish(loaded) {
           if (settled) return;
@@ -54,8 +54,7 @@
       }
 
       tryNextSource();
-    });
-  </script>
+    }); };  </script>
   <style>
     :root {
       color-scheme: light;
@@ -1368,8 +1367,8 @@ body.liveos-drawer-open{overflow:hidden}
         if (supabase) return supabase;
         if (!supabaseReadyPromise) {
           supabaseReadyPromise = withTimeout(
-            window.liveosSupabaseReady,
-            14000,
+            window.loadLiveOSSupabase(),
+            8500,
             "Der Supabase-Client konnte nicht rechtzeitig geladen werden."
           ).then(function (ready) {
             if (!ready || !window.supabase || typeof window.supabase.createClient !== "function") {
@@ -2116,27 +2115,20 @@ body.liveos-drawer-open{overflow:hidden}
       function startSpeechInput(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("Spracheingabe wird von diesem Browser nicht unterstützt.");return;}const r=new R();r.lang="de-DE";r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";if(t){const i=$("promptInput");i.value=(i.value?i.value.trim()+" ":"")+t;i.focus();}};r.onerror=()=>toast("Die Spracheingabe konnte nicht gestartet werden.");try{r.start();}catch{toast("Die Spracheingabe ist gerade nicht verfügbar.");}}
 
       async function initialize() {
-        // Never block the interface on a third-party SDK or a cloud request.
+        // Show the local chat immediately; restore a saved session in the background.
         startGuestMode();
-        try {
-          await ensureSupabaseClient();
-          const result = await withTimeout(
-            supabase.auth.getSession(),
-            8000,
-            "Die Anmeldung hat zu lange gedauert. Der Gastmodus bleibt verfügbar."
-          );
+        ensureSupabaseClient().then(function(client) {
+          return withTimeout(client.auth.getSession(), 5000, "Session-Wiederherstellung dauerte zu lange.");
+        }).then(function(result) {
           if (result.error) throw result.error;
-          if (result.data.session && result.data.session.user) {
-            await activateUser(result.data.session.user);
-          }
-        } catch (error) {
+          if (result.data.session && result.data.session.user) return activateUser(result.data.session.user);
+        }).catch(function(error) {
           supabaseInitError = error && error.message ? error.message : "Supabase ist momentan nicht erreichbar.";
-          console.warn("LiveOS is continuing in guest mode because Supabase is unavailable:", error);
-          if (!currentUser) startGuestMode();
-        } finally {
+          console.warn("LiveOS session restore will retry when sign-in is used:", error);
+        }).finally(function() {
           clearLoadingFallback();
           $("loadingScreen").hidden = true;
-        }
+        });
       }
       $("authForm").addEventListener("submit",submitAuth);
       $("authCloseButton").addEventListener("click",closeAuth);

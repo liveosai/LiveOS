@@ -82,11 +82,12 @@
       <ul>
         <li><strong>Konto und Anmeldung:</strong> E-Mail-Adresse, interne Konto-ID, Anmeldestatus und – falls beim Erstellen des Kontos angegeben – Anzeigename.</li>
         <li><strong>Chatverlauf:</strong> Unterhaltungs-ID, Titel, Nachrichten, Rollen (Nutzer/Assistent), Zeitangaben sowie technische Metadaten des Gesprächs.</li>
+        <li><strong>HIA-Oberflächenpräferenzen:</strong> angepinnte und gesperrte Chat-IDs, der Hash und Salt eines vierstelligen PIN-Codes sowie die Vormerkung einer künftigen Modellvariante.</li>
         <li><strong>Technische Betriebsdaten:</strong> Verbindungs- und Zugriffsdaten können bei Hosting-, CDN- und Backend-Anbietern in deren Sicherheits- und Betriebsprotokollen anfallen.</li>
       </ul>
 
       <h3>2.3 Wo die Daten verarbeitet werden</h3>
-      <p>Die statische Webseite wird über GitHub Pages bereitgestellt. Anmeldung und privater Chatverlauf werden über das LiveOS-Supabase-Projekt verarbeitet. Das Projekt ist in der Region EU Central (Frankfurt) eingerichtet. Der Chatverlauf liegt in der privaten Datenbanktabelle <code>liveos_ai_conversations</code>; Row-Level-Security ist aktiviert und ordnet Datensätze dem jeweiligen Nutzerkonto zu.</p>
+      <p>Die statische Webseite wird über GitHub Pages bereitgestellt. Anmeldung und privater Chatverlauf werden über das LiveOS-Supabase-Projekt verarbeitet. Das Projekt ist in der Region EU Central (Frankfurt) eingerichtet. Der Chatverlauf liegt in der privaten Datenbanktabelle <code>liveos_ai_conversations</code>; die Oberflächenpräferenzen liegen in <code>liveos_user_preferences</code>. Row-Level-Security ist aktiviert und ordnet beide Datensätze dem jeweiligen Nutzerkonto zu.</p>
 
       <h3>2.4 HIA-Modell und Nachrichtenverarbeitung</h3>
       <p>Die Oberfläche enthält eine technische Schnittstelle für den späteren LiveOS-HIA-Neural-Core. In der hier vorbereiteten Version ist noch kein HIA-Modelladapter verbunden. Solange das Modell nicht verbunden ist, bleibt das Nachrichtenfeld gesperrt; es wird keine Nachricht an ein externes KI-Modell gesendet.</p>
@@ -98,7 +99,7 @@
           <thead><tr><th>Dienst</th><th>Aktuelle Funktion und Datenfluss</th></tr></thead>
           <tbody>
             <tr><td><strong>GitHub Pages / GitHub</strong></td><td>Statisches Hosting und Auslieferung der Webseiten-Dateien. Dabei können technische Besuchs- und Verbindungsdaten verarbeitet werden. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a>.</td></tr>
-            <tr><td><strong>Supabase</strong></td><td>Authentifizierung, Kontositzungen, privater Chatverlauf und Datenbankzugriffe. Projektregion: Frankfurt (EU Central). <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a>.</td></tr>
+            <tr><td><strong>Supabase</strong></td><td>Authentifizierung, Kontositzungen, privater Chatverlauf, HIA-Oberflächenpräferenzen und Datenbankzugriffe. Projektregion: Frankfurt (EU Central). <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a>.</td></tr>
             <tr><td><strong>jsDelivr</strong></td><td>Auslieferung der Supabase-JavaScript-Bibliothek an den Browser. Dabei können technische Verbindungsdaten wie IP-Adresse und Browserinformationen anfallen. <a href="https://www.jsdelivr.com/terms/privacy-policy" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a>.</td></tr>
           </tbody>
         </table>
@@ -113,8 +114,13 @@
     </section>
 
     <section class="section" id="speicher">
-      <h2>3. Browser-Speicher und Cookies</h2>
-      <p>Die HIA-Oberfläche verwendet den Browser-Speicher für die von Supabase verwaltete Anmeldesitzung und einen Service-Worker-Cache für die statischen App-Dateien. Dieser Speicher unterstützt die Anmeldung und die technische Bereitstellung der Web-App.</p>
+      <h2>3. PIN-Schutz, Modellübersicht und Browser-Speicher</h2>
+      <h3>3.1 Gesperrte Chats</h3>
+      <p>Der vierstellige Chat-PIN wird im Browser mit PBKDF2-SHA-256 und einem zufälligen Salt gehasht. Gespeichert werden nur Hash und Salt, nicht der PIN im Klartext. Diese Funktion ist eine zusätzliche Sperre in der Benutzeroberfläche: Sie verschlüsselt die Chatnachrichten nicht und ersetzt weder die Kontoanmeldung noch die Row-Level-Security der Datenbank. Die eigentlichen Nachrichten bleiben in der geschützten Chat-Datenbank gespeichert.</p>
+      <h3>3.2 HIA-Modellübersicht und Zahlungen</h3>
+      <p>Die Modellübersicht zeigt geplante HIA-Spezialisierungen und kann eine Vormerkung in den Kontoeinstellungen speichern. In dieser Version sind die Modelle noch nicht über die Auswahl verfügbar. PayPal ist lediglich als mögliche spätere Zahlungsoption vorgesehen; es gibt derzeit keine Zahlungsabwicklung, kein Checkout und kein aktives Abonnement.</p>
+      <h3>3.3 Browser-Speicher</h3>
+      <p>Die HIA-Oberfläche verwendet den Browser-Speicher für die von Supabase verwaltete Anmeldesitzung und einen Service-Worker-Cache für die statischen App-Dateien. Dies unterstützt Anmeldung und technische Bereitstellung der Web-App.</p>
       <p>Die Oberfläche bindet derzeit keine eigenen Werbe- oder Analyse-Tracker ein. Die App setzt keine eigenen Marketing-Cookies. Externe Hosting- und CDN-Anbieter können bei der Auslieferung ihrer Ressourcen jedoch eigene technische Datenverarbeitungen durchführen.</p>
       <p>Die rechtliche Einordnung des Zugriffs auf Endeinrichtungen ist anhand der tatsächlichen Implementierung zu prüfen. Maßgebliche Vorschrift: <a href="https://www.gesetze-im-internet.de/ttdsg/__25.html" target="_blank" rel="noopener noreferrer">§ 25 TDDDG</a>.</p>
     </section>
@@ -125,6 +131,8 @@
         <li>KI-generierte Inhalte können Fehler enthalten und ersetzen keine fachliche Prüfung.</li>
         <li>Gib keine Passwörter, Zugangsdaten oder andere vertrauliche Informationen in den Chat ein.</li>
         <li>Die HIA-Modellintegration ist in dieser vorbereiteten Oberfläche noch nicht aktiv.</li>
+        <li>Die Chat-PIN-Sperre ist keine Verschlüsselung der gespeicherten Nachrichten.</li>
+        <li>Die Modellübersicht und PayPal-Angabe beschreiben nur geplante Funktionen; es werden keine Zahlungen verarbeitet.</li>
         <li>Die Oberfläche zeigt nur Funktionen an, die in dieser HIA-Version tatsächlich eingebunden sind.</li>
       </ul>
     </section>

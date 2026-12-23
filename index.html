@@ -542,7 +542,11 @@
         if (payload.eventType === "DELETE") {
           const deletedId = payload.old && payload.old.id;
           chats = chats.filter(function (chat) { return chat.id !== deletedId; });
-          if (activeChatId === deletedId) activeChatId = chats.length ? chats[0].id : null;
+          if (activeChatId === deletedId) {
+            const firstUnlocked = chats.find(chat => !chatPrefs.locked.includes(chat.id));
+            activeChatId = firstUnlocked ? firstUnlocked.id : null;
+            unlockedChatId = null;
+          }
           renderAll();
           return;
         }
@@ -696,7 +700,9 @@
         if (result.error) throw result.error;
         if (currentUser.id !== userId) return;
         chats = (result.data || []).map(normalizeChat);
-        activeChatId = chats.length ? chats[0].id : null;
+        const firstUnlocked = chats.find(chat => !chatPrefs.locked.includes(chat.id));
+        activeChatId = firstUnlocked ? firstUnlocked.id : null;
+        unlockedChatId = null;
         renderAll();
       }
 
@@ -878,7 +884,7 @@
         const chat = pinDialogChat;
         if (!chat) return;
         const pin = $("chatPinInput").value.trim();
-        if (!/^\\d{4}$/.test(pin)) {
+        if (!/^\d{4}$/.test(pin)) {
           $("chatPinMessage").textContent = "Bitte gib genau vier Ziffern ein.";
           return;
         }
@@ -1595,9 +1601,7 @@
           try { await loadChats(); } catch (error) { console.warn("Could not load notified chat:", error); }
         }
         if (chats.some(function (chat) { return chat.id === targetId; })) {
-          activeChatId = targetId;
-          renderAll();
-          closeSidebar();
+          openChat(chats.find(function (chat) { return chat.id === targetId; }));
         } else {
           toast("Diese Unterhaltung konnte nicht geladen werden.");
         }

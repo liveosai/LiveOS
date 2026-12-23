@@ -667,7 +667,7 @@
         }
         if (jsSource && !/<script[\s>]/i.test(source)) {
           const safeJs = String(jsSource).replace(/<\/script/gi, "<\\/script");
-          source = source.replace(/<\/body>/i, "<script>" + safeJs + "</script></body>");
+          source = source.replace(/<\/body>/i, "<script>" + safeJs + "<" + "/script></body>");
         }
         return source;
       }

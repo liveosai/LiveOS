@@ -1096,6 +1096,80 @@
     @media (prefers-reduced-motion: reduce) {
       .auth-hero, .auth-card { animation:none; }
     }
+
+:root{--liveos-navy:#173b63;--liveos-navy-hover:#214e7d;--liveos-blue:#3b82f6}
+html,body{width:100%;min-height:100%;margin:0;background:#fff;color:#17191c}body{overflow-x:hidden}
+.app{display:flex;min-height:100dvh;width:100%;padding:0;gap:0;background:#fff}
+.main{display:flex;flex:1;flex-direction:column;width:100%;min-width:0;min-height:100dvh;overflow:hidden;border:0;border-radius:0;background:#fff;box-shadow:none}
+.topbar{position:relative;z-index:5;height:62px;min-height:62px;flex:0 0 62px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border:0;background:#fff}
+.topbar-left{display:flex;align-items:center;gap:13px;min-width:0}.menu-button{width:38px;height:38px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:#202326;background:#f7f7f7;cursor:pointer}
+.menu-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.page-title strong{color:#17191c;font-size:17px;font-weight:750;letter-spacing:-.45px}
+.top-login-button{min-width:105px;height:42px;padding:0 20px;border:0;border-radius:999px;color:#fff;background:var(--liveos-navy);cursor:pointer;font-size:13px;font-weight:700}.top-login-button:hover{background:var(--liveos-navy-hover)}.top-login-button[hidden]{display:none!important}
+.content{width:100%;max-width:900px;height:calc(100dvh - 62px);min-height:0;flex:1;display:flex;flex-direction:column;margin:0 auto;padding:0 18px}
+.welcome{display:flex;flex:1;flex-direction:column;align-items:center;justify-content:center;padding:20px 0 34px;text-align:center;animation:none}.welcome-icon-wrap,.welcome-icon,.eyebrow,.welcome-copy{display:none!important}
+.welcome h1{margin:0;color:#242629;font-size:clamp(25px,4.5vw,31px);line-height:1.2;font-weight:500;letter-spacing:-.9px}
+.chat-stream{display:none;flex:1;min-height:0;overflow-y:auto;padding:12px 0 18px;scrollbar-width:thin}.chat-stream.visible{display:block}
+.message{gap:12px;margin:17px 0 22px}.message.user{flex-direction:row;justify-content:flex-start}.message-avatar{width:30px;height:30px;flex:0 0 30px;border:1px solid #e7e8eb;border-radius:50%;color:var(--liveos-navy);background:#f4f6f8}
+.message.user .message-avatar{color:var(--liveos-navy);background:#f2f5f9}.message-body{max-width:min(84%,760px)}.message-text{border:1px solid #e8eaed;border-radius:16px;background:#f7f7f8;color:#242629;font-size:14px;line-height:1.6}
+.message.user .message-text{color:#172033!important;background:#f2f5f9;border-color:#e4e9f0;-webkit-text-fill-color:#172033}
+.composer-wrap{position:sticky;bottom:0;z-index:4;flex:0 0 auto;width:100%;max-width:800px;margin:0 auto;padding:10px 0 calc(12px + env(safe-area-inset-bottom));border:0;background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 14%)}
+.composer{min-height:58px;display:flex;align-items:center;gap:9px;padding:7px 8px 7px 12px;border:1px solid #e2e4e7;border-radius:999px;background:#fff;box-shadow:0 2px 9px rgba(0,0,0,.045)}
+.composer textarea{min-width:0;min-height:40px;max-height:120px;flex:1;resize:none;align-self:center;padding:10px 2px;border:0;outline:0;color:#202226;background:transparent;font-size:15px;line-height:1.4}
+.composer textarea::placeholder{color:#85888e;opacity:1}.composer textarea:disabled{opacity:.78;-webkit-text-fill-color:#85888e}
+.composer-icon-button{width:34px;height:38px;flex:0 0 34px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;color:#25282c;background:transparent;cursor:pointer}
+.composer-icon-button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.voice-mode-button{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:0;border-radius:50%;color:#fff;background:var(--liveos-blue);cursor:pointer}
+.voice-mode-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}.voice-mode-button:hover{background:#2563eb}.send-button,.composer-note,.footer-links{display:none!important}
+.sidebar{position:fixed;inset:0 auto 0 0;z-index:61;width:min(340px,88vw);height:100dvh;min-height:100dvh;display:flex;flex-direction:column;padding:18px 16px 13px;border:0;border-radius:0 18px 18px 0;background:#fff;box-shadow:8px 0 35px rgba(0,0,0,.11);transform:translateX(-104%);transition:transform 240ms cubic-bezier(.2,.72,.25,1);overflow:hidden}
+.sidebar.open{transform:translateX(0)}.drawer-header{height:42px;flex:0 0 42px;display:flex;align-items:center;justify-content:space-between;padding:0 3px 0 7px}.drawer-header strong{color:#17191c;font-size:19px;font-weight:760;letter-spacing:-.55px}
+.drawer-search-button{width:37px;height:37px;display:grid;place-items:center;border:0;border-radius:50%;color:#202326;background:transparent;cursor:pointer}.drawer-search-button:hover{background:#f4f5f6}
+.drawer-search-button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}.drawer-search-wrap{flex:0 0 auto;padding:0 2px}.drawer-search-wrap input{width:100%;height:41px;margin:8px 0 2px;padding:0 13px;border:1px solid #e4e6e9;border-radius:12px;outline:0;background:#f7f7f8;font-size:13px}
+.drawer-scroll{flex:1;min-height:0;overflow-y:auto;padding:10px 0 14px}.drawer-nav{display:flex;flex-direction:column;gap:2px}.drawer-item{width:100%;min-height:48px;display:flex;align-items:center;gap:15px;padding:0 11px;border:0;border-radius:11px;color:#202226;background:transparent;text-align:left;cursor:pointer;font-size:15px;font-weight:540}
+.drawer-item:hover{background:#f5f6f7}.drawer-item svg{width:22px;height:22px;flex:0 0 22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.drawer-history-block{margin-top:14px}.section-label{margin:12px 10px 7px;color:#888d95;font-size:11px;font-weight:650;letter-spacing:.15px;text-transform:none}.history{min-height:0;max-height:210px;overflow-y:auto;padding:0 2px 8px}
+.history-empty{padding:9px 10px;color:#888d95;font-size:12px}.history-item{padding:2px 3px;margin:1px 0;border-radius:10px}.history-item.active{background:#f1f3f5}.history-open{padding:9px 8px;color:#34383e;font-size:12px}.history-item.active .history-open{color:var(--liveos-navy)}.history-delete{opacity:.55}
+.drawer-promo{margin:14px 2px 5px;padding:16px 15px 14px;border-radius:17px;background:#f4f5f6;color:#1e2125}.drawer-promo h2{margin:0;color:#202226;font-size:15px;font-weight:720;line-height:1.35}.drawer-promo p{margin:8px 0 13px;color:#565b62;font-size:12px;line-height:1.5}
+.drawer-promo button{width:100%;min-height:42px;border:0;border-radius:999px;color:#30343a;background:#e7e8ea;cursor:pointer;font-size:13px;font-weight:680}.drawer-promo button:hover{background:#dfe1e4}
+.drawer-user-card{margin:15px 2px 6px;padding:13px;border:1px solid #e7e9ec;border-radius:15px}.drawer-user-heading{display:flex;align-items:center;gap:10px}.drawer-user-heading .avatar{width:36px;height:36px}
+.account-copy{min-width:0;flex:1}.account-copy strong{display:block;color:#25282c;font-size:12px}.account-email{display:block;overflow:hidden;margin-top:3px;color:#737982;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.logout{width:100%;min-height:39px;margin-top:12px;border:1px solid #e4e6e9;border-radius:11px;color:#343940;background:#fff;cursor:pointer;font-size:12px;font-weight:650}
+.sidebar-bottom{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:12px 1px 2px;border-top:1px solid #eceef0}.drawer-new-chat{height:46px;flex:1;display:flex;justify-content:center;align-items:center;gap:9px;border:0;border-radius:999px;color:#fff;background:var(--liveos-navy);cursor:pointer;font-size:14px;font-weight:700}
+.drawer-new-chat:hover{background:var(--liveos-navy-hover)}.drawer-new-chat svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.drawer-settings-button{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border:1px solid #e6e8eb;border-radius:50%;color:#343940;background:#fff;cursor:pointer}
+.drawer-settings-button:hover{background:#f5f6f7}.drawer-settings-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.scrim{display:none}.scrim.open{display:block;position:fixed;inset:0;z-index:60;background:rgba(15,18,22,.42);-webkit-backdrop-filter:blur(1px);backdrop-filter:blur(1px)}
+.auth-screen{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.42);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+.auth-sheet{position:relative;width:min(100%,560px);max-height:min(89dvh,780px);overflow-y:auto;padding:13px 22px calc(22px + env(safe-area-inset-bottom));border:1px solid #eceef0;border-bottom:0;border-radius:29px 29px 0 0;background:#fff;box-shadow:0 -12px 38px rgba(0,0,0,.08);animation:sheet-rise 250ms cubic-bezier(.18,.72,.25,1) both}
+.auth-sheet-handle{width:43px;height:5px;margin:0 auto 18px;border-radius:99px;background:#c9cacc}.auth-close-button{position:absolute;top:19px;right:19px;width:31px;height:31px;display:grid;place-items:center;border:0;border-radius:50%;color:#383b40;background:transparent;cursor:pointer;font-size:25px;line-height:1}
+.auth-close-button:hover{background:#f3f4f5}.auth-standard-view,.saved-account-view{width:100%;max-width:440px;margin:0 auto}
+.auth-standard-view h1,.saved-account-view h1{margin:12px 0 10px;color:#17191c;text-align:center;font-size:23px;line-height:1.22;font-weight:760;letter-spacing:-.55px}
+.auth-copy,.saved-account-view>p{max-width:370px;margin:0 auto 22px;color:#666b72;text-align:center;font-size:14px;line-height:1.55}.social-login-list{display:flex;flex-direction:column;gap:9px}
+.social-login-button{width:100%;min-height:52px;display:flex;align-items:center;justify-content:center;gap:11px;padding:0 18px;border:1px solid #d9dbde;border-radius:999px;color:#17191c;background:#fff;cursor:pointer;font-size:14px;font-weight:620}
+.social-login-button:hover,.auth-outline-pill:hover{background:#f8f9fa}.social-login-button svg{width:19px;height:19px}.social-login-button[data-auth-provider="phone"] svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:22px 0 17px;color:#777b81;font-size:11px}.auth-divider:before,.auth-divider:after{content:"";height:1px;flex:1;background:#eceef0}
+#authForm{display:flex;flex-direction:column;gap:0}.field{display:block;margin:0 0 13px;color:#4b5057;font-size:12px;font-weight:620}.field>span{display:block;margin-bottom:6px}
+.field input{width:100%;height:54px;margin:0;padding:0 16px;border:1px solid #dfe1e4;border-radius:999px;color:#181a1d;background:#f7f7f8;font-size:15px}.field input:focus{border-color:#9baec4;outline:3px solid rgba(23,59,99,.09)}
+#emailField:not([hidden])>span{display:none}#emailField:not([hidden]) input{height:56px}.auth-message{min-height:0;margin:3px 0 9px;color:#626971;font-size:12px;line-height:1.5;text-align:center}
+.auth-message.error{color:#b74750}.auth-message.success{color:#23845f}.auth-message.info{padding:10px 12px;border-radius:12px;color:#315b9c;background:#eff5ff}
+.auth-submit{width:100%;min-height:55px;margin:0;border:0;border-radius:999px;color:#fff;background:var(--liveos-navy);cursor:pointer;font-size:14px;font-weight:740}.auth-submit:hover{background:var(--liveos-navy-hover)}.auth-submit:disabled{opacity:.56;cursor:wait}
+.auth-secondary{display:block;margin:12px auto 0;padding:5px 8px;border:0;color:#60656d;background:transparent;cursor:pointer;font-size:12px}.auth-secondary:hover{color:var(--liveos-navy);text-decoration:underline}
+.saved-account-card{display:flex;align-items:center;gap:8px;min-height:89px;padding:8px 12px;border:1px solid #e1e3e6;border-radius:22px;background:#fff}
+.saved-account-select{min-width:0;flex:1;display:flex;align-items:center;gap:13px;padding:2px;border:0;color:#17191c;background:transparent;text-align:left;cursor:pointer}
+.saved-account-select img,.saved-account-initials{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:50%;object-fit:cover;color:#fff;background:var(--liveos-navy);font-size:17px;font-weight:700}
+.saved-account-text{min-width:0;display:flex;flex-direction:column;gap:4px}.saved-account-text strong{overflow:hidden;color:#202226;font-size:14px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
+.saved-account-text small{overflow:hidden;color:#767b82;font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.saved-account-remove{width:32px;height:32px;flex:0 0 32px;border:0;border-radius:50%;color:#44484e;background:transparent;cursor:pointer;font-size:21px}.saved-account-remove:hover{background:#f3f4f5}
+.auth-outline-pill{width:100%;min-height:52px;margin:0 0 10px;padding:0 14px;border:1px solid #d9dbde;border-radius:999px;color:#17191c;background:#fff;cursor:pointer;font-size:14px;font-weight:620}
+.cookie-backdrop{position:fixed;inset:0;z-index:85;display:flex;align-items:flex-end;justify-content:center;padding:0;background:rgba(0,0,0,.43);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.cookie-sheet{width:min(100%,520px);padding:25px 22px calc(21px + env(safe-area-inset-bottom));border:1px solid #eceef0;border-bottom:0;border-radius:29px 29px 0 0;background:#fff;box-shadow:0 -12px 38px rgba(0,0,0,.08);animation:sheet-rise 250ms cubic-bezier(.18,.72,.25,1) both}
+.cookie-sheet h2{margin:0 0 7px;color:#1c1f23;font-size:16px;font-weight:760}.cookie-sheet p{margin:0 0 17px;color:#656a72;font-size:13px;line-height:1.6}.cookie-sheet a{color:#59616b;text-decoration:underline;text-underline-offset:2px}
+.cookie-reject-button,.cookie-accept-button{width:100%;min-height:47px;display:block;margin-top:9px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:690}
+.cookie-reject-button{border:1px solid #e0e2e5;color:#30343a;background:#fff}.cookie-reject-button:hover{background:#f7f8f9}.cookie-accept-button{border:1px solid var(--liveos-navy);color:#fff;background:var(--liveos-navy)}.cookie-accept-button:hover{background:var(--liveos-navy-hover)}
+@keyframes sheet-rise{from{opacity:.7;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:761px){.topbar{padding:0 28px}.content{padding:0 28px}.sidebar{width:340px}}
+@media(max-width:760px){.topbar{height:59px;min-height:59px;flex-basis:59px;padding:0 15px}.content{height:calc(100dvh - 59px);padding:0 13px}.composer-wrap{padding-bottom:calc(10px + env(safe-area-inset-bottom))}.composer{min-height:55px;gap:6px;padding:6px 7px 6px 10px}.composer textarea{font-size:14px}.composer-icon-button{width:31px;flex-basis:31px}.voice-mode-button{width:39px;height:39px;flex-basis:39px}.auth-sheet{padding-right:18px;padding-left:18px}.auth-standard-view h1,.saved-account-view h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.sidebar,.auth-sheet,.cookie-sheet{transition:none;animation:none}}
+
   </style>
 </head>
 <body>
@@ -1129,117 +1203,75 @@
   </script>
 
   <div class="app" id="app" hidden>
-    <aside class="sidebar" id="sidebar" aria-label="Unterhaltungen">
-      <div class="brand">
-        <img src="./assets/liveos-icon.svg" alt="">
-        <div><div class="brand-name">LiveOS</div><div class="brand-sub">Deine persönliche KI</div></div>
+    <aside class="sidebar" id="sidebar" aria-label="LiveOS-Menü">
+      <div class="drawer-header"><strong>LiveOS</strong><button class="drawer-search-button" id="drawerSearchButton" type="button" aria-label="Chats durchsuchen"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button></div>
+      <div class="drawer-search-wrap"><input id="drawerSearchInput" type="search" placeholder="Chats durchsuchen" aria-label="Chats durchsuchen" hidden></div>
+      <div class="drawer-scroll">
+        <nav class="drawer-nav" aria-label="LiveOS-Funktionen">
+          <button class="drawer-item" id="drawerImagesButton" type="button"><svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="13.5" height="13.5" rx="2.5"></rect><circle cx="8.2" cy="8.7" r="1.25"></circle><path d="m5 15 3.5-3.5 2.4 2.1 2.4-2.7 3.7 4.1M8 20h10.5a2 2 0 0 0 2-2V7.5"></path></svg><span>Bilder</span></button>
+          <button class="drawer-item" id="drawerPluginsButton" type="button"><svg viewBox="0 0 24 24"><path d="M8.2 4.2a3 3 0 0 0-3 3v2.1H4a2 2 0 0 0-2 2v3.4a2 2 0 0 0 2 2h1.2v.1a3 3 0 0 0 6 0v-.1h2.1v1.2a2 2 0 0 0 2 2h3.4a2 2 0 0 0 2-2v-3.4a2 2 0 0 0-2-2h-1.2v-2.1h1.2a2 2 0 0 0 2-2V7.2a2 2 0 0 0-2-2h-3.4a2 2 0 0 0-2 2v1.2h-2.1V7.2a3 3 0 0 0-3-3Z"></path></svg><span>Plugins</span></button>
+          <button class="drawer-item" id="modelPickerButton" type="button" aria-label="Modelle ansehen"><svg viewBox="0 0 24 24"><path d="M12.5 2.5 4.3 13h6.1l-1 8.5L19.7 11h-6.1l-1.1-8.5Z"></path></svg><span>Modelle</span></button>
+          <button class="drawer-item" id="drawerHelpButton" type="button"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.5-1.9 3M12 17.2h.01"></path></svg><span>Hilfe</span></button>
+          <button class="drawer-item" id="drawerResearchButton" type="button"><svg viewBox="0 0 24 24"><path d="m3 11 18-7-7 18-3-8-8-3ZM11 14l4-4"></path></svg><span>Deep Research</span></button>
+        </nav>
+        <div class="drawer-history-block"><div class="section-label">Letzte Chats</div><div class="history" id="historyList"><div class="history-empty">Deine Unterhaltungen erscheinen hier.</div></div></div>
+        <section class="drawer-promo" id="drawerGuestCard"><h2>Erhalte Antworten, die auf dich zugeschnitten sind</h2><p>Melde dich an, um deine Chats zu speichern und alle Funktionen von LiveOS zu nutzen.</p><button id="drawerLoginButton" type="button">Anmelden</button></section>
+        <section class="drawer-user-card" id="drawerUserCard" hidden><div class="drawer-user-heading"><div class="avatar" id="accountAvatar">L</div><div class="account-copy"><strong>Angemeldet</strong><span class="account-email" id="accountEmail">Konto</span></div></div><button class="logout" id="logoutButton" type="button">Abmelden</button></section>
       </div>
-      <button class="new-chat" id="newChatButton" type="button"><span aria-hidden="true">＋</span> Neue Unterhaltung</button>
-      <div class="section-label">Chatverlauf</div>
-      <div class="history" id="historyList"><div class="history-empty">Deine Unterhaltungen erscheinen hier.</div></div>
       <div class="sidebar-bottom">
-        <div class="account-row">
-          <div class="avatar" id="accountAvatar">L</div>
-          <div class="account-copy"><div class="account-email" id="accountEmail">Angemeldet</div></div>
-        </div>
-        <button class="logout" id="logoutButton" type="button">Abmelden</button>
+        <button class="drawer-new-chat" id="newChatButton" type="button"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"></path></svg><span>Chat</span></button>
+        <button class="drawer-settings-button" id="settingsButton" type="button" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="m19.4 15 .1.1a1.8 1.8 0 0 1-2.5 2.5l-.1-.1a1.8 1.8 0 0 0-3 .9v.2a1.8 1.8 0 0 1-3.6 0v-.2a1.8 1.8 0 0 0-3-.9l-.1.1a1.8 1.8 0 0 1-2.5-2.5l.1-.1a1.8 1.8 0 0 0-.9-3H3.7a1.8 1.8 0 0 1 0-3.6h.2a1.8 1.8 0 0 0 .9-3l-.1-.1a1.8 1.8 0 0 1 2.5-2.5l.1.1a1.8 1.8 0 0 0 3-.9v-.2a1.8 1.8 0 0 1 3.6 0v.2a1.8 1.8 0 0 0 3 .9l.1-.1a1.8 1.8 0 0 1 2.5 2.5l-.1.1a1.8 1.8 0 0 0 .9 3h.2a1.8 1.8 0 0 1 0 3.6h-.2a1.8 1.8 0 0 0-.9 3Z"></path></svg></button>
       </div>
     </aside>
     <div class="scrim" id="scrim"></div>
-
     <main class="main">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen">☰</button>
-          <div class="page-title"><strong>LiveOS</strong><span>Deine persönliche KI</span></div>
-        </div>
-        <div class="topbar-spacer" aria-hidden="true"></div>
-      </header>
-
+      <header class="topbar"><div class="topbar-left"><button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen"><svg viewBox="0 0 24 24"><path d="M4 7h15M8 14h12"></path></svg></button><div class="page-title"><strong>LiveOS</strong></div></div><button class="top-login-button" id="topLoginButton" type="button">Anmelden</button></header>
       <section class="content">
-        <div class="welcome" id="welcomePanel">
-          <div class="welcome-icon-wrap"><img class="welcome-icon" src="./assets/liveos-icon.svg" alt="LiveOS"></div>
-          <div class="eyebrow">DEIN RAUM FÜR IDEEN &amp; LÖSUNGEN</div>
-          <h1>Womit kann ich dir helfen?</h1>
-          <p class="welcome-copy" id="welcomeCopy">Von der ersten Idee bis zur fertigen Lösung. Stelle Fragen, entwickle Projekte und denke gemeinsam mit LiveOS weiter.</p>
-        </div>
-
+        <div class="welcome" id="welcomePanel"><h1>Woran arbeitest du?</h1></div>
         <div class="chat-stream" id="chatStream" aria-live="polite"></div>
-
-        <div class="composer-wrap">
-          <form class="composer" id="composerForm">
-            <button class="model-picker-trigger" id="modelPickerButton" type="button" aria-label="Modelle ansehen" title="Modelle ansehen">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-11.2a.5.5 0 0 1 .86.46L12.5 9h6.55a1 1 0 0 1 .78 1.63l-9.9 11.2a.5.5 0 0 1-.86-.46L10.5 15H4z"/></svg>
-              <span class="model-picker-label">Modelle</span>
-            </button>
-            <textarea id="promptInput" rows="1" disabled placeholder="Schreibe eine Nachricht an LiveOS …" aria-label="Nachricht"></textarea>
-            <button class="send-button" id="sendButton" type="submit" disabled>Senden</button>
-          </form>
-          <p class="composer-note" id="composerNote">Der Chat ist derzeit noch nicht verfügbar.</p>
-          <nav class="footer-links" aria-label="Rechtliche Informationen">
-            <a href="./rechtliches.html#impressum">Impressum</a>
-            <a href="./rechtliches.html#datenschutz">Datenschutz</a>
-            <a href="https://github.com/liveosai/LiveOS" target="_blank" rel="noopener noreferrer">Quellcode</a>
-          </nav>
-        </div>
+        <div class="composer-wrap"><form class="composer" id="composerForm">
+          <button class="composer-icon-button" id="plusButton" type="button" aria-label="Datei hinzufügen"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></button>
+          <textarea id="promptInput" rows="1" disabled placeholder="LiveOS fragen" aria-label="LiveOS fragen"></textarea>
+          <input id="attachmentInput" type="file" accept="image/*,.pdf,.txt,.doc,.docx" multiple hidden>
+          <button class="composer-icon-button" id="microphoneButton" type="button" aria-label="Spracheingabe"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"></path></svg></button>
+          <button class="voice-mode-button" id="voiceModeButton" type="button" aria-label="Sprachmodus starten"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"></path></svg></button>
+          <button class="send-button" id="sendButton" type="submit" disabled>Senden</button>
+        </form><p class="composer-note" id="composerNote">Gastmodus · maximal 3 Chats.</p>
+        <nav class="footer-links" aria-label="Rechtliche Informationen"><a href="./rechtliches.html#impressum">Impressum</a><a href="./rechtliches.html#datenschutz">Datenschutz</a><a href="https://github.com/liveosai/LiveOS" target="_blank" rel="noopener noreferrer">Quellcode</a></nav></div>
       </section>
-    </main>
+    </main></main>
   </div>
 
   <section class="auth-screen" id="authScreen" hidden aria-labelledby="authTitle">
-    <div class="auth-layout">
-      <section class="auth-hero" aria-label="LiveOS">
-        <div class="auth-hero-orbit auth-hero-orbit-one"></div>
-        <div class="auth-hero-orbit auth-hero-orbit-two"></div>
-        <div class="auth-hero-glow"></div>
-        <div class="auth-hero-content">
-          <div class="auth-hero-brand">
-            <img src="./assets/liveos-icon.svg" alt="">
-            <span><strong>LiveOS</strong><small>HIA · NEURAL INTELLIGENCE</small></span>
-          </div>
-          <div class="auth-hero-kicker"><span></span><b id="authHeroKicker">WILLKOMMEN ZURÜCK</b></div>
-          <h2 id="authHeroTitle">Willkommen zurück bei LiveOS.</h2>
-          <p id="authHeroCopy">Melde dich an und mach dort weiter, wo deine Ideen warten.</p>
-          <div class="auth-hero-benefits">
-            <span>HIA-Technologie</span>
-            <span>Eigene Unterhaltungen</span>
-            <span>Ideen &amp; Projekte</span>
-          </div>
-        </div>
+    <div class="auth-sheet" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="auth-sheet-handle"></div><button class="auth-close-button" id="authCloseButton" type="button" aria-label="Schließen">×</button>
+      <section class="saved-account-view" id="savedAccountView" hidden>
+        <h1>Willkommen zurück</h1><p>Wähle ein Konto aus, um fortzufahren.</p>
+        <div class="saved-account-card"><button class="saved-account-select" id="useSavedAccountButton" type="button"><img id="savedAccountAvatar" alt="" hidden><span class="saved-account-initials" id="savedAccountInitials">L</span><span class="saved-account-text"><strong id="savedAccountName">LiveOS-Nutzer</strong><small id="savedAccountEmail">name@example.com</small></span></button><button class="saved-account-remove" id="removeSavedAccountButton" type="button" aria-label="Gespeichertes Konto entfernen">×</button></div>
+        <div class="auth-divider"><span>ODER</span></div>
+        <button class="auth-outline-pill" id="otherAccountButton" type="button">Mit anderem Konto anmelden</button><button class="auth-outline-pill" id="createAccountFromSavedButton" type="button">Konto erstellen</button>
       </section>
-
-      <div class="auth-card">
-      <div class="auth-form-heading">
-        <div class="auth-form-eyebrow">DEIN LIVEOS-KONTO</div>
-        <h1 id="authTitle">Bei LiveOS anmelden.</h1>
-        <p class="auth-copy" id="authCopy">Melde dich an, um deinen privaten Chatverlauf zu öffnen.</p>
-      </div>
-      <div class="auth-tabs" id="authTabs">
-        <button class="active" type="button" data-auth-mode="signin">Anmelden</button>
-        <button type="button" data-auth-mode="signup">Konto erstellen</button>
-      </div>
-      <form id="authForm">
-        <label class="field" id="nameField" hidden>Name
-          <input id="authName" type="text" maxlength="60" autocomplete="name" placeholder="Dein Name">
-        </label>
-        <label class="field" id="emailField">E-Mail-Adresse
-          <input id="authEmail" type="email" required autocomplete="email" placeholder="name@example.com">
-        </label>
-        <label class="field" id="passwordField">Passwort
-          <input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Mindestens 8 Zeichen">
-        </label>
-        <label class="field" id="confirmField" hidden>Passwort wiederholen
-          <input id="authConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Mindestens 8 Zeichen">
-        </label>
-        <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
-        <button class="auth-submit" id="authSubmit" type="submit">Anmelden</button>
-      </form>
-      <button class="auth-secondary" id="forgotButton" type="button">Passwort vergessen?</button>
-      <button class="auth-secondary" id="backToSigninButton" type="button" hidden>Zurück zur Anmeldung</button>
-      <button class="auth-guest-button" id="guestModeButton" type="button" hidden>Zurück zum Chat</button>
-      </div>
+      <section class="auth-standard-view" id="authStandardView">
+        <h1 id="authTitle">Anmelden oder registrieren</h1><p class="auth-copy" id="authCopy">Du erhältst intelligentere Antworten und kannst Dateien, Bilder und mehr hochladen.</p>
+        <div class="social-login-list" id="socialLoginList">
+          <button class="social-login-button" type="button" data-auth-provider="google"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M21.35 12.22c0-.72-.06-1.42-.18-2.09H12v3.95h5.24a4.48 4.48 0 0 1-1.94 2.94v2.42h3.14c1.84-1.7 2.91-4.2 2.91-7.22Z"/><path fill="#34A853" d="M12 21.6c2.63 0 4.84-.87 6.45-2.36l-3.14-2.42c-.87.58-1.98.93-3.31.93-2.54 0-4.7-1.71-5.47-4.02H3.28A9.74 9.74 0 0 0 12 21.6Z"/><path fill="#FBBC05" d="M6.53 13.73 3.28 16.23 6.53 13.73Z"/><path fill="#EA4335" d="M12 6.25c1.44 0 2.73.5 3.75 1.5l2.81-2.81C16.84 3.32 14.63 2.4 12 2.4a9.74 9.74 0 0 0-8.72 5.37l3.25 2.5C7.3 7.96 9.46 6.25 12 6.25Z"/></svg><span>Weiter mit Google</span></button>
+          <button class="social-login-button" type="button" data-auth-provider="apple"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M16.7 12.8c0-2.1 1.7-3.1 1.8-3.2-1-1.4-2.6-1.6-3.2-1.6-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.7-1.5 0-2.9.9-3.7 2.2-1.6 2.8-.4 7 1.1 9.3.8 1.1 1.6 2.4 2.8 2.3 1.1 0 1.5-.7 2.9-.7s1.8.7 3 .7c1.2 0 2-.1 2.8-1.4.9-1.2 1.3-2.4 1.3-2.5-.1 0-2.4-.9-2.4-5.2ZM14.5 6.5c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1.1.1 2.2-.5 2.8-1.3Z"/></svg><span>Weiter mit Apple</span></button>
+          <button class="social-login-button" type="button" data-auth-provider="phone"><svg viewBox="0 0 24 24"><path d="M7.2 3.5H5.4A2.4 2.4 0 0 0 3 5.9c0 8.3 6.8 15.1 15.1 15.1a2.4 2.4 0 0 0 2.4-2.4v-1.8a1.5 1.5 0 0 0-1.2-1.5l-3.1-.7a1.5 1.5 0 0 0-1.5.6l-.8 1.1a13 13 0 0 1-4.2-4.2l1.1-.8a1.5 1.5 0 0 0 .6-1.5l-.7-3.1a1.5 1.5 0 0 0-1.5-1.2Z"></path></svg><span>Weiter mit Telefonnummer</span></button>
+        </div>
+        <div class="auth-divider" id="authDivider"><span>ODER</span></div>
+        <form id="authForm">
+          <label class="field" id="nameField" hidden><span>Name</span><input id="authName" type="text" maxlength="60" autocomplete="name" placeholder="Dein Name"></label>
+          <label class="field" id="emailField"><span id="emailFieldLabel">E-Mail-Adresse</span><input id="authEmail" type="email" required autocomplete="email" placeholder="E-Mail-Adresse"></label>
+          <label class="field" id="passwordField" hidden><span>Passwort</span><input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Passwort"></label>
+          <label class="field" id="confirmField" hidden><span>Passwort wiederholen</span><input id="authConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Passwort wiederholen"></label>
+          <label class="field" id="authOtpField" hidden><span>Bestätigungscode</span><input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Code aus der SMS"></label>
+          <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div><button class="auth-submit" id="authSubmit" type="submit">Weiter</button>
+        </form>
+        <button class="auth-secondary" id="forgotButton" type="button" hidden>Passwort vergessen?</button><button class="auth-secondary" id="createAccountInlineButton" type="button" hidden>Konto erstellen</button><button class="auth-secondary" id="backToSigninButton" type="button" hidden>Zurück</button>
+      </section>
     </div>
   </section>
+  <section class="cookie-backdrop" id="cookieBanner" hidden aria-labelledby="cookieTitle"><div class="cookie-sheet" role="dialog" aria-modal="true" aria-labelledby="cookieTitle"><h2 id="cookieTitle">Wir verwenden Cookies</h2><p>Cookies sorgen dafür, dass LiveOS funktioniert, messen die Nutzung und unterstützen die Weiterentwicklung. Weitere Informationen findest du in unseren <a href="./rechtliches.html#datenschutz">Datenschutzinformationen</a>.</p><button class="cookie-reject-button" id="cookieRejectButton" type="button">Nicht unbedingt erforderliche ablehnen</button><button class="cookie-accept-button" id="cookieAcceptButton" type="button">Alle akzeptieren</button></div></section>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
@@ -1270,6 +1302,8 @@
       const CHAT_TABLE = "liveos_ai_conversations";
       const GUEST_STORAGE_KEY = "liveos.guest-session.v1";
       const GUEST_CHAT_LIMIT = 3;
+      const LAST_ACCOUNT_KEY = "liveos.last-account.v1";
+      const COOKIE_CONSENT_KEY = "liveos.cookie-consent.v1";
       const $ = function (id) { return document.getElementById(id); };
 
       function clearLoadingFallback() {
@@ -1289,6 +1323,9 @@
       let chats = [];
       let activeChatId = null;
       let authMode = "signin";
+      let authEmailStep = false;
+      let phoneOtpPending = false;
+      let hideSavedAccountChoice = false;
       let toastTimer = null;
       let chatRealtimeChannel = null;
       const modelCatalog = [
@@ -1419,57 +1456,19 @@
         }
       }
 
-      function setAuthMessage(message, type) {
-        const node = $("authMessage");
-        node.textContent = message || "";
-        node.className = "auth-message" + (type ? " " + type : "");
-      }
+      function setAuthMessage(message,type){const node=$("authMessage");if(!node)return;node.textContent=message||"";node.className="auth-message"+(type?" "+type:"");}
+      function readSavedAccount(){try{const x=JSON.parse(localStorage.getItem(LAST_ACCOUNT_KEY)||"null");return x&&(x.email||x.phone)?x:null;}catch{return null;}}
+      function rememberAccountFromUser(user){if(!user)return;const m=user.user_metadata||{},email=String(user.email||"").trim();if(!email)return;try{localStorage.setItem(LAST_ACCOUNT_KEY,JSON.stringify({email,name:String(m.display_name||m.full_name||m.name||email.split("@")[0]||"LiveOS-Nutzer"),avatar:String(m.avatar_url||m.picture||"")}));}catch(e){console.warn("LiveOS saved account could not be stored",e);}}
+      function renderSavedAccount(){const a=readSavedAccount(),yes=Boolean(a&&a.email);$("savedAccountView").hidden=!(authMode==="signin"&&!authEmailStep&&!hideSavedAccountChoice&&yes);$("authStandardView").hidden=authMode==="signin"&&!authEmailStep&&!hideSavedAccountChoice&&yes;if(!yes)return;const n=a.name||a.email.split("@")[0];$("savedAccountName").textContent=n;$("savedAccountEmail").textContent=a.email;const img=$("savedAccountAvatar"),initials=$("savedAccountInitials");if(a.avatar){img.src=a.avatar;img.hidden=false;initials.hidden=true;}else{img.removeAttribute("src");img.hidden=true;initials.hidden=false;initials.textContent=n.split(/\s+/).map(x=>x[0]).join("").slice(0,2).toUpperCase()||"L";}}
+      function setAuthMode(mode,keepStep){authMode=mode;if(!keepStep)authEmailStep=false;if(mode!=="phone")phoneOtpPending=false;const signup=mode==="signup",signin=mode==="signin",forgot=mode==="forgot",recovery=mode==="recovery",phone=mode==="phone",step=signin&&authEmailStep;
+        $("authTitle").textContent=signup?"Konto erstellen":forgot?"Passwort zurücksetzen":recovery?"Neues Passwort festlegen":phone?(phoneOtpPending?"Bestätigungscode eingeben":"Mit Telefonnummer anmelden"):step?"Passwort eingeben":"Anmelden oder registrieren";
+        $("authCopy").textContent=signup?"Erstelle dein kostenloses Konto, sichere deine Unterhaltungen und nutze LiveOS ohne das 3-Chat-Demo-Limit.":forgot?"Du erhältst per E-Mail einen Link zum Zurücksetzen deines Passworts.":recovery?"Wähle ein neues Passwort für dein LiveOS-Konto.":phone?(phoneOtpPending?"Gib den Code ein, den wir dir per SMS gesendet haben.":"Wir senden dir einen einmaligen Bestätigungscode per SMS."):step?"Gib dein Passwort ein, um dich bei LiveOS anzumelden.":"Du erhältst intelligentere Antworten und kannst Dateien, Bilder und mehr hochladen.";
+        $("socialLoginList").hidden=!(signin&&!step);$("authDivider").hidden=!(signin&&!step);$("emailField").hidden=recovery||(phone&&phoneOtpPending);$("emailFieldLabel").textContent=phone?"Telefonnummer":"E-Mail-Adresse";$("authEmail").type=phone?"tel":"email";$("authEmail").placeholder=phone?"+49 151 12345678":"E-Mail-Adresse";$("authEmail").autocomplete=phone?"tel":"email";$("authEmail").required=!recovery&&!(phone&&phoneOtpPending);$("nameField").hidden=!signup;$("passwordField").hidden=!(signup||recovery||step);$("confirmField").hidden=!(signup||recovery);$("authOtpField").hidden=!(phone&&phoneOtpPending);$("authOtp").required=phone&&phoneOtpPending;$("authPassword").required=signup||recovery||step;$("authConfirm").required=signup||recovery;$("authPassword").autocomplete=signup||recovery?"new-password":"current-password";$("authSubmit").textContent=signup?"Konto erstellen":forgot?"Reset-Link senden":recovery?"Passwort speichern":phone?(phoneOtpPending?"Bestätigen":"Code senden"):step?"Anmelden":"Weiter";$("forgotButton").hidden=!step;$("createAccountInlineButton").hidden=!step;$("backToSigninButton").hidden=!(forgot||recovery||phone);renderSavedAccount();}
+      function showAuth(message,type){clearLoadingFallback();$("loadingScreen").hidden=true;closeSidebar();hideSavedAccountChoice=false;$("authScreen").hidden=false;if(message)setAuthMessage(message,type||"error");renderSavedAccount();}
+      function closeAuth(){$("authScreen").hidden=true;$("app").hidden=false;}
+      function showApp(){clearLoadingFallback();$("loadingScreen").hidden=true;$("authScreen").hidden=true;$("app").hidden=false;}
 
-      function setAuthMode(mode) {
-        authMode = mode;
-        const signup = mode === "signup";
-        const forgot = mode === "forgot";
-        const recovery = mode === "recovery";
-        $("authTabs").hidden = !(mode === "signin" || signup);
-        $("nameField").hidden = !signup;
-        $("confirmField").hidden = !(signup || recovery);
-        $("emailField").hidden = recovery;
-        $("passwordField").hidden = forgot;
-        $("authPassword").required = !forgot;
-        $("authConfirm").required = signup || recovery;
-        $("authPassword").autocomplete = signup || recovery ? "new-password" : "current-password";
-        $("authTitle").textContent = signup ? "Dein LiveOS-Konto." : forgot ? "Passwort zurücksetzen." : recovery ? "Neues Passwort festlegen." : "Bei LiveOS anmelden.";
-        $("authCopy").textContent = signup ? "Erstelle dein kostenloses Konto, sichere deine Unterhaltungen und nutze LiveOS ohne das 3-Chat-Demo-Limit." : forgot ? "Du erhältst per E-Mail einen Link zum Zurücksetzen deines Passworts." : recovery ? "Wähle ein neues Passwort für dein LiveOS-Konto." : "Melde dich an, um deinen privaten Chatverlauf weiterzuführen.";
-        $("authHeroKicker").textContent = signup ? "DEIN START MIT LIVEOS" : forgot ? "KONTOZUGANG" : recovery ? "NEUES PASSWORT" : "WILLKOMMEN ZURÜCK";
-        $("authHeroTitle").textContent = signup ? "Starte mit deiner eigenen KI-Umgebung." : forgot ? "Wir bringen dich zurück zu LiveOS." : recovery ? "Ein neues Passwort. Weiter geht's." : "Willkommen zurück bei LiveOS.";
-        $("authHeroCopy").textContent = signup ? "Erstelle dein kostenloses Konto und sichere deine Unterhaltungen für später." : forgot ? "Fordere einen sicheren Link an, um dein Passwort zurückzusetzen." : recovery ? "Lege ein neues Passwort fest und nutze LiveOS wieder wie gewohnt." : "Melde dich an und mach dort weiter, wo deine Ideen warten.";
-        $("authSubmit").textContent = signup ? "Konto erstellen" : forgot ? "Reset-Link senden" : recovery ? "Passwort speichern" : "Anmelden";
-        $("forgotButton").hidden = !(mode === "signin");
-        $("backToSigninButton").hidden = !(forgot || recovery);
-        $("authMessage").textContent = "";
-        $("guestModeButton").hidden = !guestMode;
-        document.querySelectorAll("[data-auth-mode]").forEach(function (button) {
-          button.classList.toggle("active", button.dataset.authMode === mode);
-        });
-      }
-
-      function showAuth(message, type) {
-        clearLoadingFallback();
-        $("loadingScreen").hidden = true;
-        $("app").hidden = true;
-        $("authScreen").hidden = false;
-        $("guestModeButton").hidden = !guestMode;
-        if (message) setAuthMessage(message, type || "error");
-      }
-
-      function showApp() {
-        clearLoadingFallback();
-        $("loadingScreen").hidden = true;
-        $("authScreen").hidden = true;
-        $("app").hidden = false;
-      }
-
-      function safeMessages(input) {
+            function safeMessages(input) {
         if (!Array.isArray(input)) return [];
         return input.filter(function (message) {
           return message && ["user", "assistant", "system"].includes(message.role) && typeof message.text === "string";
@@ -1656,11 +1655,12 @@
       function renderHistory() {
         const list = $("historyList");
         list.replaceChildren();
-        const recent = chats.slice().sort((a,b) => b.updatedAt-a.updatedAt);
+        const query = $("drawerSearchInput") ? $("drawerSearchInput").value.trim().toLowerCase() : "";
+        const recent = chats.filter(chat => !query || String(chat.title || "").toLowerCase().includes(query)).sort((a,b) => b.updatedAt-a.updatedAt);
         if (!recent.length) {
           const empty = document.createElement("div");
           empty.className = "history-empty";
-          empty.textContent = "Noch keine Unterhaltungen vorhanden.";
+          empty.textContent = query ? "Keine passenden Chats gefunden." : "Noch keine Unterhaltungen vorhanden.";
           list.appendChild(empty);
           return;
         }
@@ -1908,13 +1908,13 @@
         renderHistory();
         renderMessages();
 
-        const email = currentUser && currentUser.email ? currentUser.email : (guestMode ? "Gastmodus · " + guestCreatedCount + "/3 Chats" : "Nicht angemeldet");
-        const accountRow = document.querySelector(".account-row");
-        if (accountRow) accountRow.hidden = guestMode;
+        const email = currentUser && currentUser.email ? currentUser.email : "Nicht angemeldet";
+        $("drawerGuestCard").hidden = !guestMode;
+        $("drawerUserCard").hidden = guestMode;
+        $("topLoginButton").hidden = !guestMode;
         $("accountEmail").textContent = email;
-        $("accountAvatar").textContent = guestMode ? "G" : (email.slice(0,1).toUpperCase() || "L");
-        $("logoutButton").textContent = guestMode ? "Anmelden" : "Abmelden";
-        $("logoutButton").classList.toggle("guest-cta",guestMode);
+        $("accountAvatar").textContent = email.slice(0,1).toUpperCase() || "L";
+        $("logoutButton").textContent = "Abmelden";
 
         const welcomeCopy = $("welcomeCopy");
         if (welcomeCopy) {
@@ -1999,6 +1999,7 @@
 
       async function activateUser(user) {
         if (!user || !user.id) return;
+        rememberAccountFromUser(user);
         currentUser = user;
         guestMode = false;
         startChatRealtime(user.id);
@@ -2021,57 +2022,20 @@
         }
       }
 
-      async function submitAuth(event) {
-        event.preventDefault();
-        const email = $("authEmail").value.trim();
-        const password = $("authPassword").value;
-        const confirmation = $("authConfirm").value;
-        const name = $("authName").value.trim();
-        const button = $("authSubmit");
-        button.disabled = true;
-        setAuthMessage("Einen Moment …", "");
-        try {
-          await ensureSupabaseClient();
-          if (authMode === "signup") {
-            if (password.length < 8) throw new Error("Das Passwort muss mindestens 8 Zeichen lang sein.");
-            if (password !== confirmation) throw new Error("Die Passwörter stimmen nicht überein.");
-            const result = await supabase.auth.signUp({
-              email: email,
-              password: password,
-              options: { data: { display_name: name }, emailRedirectTo: window.location.href.split("#")[0] }
-            });
-            if (result.error) throw result.error;
-            if (result.data.session && result.data.session.user) {
-              await activateUser(result.data.session.user);
-            } else {
-              setAuthMode("signin");
-              $("authEmail").value = email;
-              setAuthMessage("Bitte bestätige zuerst deine E-Mail-Adresse. Danach kannst du dich anmelden.", "success");
-            }
-          } else if (authMode === "signin") {
-            const result = await supabase.auth.signInWithPassword({ email: email, password: password });
-            if (result.error) throw result.error;
-            await activateUser(result.data.user || result.data.session.user);
-          } else if (authMode === "forgot") {
-            const result = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.href.split("#")[0] });
-            if (result.error) throw result.error;
-            setAuthMessage("Falls ein Konto zu dieser Adresse gehört, erhältst du eine E-Mail zum Zurücksetzen des Passworts.", "success");
-          } else if (authMode === "recovery") {
-            if (password.length < 8) throw new Error("Das neue Passwort muss mindestens 8 Zeichen lang sein.");
-            if (password !== confirmation) throw new Error("Die Passwörter stimmen nicht überein.");
-            const result = await supabase.auth.updateUser({ password: password });
-            if (result.error) throw result.error;
-            await activateUser(result.data.user || currentUser);
-          }
-        } catch (error) {
-          const message = error && error.message ? error.message : "Die Anmeldung ist fehlgeschlagen.";
-          setAuthMessage(message + (guestMode ? " Du kannst weiterhin im Gastmodus bleiben." : ""), "error");
-        } finally {
-          button.disabled = false;
-        }
-      }
+      async function submitAuth(event){event.preventDefault();const email=$("authEmail").value.trim(),password=$("authPassword").value,confirmation=$("authConfirm").value,name=$("authName").value.trim(),button=$("authSubmit");
+        if(authMode==="signin"&&!authEmailStep){if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setAuthMessage("Bitte gib eine gültige E-Mail-Adresse ein.","error");$("authEmail").focus();return;}authEmailStep=true;setAuthMode("signin",true);$("authPassword").focus();return;}
+        button.disabled=true;setAuthMessage("Einen Moment …","");
+        try{await ensureSupabaseClient();
+          if(authMode==="phone"&&!phoneOtpPending){if(!email||email.replace(/[\s()+-]/g,"").length<7)throw new Error("Bitte gib eine gültige Telefonnummer mit Ländervorwahl ein.");const r=await supabase.auth.signInWithOtp({phone:email});if(r.error)throw r.error;phoneOtpPending=true;setAuthMode("phone",true);setAuthMessage("Der Bestätigungscode wurde per SMS versendet.","success");$("authOtp").focus();}
+          else if(authMode==="phone"&&phoneOtpPending){const r=await supabase.auth.verifyOtp({phone:email,token:$("authOtp").value.trim(),type:"sms"});if(r.error)throw r.error;await activateUser(r.data.user||r.data.session.user);}
+          else if(authMode==="signup"){if(password.length<8)throw new Error("Das Passwort muss mindestens 8 Zeichen lang sein.");if(password!==confirmation)throw new Error("Die Passwörter stimmen nicht überein.");const r=await supabase.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:window.location.href.split("#")[0]}});if(r.error)throw r.error;if(r.data.session&&r.data.session.user)await activateUser(r.data.session.user);else{setAuthMode("signin");$("authEmail").value=email;authEmailStep=true;setAuthMode("signin",true);setAuthMessage("Bitte bestätige zuerst deine E-Mail-Adresse. Danach kannst du dich anmelden.","success");}}
+          else if(authMode==="signin"){if(!password)throw new Error("Bitte gib dein Passwort ein.");const r=await supabase.auth.signInWithPassword({email,password});if(r.error)throw r.error;await activateUser(r.data.user||r.data.session.user);}
+          else if(authMode==="forgot"){const r=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.href.split("#")[0]});if(r.error)throw r.error;setAuthMessage("Falls ein Konto zu dieser Adresse gehört, erhältst du eine E-Mail zum Zurücksetzen des Passworts.","success");}
+          else if(authMode==="recovery"){if(password.length<8)throw new Error("Das neue Passwort muss mindestens 8 Zeichen lang sein.");if(password!==confirmation)throw new Error("Die Passwörter stimmen nicht überein.");const r=await supabase.auth.updateUser({password});if(r.error)throw r.error;await activateUser(r.data.user||currentUser);}
+        }catch(e){setAuthMessage((e&&e.message?e.message:"Die Anmeldung ist fehlgeschlagen.")+(guestMode?" Du kannst das Fenster schließen und im Gastmodus bleiben.":""),"error");}finally{button.disabled=false;}}
+      async function startOAuth(provider){try{await ensureSupabaseClient();const r=await supabase.auth.signInWithOAuth({provider,options:{redirectTo:window.location.href.split("#")[0]}});if(r.error)throw r.error;}catch(e){setAuthMessage("Die "+(provider==="google"?"Google":"Apple")+"-Anmeldung ist nicht verfügbar. Prüfe die OAuth-Anbietereinstellungen in Supabase. "+(e&&e.message?e.message:""),"error");}}
 
-      async function logout() {
+            async function logout() {
         if (!supabase) return;
         const result = await supabase.auth.signOut();
         if (result.error) {
@@ -2082,6 +2046,10 @@
         currentUser = null;
         startGuestMode();
       }
+
+      function initializeCookieConsent(){try{if(!localStorage.getItem(COOKIE_CONSENT_KEY))$("cookieBanner").hidden=false;}catch{$("cookieBanner").hidden=false;}}
+      function saveCookieConsent(v){try{localStorage.setItem(COOKIE_CONSENT_KEY,v);}catch(e){console.warn("Cookie preference could not be saved",e);} $("cookieBanner").hidden=true;}
+      function startSpeechInput(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("Spracheingabe wird von diesem Browser nicht unterstützt.");return;}const r=new R();r.lang="de-DE";r.interimResults=false;r.maxAlternatives=1;r.onresult=e=>{const t=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:"";if(t){const i=$("promptInput");i.value=(i.value?i.value.trim()+" ":"")+t;i.focus();}};r.onerror=()=>toast("Die Spracheingabe konnte nicht gestartet werden.");try{r.start();}catch{toast("Die Spracheingabe ist gerade nicht verfügbar.");}}
 
       async function initialize() {
         // Never block the interface on a third-party SDK or a cloud request.
@@ -2106,16 +2074,36 @@
           $("loadingScreen").hidden = true;
         }
       }
-      $("authForm").addEventListener("submit", submitAuth);
-      $("authTabs").addEventListener("click", function (event) {
-        const button = event.target.closest("[data-auth-mode]");
-        if (button) setAuthMode(button.dataset.authMode);
-      });
-      $("forgotButton").addEventListener("click", function () { setAuthMode("forgot"); });
-      $("backToSigninButton").addEventListener("click", function () { setAuthMode("signin"); });
-      $("guestModeButton").addEventListener("click", function () { startGuestMode(); });
-      $("newChatButton").addEventListener("click", function () { createChat(); });
-      $("modelPickerButton").addEventListener("click", openModelPicker);
+      $("authForm").addEventListener("submit",submitAuth);
+      $("authCloseButton").addEventListener("click",closeAuth);
+      $("authScreen").addEventListener("click",e=>{if(e.target===$("authScreen"))closeAuth();});
+      $("useSavedAccountButton").addEventListener("click",()=>{const a=readSavedAccount();if(!a||!a.email)return;$("authEmail").value=a.email;authEmailStep=true;hideSavedAccountChoice=true;setAuthMode("signin",true);$("authPassword").focus();});
+      $("removeSavedAccountButton").addEventListener("click",()=>{try{localStorage.removeItem(LAST_ACCOUNT_KEY);}catch{}hideSavedAccountChoice=true;setAuthMode("signin");});
+      $("otherAccountButton").addEventListener("click",()=>{$("authEmail").value="";hideSavedAccountChoice=true;setAuthMode("signin");$("authEmail").focus();});
+      $("createAccountFromSavedButton").addEventListener("click",()=>setAuthMode("signup"));
+      $("createAccountInlineButton").addEventListener("click",()=>setAuthMode("signup"));
+      $("forgotButton").addEventListener("click",()=>setAuthMode("forgot"));
+      $("backToSigninButton").addEventListener("click",()=>setAuthMode("signin"));
+      document.querySelectorAll("[data-auth-provider]").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.authProvider;if(p==="phone"){$("authEmail").value="";setAuthMode("phone");$("authEmail").focus();}else startOAuth(p);}));
+      $("topLoginButton").addEventListener("click",()=>{showAuth();setAuthMode("signin");});
+      $("drawerLoginButton").addEventListener("click",()=>{showAuth();setAuthMode("signin");});
+      $("drawerImagesButton").addEventListener("click",()=>{closeSidebar();toast("Die Bilder-Funktion wird vorbereitet.");});
+      $("drawerPluginsButton").addEventListener("click",()=>{closeSidebar();toast("Die Plugin-Übersicht wird vorbereitet.");});
+      $("drawerHelpButton").addEventListener("click",()=>{closeSidebar();toast("Der LiveOS-Hilfebereich folgt.");});
+      $("drawerResearchButton").addEventListener("click",()=>{closeSidebar();toast("Deep Research ist noch nicht angeschlossen.");});
+      $("settingsButton").addEventListener("click",()=>toast("Die Einstellungen werden vorbereitet."));
+      $("newChatButton").addEventListener("click",()=>createChat());
+      $("menuButton").addEventListener("click",()=>{if($("sidebar").classList.contains("open"))closeSidebar();else{$("sidebar").classList.add("open");$("scrim").classList.add("open");}});
+      $("scrim").addEventListener("click",closeSidebar);
+      $("drawerSearchButton").addEventListener("click",()=>{const i=$("drawerSearchInput");i.hidden=!i.hidden;if(!i.hidden)i.focus();else{i.value="";renderHistory();}});
+      $("drawerSearchInput").addEventListener("input",renderHistory);
+      $("plusButton").addEventListener("click",()=>toast("Dateianhänge werden in einer späteren LiveOS-Version aktiviert."));
+      $("microphoneButton").addEventListener("click",startSpeechInput);
+      $("voiceModeButton").addEventListener("click",()=>toast("Der LiveOS-Sprachmodus ist noch nicht angeschlossen."));
+      $("cookieRejectButton").addEventListener("click",()=>saveCookieConsent("necessary-only"));
+      $("cookieAcceptButton").addEventListener("click",()=>saveCookieConsent("accepted"));
+      document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("authScreen").hidden)closeAuth();else if($("sidebar").classList.contains("open"))closeSidebar();else if(!$("cookieBanner").hidden)return;else if(!$("modelPickerDialog").hidden)closeModelPicker();}});
+            $("modelPickerButton").addEventListener("click", openModelPicker);
       $("closeModelPickerButton").addEventListener("click", closeModelPicker);
       $("closeModelPickerFooter").addEventListener("click", closeModelPicker);
       $("modelPickerDialog").addEventListener("click", function (event) {
@@ -2124,19 +2112,7 @@
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !$("modelPickerDialog").hidden) closeModelPicker();
       });
-      $("logoutButton").addEventListener("click", function () {
-        if (guestMode || !currentUser) {
-          showAuth();
-          setAuthMode("signin");
-        } else {
-          logout();
-        }
-      });
-      $("menuButton").addEventListener("click", function () {
-        $("sidebar").classList.add("open");
-        $("scrim").classList.add("open");
-      });
-      $("scrim").addEventListener("click", closeSidebar);
+      $("logoutButton").addEventListener("click", function () { logout(); });
       $("composerForm").addEventListener("submit", function (event) {
         event.preventDefault();
         submitMessage($("promptInput").value);
@@ -2156,6 +2132,7 @@
         }
       });
 
+      initializeCookieConsent();
       initialize();
     })();
   </script>

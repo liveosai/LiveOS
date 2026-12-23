@@ -904,6 +904,198 @@
       .auth-card { width:100%; margin:auto 0; padding:26px 21px; border-radius:21px; }
       .auth-card h1 { font-size:25px; }
     }
+
+    /* LiveOS sign-in screen adapted from the original Urlaubassistent layout. */
+    .auth-screen {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow-y:auto;
+      padding:24px 18px 32px;
+      background:
+        radial-gradient(ellipse at 8% 5%,rgba(219,234,254,.68),transparent 36%),
+        linear-gradient(180deg,#f8fafc 0%,#fff 52%,#f1f5f9 100%);
+    }
+    .auth-layout { width:min(100%,520px); margin:auto; }
+    .auth-hero {
+      position:relative;
+      isolation:isolate;
+      overflow:hidden;
+      padding:28px 28px 30px;
+      border-radius:30px;
+      color:#fff;
+      background:linear-gradient(145deg,#0f172a 0%,#172941 58%,#203a5d 100%);
+      box-shadow:0 20px 46px rgba(15,23,42,.16);
+      animation:auth-panel-in 440ms cubic-bezier(.18,.72,.25,1) both;
+    }
+    .auth-hero::after {
+      content:"";
+      position:absolute;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      opacity:.14;
+      background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+      background-size:34px 34px;
+      mask-image:linear-gradient(to bottom right,#000,transparent 82%);
+    }
+    .auth-hero-orbit {
+      position:absolute;
+      z-index:0;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:999px;
+      pointer-events:none;
+    }
+    .auth-hero-orbit-one { width:220px; height:220px; top:-88px; right:-74px; }
+    .auth-hero-orbit-two { width:155px; height:155px; top:-57px; right:-41px; border-color:rgba(255,255,255,.075); }
+    .auth-hero-glow {
+      position:absolute;
+      z-index:0;
+      width:190px;
+      height:190px;
+      bottom:-120px;
+      left:-70px;
+      border-radius:50%;
+      background:rgba(96,165,250,.16);
+      filter:blur(40px);
+      pointer-events:none;
+    }
+    .auth-hero-content { position:relative; z-index:1; }
+    .auth-hero-brand { display:flex; align-items:center; gap:13px; }
+    .auth-hero-brand img {
+      width:52px;
+      height:52px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow:0 8px 18px rgba(0,0,0,.2);
+    }
+    .auth-hero-brand strong { display:block; font-size:15px; font-weight:790; letter-spacing:.2px; }
+    .auth-hero-brand small { display:block; margin-top:4px; color:rgba(226,232,240,.58); font-size:8px; font-weight:800; letter-spacing:1.55px; }
+    .auth-hero-kicker {
+      display:inline-flex;
+      align-items:center;
+      gap:9px;
+      margin-top:26px;
+      padding:7px 11px;
+      border:1px solid rgba(255,255,255,.11);
+      border-radius:999px;
+      color:#cbd5e1;
+      background:rgba(255,255,255,.07);
+      font-size:9px;
+      font-weight:800;
+      letter-spacing:1.55px;
+    }
+    .auth-hero-kicker span { width:6px; height:6px; border-radius:50%; background:#93c5fd; box-shadow:0 0 0 4px rgba(147,197,253,.12); }
+    .auth-hero h2 {
+      max-width:440px;
+      margin:15px 0 0;
+      color:#fff;
+      font-size:clamp(29px,5vw,37px);
+      font-weight:780;
+      line-height:1.09;
+      letter-spacing:-1.45px;
+    }
+    .auth-hero-content > p { max-width:440px; margin:12px 0 0; color:#cbd5e1; font-size:12px; line-height:1.7; }
+    .auth-hero-benefits { display:flex; flex-wrap:wrap; gap:8px; margin-top:20px; }
+    .auth-hero-benefits span {
+      display:inline-flex;
+      align-items:center;
+      min-height:32px;
+      padding:0 11px;
+      border:1px solid rgba(255,255,255,.1);
+      border-radius:11px;
+      color:rgba(255,255,255,.83);
+      background:rgba(255,255,255,.065);
+      font-size:9px;
+      font-weight:650;
+    }
+    .auth-card {
+      position:relative;
+      z-index:2;
+      width:100%;
+      margin-top:-14px;
+      padding:25px 27px 22px;
+      border:1px solid rgba(226,232,240,.9);
+      border-radius:29px;
+      background:rgba(255,255,255,.96);
+      box-shadow:0 22px 48px rgba(15,23,42,.09);
+      -webkit-backdrop-filter:blur(18px);
+      backdrop-filter:blur(18px);
+      animation:auth-panel-in 480ms cubic-bezier(.18,.72,.25,1) 65ms both;
+    }
+    .auth-form-eyebrow { margin-bottom:8px; color:#8b97a8; font-size:8px; font-weight:820; letter-spacing:1.65px; }
+    .auth-form-heading h1 { margin:0; color:#0f172a; font-size:24px; font-weight:780; letter-spacing:-.8px; }
+    .auth-form-heading .auth-copy { margin:6px 0 17px; color:#8994a4; font-size:11px; line-height:1.6; }
+    .auth-tabs { margin-bottom:16px; padding:4px; border-radius:13px; background:#f1f4f8; }
+    .auth-tabs button { height:42px; border-radius:10px; font-size:11px; }
+    .auth-tabs button.active { color:#fff; background:#0f172a; box-shadow:0 3px 8px rgba(15,23,42,.13); }
+    .field { margin:12px 0; color:#475569; font-size:10px; font-weight:750; }
+    .field input {
+      height:49px;
+      margin-top:7px;
+      padding:0 14px;
+      border:1px solid #e2e8f0;
+      border-radius:13px;
+      color:#0f172a;
+      background:#f8fafc;
+      font-size:13px;
+    }
+    .field input:focus { border-color:#94a3b8; outline:3px solid rgba(15,23,42,.065); }
+    .auth-message { margin:10px 0 12px; font-size:10px; line-height:1.55; }
+    .auth-message.info { padding:11px 12px; border-radius:12px; color:#315b9c; background:#eff5ff; }
+    .auth-submit {
+      min-height:51px;
+      margin-top:4px;
+      border-radius:13px;
+      color:#fff;
+      background:#0f172a;
+      box-shadow:0 8px 18px rgba(15,23,42,.12);
+      font-size:12px;
+      font-weight:780;
+    }
+    .auth-submit:hover { background:#1e3553; }
+    .auth-secondary { margin-top:11px; color:#718096; font-size:10px; }
+    .auth-guest-button {
+      width:100%;
+      min-height:44px;
+      margin-top:10px;
+      border:1px solid #e2e8f0;
+      border-radius:12px;
+      color:#475569;
+      background:#fff;
+      cursor:pointer;
+      font-size:11px;
+      font-weight:720;
+    }
+    .auth-guest-button:hover { border-color:#cbd5e1; background:#f8fafc; }
+    .logout.guest-cta {
+      min-height:52px;
+      margin-top:0;
+      border:0;
+      border-radius:14px;
+      color:#fff;
+      background:#0f172a;
+      box-shadow:0 8px 18px rgba(15,23,42,.14);
+      font-size:13px;
+      font-weight:780;
+    }
+    .logout.guest-cta:hover { border:0; color:#fff; background:#1e3553; }
+    @keyframes auth-panel-in { from { opacity:0; transform:translate3d(0,12px,0); } to { opacity:1; transform:translate3d(0,0,0); } }
+    @media (max-width:520px) {
+      .auth-screen { align-items:center; padding:16px 13px 22px; }
+      .auth-hero { padding:23px 21px 27px; border-radius:25px; }
+      .auth-hero-brand img { width:46px; height:46px; }
+      .auth-hero-kicker { margin-top:22px; }
+      .auth-hero h2 { font-size:29px; }
+      .auth-hero-content > p { font-size:11px; }
+      .auth-hero-benefits { gap:6px; margin-top:16px; }
+      .auth-hero-benefits span { min-height:29px; padding:0 8px; font-size:8px; }
+      .auth-card { padding:22px 20px 19px; border-radius:24px; }
+      .auth-form-heading h1 { font-size:22px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .auth-hero, .auth-card { animation:none; }
+    }
   </style>
 </head>
 <body>
@@ -995,11 +1187,33 @@
   </div>
 
   <section class="auth-screen" id="authScreen" hidden aria-labelledby="authTitle">
-    <div class="auth-card">
-      <div class="auth-brand"><img src="./assets/liveos-icon.svg" alt=""><strong>LiveOS</strong><span>HIA</span></div>
-      <div class="auth-kicker">DEIN LIVEOS-KONTO</div>
-      <h1 id="authTitle">Bei LiveOS anmelden.</h1>
-      <p class="auth-copy" id="authCopy">Melde dich an, um deinen privaten Chatverlauf zu öffnen.</p>
+    <div class="auth-layout">
+      <section class="auth-hero" aria-label="LiveOS">
+        <div class="auth-hero-orbit auth-hero-orbit-one"></div>
+        <div class="auth-hero-orbit auth-hero-orbit-two"></div>
+        <div class="auth-hero-glow"></div>
+        <div class="auth-hero-content">
+          <div class="auth-hero-brand">
+            <img src="./assets/liveos-icon.svg" alt="">
+            <span><strong>LiveOS</strong><small>HIA · NEURAL INTELLIGENCE</small></span>
+          </div>
+          <div class="auth-hero-kicker"><span></span><b id="authHeroKicker">WILLKOMMEN ZURÜCK</b></div>
+          <h2 id="authHeroTitle">Willkommen zurück bei LiveOS.</h2>
+          <p id="authHeroCopy">Melde dich an und mach dort weiter, wo deine Ideen warten.</p>
+          <div class="auth-hero-benefits">
+            <span>HIA-Technologie</span>
+            <span>Eigene Unterhaltungen</span>
+            <span>Ideen &amp; Projekte</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="auth-card">
+      <div class="auth-form-heading">
+        <div class="auth-form-eyebrow">DEIN LIVEOS-KONTO</div>
+        <h1 id="authTitle">Bei LiveOS anmelden.</h1>
+        <p class="auth-copy" id="authCopy">Melde dich an, um deinen privaten Chatverlauf zu öffnen.</p>
+      </div>
       <div class="auth-tabs" id="authTabs">
         <button class="active" type="button" data-auth-mode="signin">Anmelden</button>
         <button type="button" data-auth-mode="signup">Konto erstellen</button>
@@ -1022,7 +1236,8 @@
       </form>
       <button class="auth-secondary" id="forgotButton" type="button">Passwort vergessen?</button>
       <button class="auth-secondary" id="backToSigninButton" type="button" hidden>Zurück zur Anmeldung</button>
-      <button class="auth-guest-button" id="guestModeButton" type="button" hidden>Zurück zur Demo</button>
+      <button class="auth-guest-button" id="guestModeButton" type="button" hidden>Zurück zum Chat</button>
+      </div>
     </div>
   </section>
 
@@ -1225,6 +1440,9 @@
         $("authPassword").autocomplete = signup || recovery ? "new-password" : "current-password";
         $("authTitle").textContent = signup ? "Dein LiveOS-Konto." : forgot ? "Passwort zurücksetzen." : recovery ? "Neues Passwort festlegen." : "Bei LiveOS anmelden.";
         $("authCopy").textContent = signup ? "Erstelle dein kostenloses Konto, sichere deine Unterhaltungen und nutze LiveOS ohne das 3-Chat-Demo-Limit." : forgot ? "Du erhältst per E-Mail einen Link zum Zurücksetzen deines Passworts." : recovery ? "Wähle ein neues Passwort für dein LiveOS-Konto." : "Melde dich an, um deinen privaten Chatverlauf weiterzuführen.";
+        $("authHeroKicker").textContent = signup ? "DEIN START MIT LIVEOS" : forgot ? "KONTOZUGANG" : recovery ? "NEUES PASSWORT" : "WILLKOMMEN ZURÜCK";
+        $("authHeroTitle").textContent = signup ? "Starte mit deiner eigenen KI-Umgebung." : forgot ? "Wir bringen dich zurück zu LiveOS." : recovery ? "Ein neues Passwort. Weiter geht's." : "Willkommen zurück bei LiveOS.";
+        $("authHeroCopy").textContent = signup ? "Erstelle dein kostenloses Konto und sichere deine Unterhaltungen für später." : forgot ? "Fordere einen sicheren Link an, um dein Passwort zurückzusetzen." : recovery ? "Lege ein neues Passwort fest und nutze LiveOS wieder wie gewohnt." : "Melde dich an und mach dort weiter, wo deine Ideen warten.";
         $("authSubmit").textContent = signup ? "Konto erstellen" : forgot ? "Reset-Link senden" : recovery ? "Passwort speichern" : "Anmelden";
         $("forgotButton").hidden = !(mode === "signin");
         $("backToSigninButton").hidden = !(forgot || recovery);
@@ -1342,6 +1560,23 @@
         currentUser = null;
         guestMode = true;
         loadGuestSession();
+
+        // Start new visitors directly inside a usable first chat.
+        if (!activeChat() && guestCreatedCount < GUEST_CHAT_LIMIT) {
+          const now = Date.now();
+          const firstChat = {
+            id:createGuestId(),
+            title:"Neue Unterhaltung",
+            createdAt:now,
+            updatedAt:now,
+            messages:[]
+          };
+          chats.unshift(firstChat);
+          activeChatId = firstChat.id;
+          guestCreatedCount += 1;
+          saveGuestSession();
+        }
+
         showApp();
         renderAll();
       }
@@ -1674,9 +1909,11 @@
         renderMessages();
 
         const email = currentUser && currentUser.email ? currentUser.email : (guestMode ? "Gastmodus · " + guestCreatedCount + "/3 Chats" : "Nicht angemeldet");
+        const accountRow = document.querySelector(".account-row");
+        if (accountRow) accountRow.hidden = guestMode;
         $("accountEmail").textContent = email;
         $("accountAvatar").textContent = guestMode ? "G" : (email.slice(0,1).toUpperCase() || "L");
-        $("logoutButton").textContent = guestMode ? "Konto erstellen" : "Abmelden";
+        $("logoutButton").textContent = guestMode ? "Anmelden" : "Abmelden";
         $("logoutButton").classList.toggle("guest-cta",guestMode);
 
         const welcomeCopy = $("welcomeCopy");
@@ -1890,7 +2127,7 @@
       $("logoutButton").addEventListener("click", function () {
         if (guestMode || !currentUser) {
           showAuth();
-          setAuthMode("signup");
+          setAuthMode("signin");
         } else {
           logout();
         }

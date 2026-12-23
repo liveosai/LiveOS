@@ -1010,9 +1010,13 @@
 
             let pressTimer = null;
             let longPressed = false;
+            let pressStartX = 0;
+            let pressStartY = 0;
             open.addEventListener("pointerdown", function (event) {
               if (event.pointerType === "mouse" && event.button !== 0) return;
               longPressed = false;
+              pressStartX = event.clientX;
+              pressStartY = event.clientY;
               window.clearTimeout(pressTimer);
               pressTimer = window.setTimeout(function () {
                 longPressed = true;
@@ -1020,8 +1024,13 @@
                 openChatActionMenu(chat);
               }, 520);
             });
-            ["pointerup", "pointerleave", "pointercancel", "pointermove"].forEach(type => {
+            ["pointerup", "pointerleave", "pointercancel"].forEach(type => {
               open.addEventListener(type, function () { window.clearTimeout(pressTimer); });
+            });
+            open.addEventListener("pointermove", function (event) {
+              if (Math.hypot(event.clientX - pressStartX, event.clientY - pressStartY) > 12) {
+                window.clearTimeout(pressTimer);
+              }
             });
             open.addEventListener("click", function (event) {
               if (longPressed) {

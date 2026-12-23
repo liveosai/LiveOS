@@ -1,13 +1,13 @@
 {
-  "name": "LiveOS – Deine persönliche Allzweck-KI",
-  "short_name": "LiveOS",
-  "description": "Deine persönliche Allzweck-KI mit sicherem Chatverlauf und Quellen bei Web-Recherchen.",
+  "name": "LiveOS HIA – Neural Transformer",
+  "short_name": "LiveOS HIA",
+  "description": "Die Chatoberfläche für das eigene LiveOS-HIA-Sprachmodell.",
   "lang": "de-DE",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f3f5f8",
-  "theme_color": "#f3f5f8",
+  "background_color": "#f5f7fb",
+  "theme_color": "#f5f7fb",
   "icons": [
     {
       "src": "./assets/liveos-icon-192.png",
@@ -23,7 +23,5 @@
     }
   ],
   "id": "./",
-  "display_override": [
-    "standalone"
-  ]
+  "display_override": ["standalone"]
 }

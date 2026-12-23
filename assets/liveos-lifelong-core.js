@@ -30,7 +30,7 @@ const CONCEPT_GROUPS = {
   preference: ["vorliebe","mag","liebe","bevorzuge","stil","lieblings"],
   work: ["arbeite","beruf","arbeit","schule","studium","aufgabe"],
   memory: ["gedächtnis","erinnerung","merken","speichern","behalten","langzeitgedächtnis"],
-  technology: ["ki","künstliche","intelligenz","sprachmodell","modell","qwen","liveos"]
+  technology: ["ki","künstliche","intelligenz","sprachmodell","modell","liveos"]
 };
 const CONCEPT_LOOKUP = new Map();
 for (const [concept, variants] of Object.entries(CONCEPT_GROUPS)) {
@@ -77,7 +77,7 @@ function scoreMemory(query, memory) {
   const phrase = normalizeText(memory.content).includes(normalizeText(query)) ? 0.1 : 0;
   return Math.min(1, coverage * 0.78 + precision * 0.12 + phrase + Math.min(0.1, matched * 0.015));
 }
-function rankBonus(memory) {
+function rankBoost(memory) {
   const importance = memory.userPriority === "high" ? 1 : (Number(memory.importanceScore) || 50) / 100;
   const durability = (Number(memory.durabilityScore) || 50) / 100;
   return importance * 0.025 + durability * 0.015;
@@ -189,7 +189,7 @@ export function createLiveOSLifelongCore() {
     if (!q) return [];
     return memories.map(memory => {
       const score = scoreMemory(q, memory);
-      return { memory, score, rankScore: score + rankBonus(memory) };
+      return { memory, score, rankScore: score + rankBoost(memory) };
     }).filter(row => row.score >= 0.12)
       .sort((a, b) => b.rankScore - a.rankScore || String(b.memory.updatedAt).localeCompare(String(a.memory.updatedAt)))
       .slice(0, Math.max(1, Math.min(Number(limit) || 4, 8)));

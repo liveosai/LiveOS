@@ -482,7 +482,7 @@
       let completionBus = null;
       let notificationTimer = null;
       let notificationChatId = null;
-      let chatPrefs = { pinned: [], locked: [], pinSalt: "", pinHash: "", preferredModel: "universal" };
+      let chatPrefs = { pinned: [], locked: [], pinSalt: "", pinHash: "", preferredModel: "" };
       let selectedChatForMenu = null;
       let pinDialogMode = "";
       let pinDialogChat = null;
@@ -734,7 +734,7 @@
           locked: Array.isArray(source.locked) ? source.locked.filter(id => typeof id === "string").slice(0, 300) : [],
           pinSalt: typeof source.pinSalt === "string" ? source.pinSalt : "",
           pinHash: typeof source.pinHash === "string" ? source.pinHash : "",
-          preferredModel: modelCatalog.some(model => model.id === source.preferredModel) ? source.preferredModel : "universal"
+          preferredModel: modelCatalog.some(model => model.id === source.preferredModel) ? source.preferredModel : ""
         };
       }
 

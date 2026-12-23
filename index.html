@@ -807,7 +807,8 @@
           last = raw.length;
         }
         if (blocks.length) {
-          const beforeCode = raw.slice(0, raw.indexOf("```")).trim();
+          const fenceIndex = raw.indexOf("```");
+          const beforeCode = fenceIndex >= 0 ? raw.slice(0, fenceIndex).trim() : "";
           container.appendChild(createCodeProjectCard(blocks, beforeCode));
         }
         if (last < raw.length && blocks.length) {

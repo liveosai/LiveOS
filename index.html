@@ -1187,7 +1187,20 @@ body.liveos-drawer-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.sidebar,.auth-sheet,.cookie-sheet{transition:none;animation:none}}
 
   </style>
-</head>
+<style id="liveos-final-navy-and-overlays">
+:root{--blue:#173b63;--blue-dark:#173b63;--accent:#173b63;--liveos-navy:#173b63;--liveos-navy-hover:#173b63;--liveos-blue:#173b63}
+.top-login-button,.drawer-new-chat,.voice-mode-button,.auth-submit,.cookie-accept-button,.dialog-primary,.primary-button{background:#173b63!important}
+.top-login-button:hover,.drawer-new-chat:hover,.voice-mode-button:hover,.auth-submit:hover,.cookie-accept-button:hover{background:#173b63!important}
+.auth-screen{z-index:110;background:rgba(18,23,30,.38);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}
+.auth-sheet{z-index:1}
+.auth-screen[hidden],.sidebar[hidden],.scrim[hidden]{display:none!important}
+.auth-message.info{color:#173b63;background:#f2f4f6}
+.field input:focus{border-color:#173b63;outline:3px solid rgba(23,59,99,.12)}
+.social-login-button:first-child svg{filter:grayscale(1)}
+.dialog-icon.yellow{color:#fff!important;background:#173b63!important}
+.dialog-icon.yellow svg{fill:#fff!important}
+.drawer-item:focus-visible,.menu-button:focus-visible,.auth-close-button:focus-visible,.top-login-button:focus-visible{outline:2px solid #173b63;outline-offset:2px}
+</style></head>
 <body>
   <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite" aria-label="LiveOS wird geladen">
     <div class="app-splash-content">
@@ -1480,11 +1493,16 @@ body.liveos-drawer-open{overflow:hidden}
         $("authTitle").textContent=signup?"Konto erstellen":forgot?"Passwort zurücksetzen":recovery?"Neues Passwort festlegen":phone?(phoneOtpPending?"Bestätigungscode eingeben":"Mit Telefonnummer anmelden"):step?"Passwort eingeben":"Anmelden oder registrieren";
         $("authCopy").textContent=signup?"Erstelle dein kostenloses Konto, sichere deine Unterhaltungen und nutze LiveOS ohne das 3-Chat-Demo-Limit.":forgot?"Du erhältst per E-Mail einen Link zum Zurücksetzen deines Passworts.":recovery?"Wähle ein neues Passwort für dein LiveOS-Konto.":phone?(phoneOtpPending?"Gib den Code ein, den wir dir per SMS gesendet haben.":"Wir senden dir einen einmaligen Bestätigungscode per SMS."):step?"Gib dein Passwort ein, um dich bei LiveOS anzumelden.":"Du erhältst intelligentere Antworten und kannst Dateien, Bilder und mehr hochladen.";
         $("socialLoginList").hidden=!(signin&&!step);$("authDivider").hidden=!(signin&&!step);$("emailField").hidden=recovery||(phone&&phoneOtpPending);$("emailFieldLabel").textContent=phone?"Telefonnummer":"E-Mail-Adresse";$("authEmail").type=phone?"tel":"email";$("authEmail").placeholder=phone?"+49 151 12345678":"E-Mail-Adresse";$("authEmail").autocomplete=phone?"tel":"email";$("authEmail").required=!recovery&&!(phone&&phoneOtpPending);$("nameField").hidden=!signup;$("passwordField").hidden=!(signup||recovery||step);$("confirmField").hidden=!(signup||recovery);$("authOtpField").hidden=!(phone&&phoneOtpPending);$("authOtp").required=phone&&phoneOtpPending;$("authPassword").required=signup||recovery||step;$("authConfirm").required=signup||recovery;$("authPassword").autocomplete=signup||recovery?"new-password":"current-password";$("authSubmit").textContent=signup?"Konto erstellen":forgot?"Reset-Link senden":recovery?"Passwort speichern":phone?(phoneOtpPending?"Bestätigen":"Code senden"):step?"Anmelden":"Weiter";$("forgotButton").hidden=!step;$("createAccountInlineButton").hidden=!step;$("backToSigninButton").hidden=!(forgot||recovery||phone);renderSavedAccount();}
+      let drawerBackState = false;
+      let handlingDrawerPopstate = false;
       function openSidebar() {
         $("sidebar").classList.add("open");
         $("scrim").classList.add("open");
         $("menuButton").setAttribute("aria-expanded","true");
         document.body.classList.add("liveos-drawer-open");
+        if (!drawerBackState) {
+          try { history.pushState({ ...(history.state || {}), liveosDrawer:true }, "", location.href); drawerBackState = true; } catch {}
+        }
       }
 
       function closeSidebar() {
@@ -1492,16 +1510,25 @@ body.liveos-drawer-open{overflow:hidden}
         $("scrim").classList.remove("open");
         $("menuButton").setAttribute("aria-expanded","false");
         document.body.classList.remove("liveos-drawer-open");
+        if (drawerBackState && !handlingDrawerPopstate) {
+          drawerBackState = false;
+          try { history.back(); } catch {}
+        } else drawerBackState = false;
       }
 
       function openLoginSheet() {
         closeSidebar();
         $("app").hidden = false;
-        showAuth();
+        $("loadingScreen").hidden = true;
+        $("authScreen").hidden = false;
+        hideSavedAccountChoice = false;
+        setAuthMessage("", "");
         setAuthMode("signin");
+        renderSavedAccount();
+        $("authEmail").blur();
       }
 
-      function showAuth(message,type){clearLoadingFallback();$("loadingScreen").hidden=true;closeSidebar();hideSavedAccountChoice=false;$("authScreen").hidden=false;if(message)setAuthMessage(message,type||"error");renderSavedAccount();}
+      function showAuth(message,type){clearLoadingFallback();$("loadingScreen").hidden=true;closeSidebar();$("app").hidden=false;hideSavedAccountChoice=false;$("authScreen").hidden=false;setAuthMessage(message||"","");if(message)setAuthMessage(message,type||"error");renderSavedAccount();}
       function closeAuth(){$("authScreen").hidden=true;$("app").hidden=false;}
       function showApp(){clearLoadingFallback();$("loadingScreen").hidden=true;$("authScreen").hidden=true;$("app").hidden=false;}
 
@@ -2141,6 +2168,7 @@ body.liveos-drawer-open{overflow:hidden}
       $("cookieRejectButton").addEventListener("click",()=>saveCookieConsent("necessary-only"));
       $("cookieAcceptButton").addEventListener("click",()=>saveCookieConsent("accepted"));
       document.addEventListener("keydown",e=>{if(e.key==="Escape"){if(!$("authScreen").hidden)closeAuth();else if($("sidebar").classList.contains("open"))closeSidebar();else if(!$("cookieBanner").hidden)return;else if(!$("modelPickerDialog").hidden)closeModelPicker();}});
+      window.addEventListener("popstate",function(){if($("sidebar").classList.contains("open")){handlingDrawerPopstate=true;closeSidebar();handlingDrawerPopstate=false;}});
             $("modelPickerButton").addEventListener("click", openModelPicker);
       $("closeModelPickerButton").addEventListener("click", closeModelPicker);
       $("closeModelPickerFooter").addEventListener("click", closeModelPicker);

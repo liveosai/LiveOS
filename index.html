@@ -644,8 +644,6 @@
             role: message.role,
             text: message.text.slice(0, 50000),
             time: typeof message.time === "string" ? message.time : "",
-            citations: Array.isArray(message.citations) ? message.citations.slice(0, 16) : [],
-            searchQueries: Array.isArray(message.searchQueries) ? message.searchQueries.slice(0, 8) : [],
             attachments: Array.isArray(message.attachments) ? message.attachments.slice(0, 8) : []
           };
         });
@@ -1314,7 +1312,10 @@
         chats = chats.filter(function (item) { return item.id !== chat.id; });
         chatPrefs.pinned = chatPrefs.pinned.filter(id => id !== chat.id);
         chatPrefs.locked = chatPrefs.locked.filter(id => id !== chat.id);
-        if (activeChatId === chat.id) activeChatId = chats.length ? chats[0].id : null;
+        if (activeChatId === chat.id) {
+          const firstUnlocked = chats.find(item => !chatPrefs.locked.includes(item.id));
+          activeChatId = firstUnlocked ? firstUnlocked.id : null;
+        }
         if (unlockedChatId === chat.id) unlockedChatId = null;
         await saveChatPreferences();
         renderAll();
@@ -1352,7 +1353,7 @@
         renderEngineStatus(window.LiveOSHIA.getStatus());
         $("promptInput").value = "";
         const now = new Date().toISOString();
-        chat.messages.push({ role: "user", text: clean, time: now, citations: [], searchQueries: [], attachments: [] });
+        chat.messages.push({ role: "user", text: clean, time: now, attachments: [] });
         if (chat.messages.filter(function (item) { return item.role === "user"; }).length === 1) {
           chat.title = clean.length > 42 ? clean.slice(0, 42) + "…" : clean;
         }
@@ -1374,8 +1375,6 @@
             role: "assistant",
             text: answer.trim(),
             time: new Date().toISOString(),
-            citations: [],
-            searchQueries: [],
             attachments: []
           });
           chat.updatedAt = Date.now();

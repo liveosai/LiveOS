@@ -13,21 +13,47 @@
   <title>LiveOS – Deine persönliche KI</title>
 <script>
     window.liveosSupabaseReady = new Promise(function (resolve) {
-      var script = document.createElement("script");
-      var settled = false;
-      var timer = window.setTimeout(function () { finish(false); }, 10000);
-      function finish(ready) {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timer);
-        resolve(Boolean(ready && window.supabase && window.supabase.createClient));
+      var sources = [
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0",
+        "https://unpkg.com/@supabase/supabase-js@2.121.0"
+      ];
+      var index = 0;
+
+      function tryNextSource() {
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          resolve(true);
+          return;
+        }
+        if (index >= sources.length) {
+          resolve(false);
+          return;
+        }
+
+        var script = document.createElement("script");
+        var settled = false;
+        var timer = window.setTimeout(function () { finish(false); }, 6000);
+
+        function finish(loaded) {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timer);
+          if (loaded && window.supabase && typeof window.supabase.createClient === "function") {
+            resolve(true);
+          } else {
+            script.remove();
+            index += 1;
+            tryNextSource();
+          }
+        }
+
+        script.src = sources[index];
+        script.async = true;
+        script.addEventListener("load", function () { finish(true); }, { once:true });
+        script.addEventListener("error", function () { finish(false); }, { once:true });
+        document.head.appendChild(script);
       }
-      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js";
-      script.async = true;
-      script.crossOrigin = "anonymous";
-      script.addEventListener("load", function () { finish(true); }, { once:true });
-      script.addEventListener("error", function () { finish(false); }, { once:true });
-      document.head.appendChild(script);
+
+      tryNextSource();
     });
   </script>
   <style>
@@ -841,6 +867,43 @@
     .composer textarea:disabled { opacity:1; color:#8c96a6; cursor:not-allowed; }
     .composer textarea:disabled::placeholder { color:#9aa3b0; }
 
+    /* Guest demo and account screen */
+    .auth-screen { overflow:auto; background:#f4f6fa; padding:24px; }
+    .auth-card {
+      width:min(100%,420px); padding:34px; border:1px solid #e6ebf2; border-radius:24px;
+      background:#fff; box-shadow:0 18px 55px rgba(20,37,67,.09);
+      -webkit-backdrop-filter:none; backdrop-filter:none;
+    }
+    .auth-brand { margin-bottom:22px; }
+    .auth-brand img { width:42px; height:42px; border-radius:13px; }
+    .auth-brand strong { color:#172033; font-size:19px; letter-spacing:-.6px; }
+    .auth-brand span { margin-left:2px; padding:5px 7px; border-radius:7px; color:#68778e; background:#f1f4f8; font-size:8px; font-weight:800; letter-spacing:1px; }
+    .auth-kicker { color:#8793a5; font-size:9px; font-weight:800; letter-spacing:1.55px; }
+    .auth-card h1 { margin-top:9px; color:#152238; font-size:27px; letter-spacing:-1px; }
+    .auth-copy { margin-bottom:20px; color:#78869b; font-size:12px; }
+    .auth-tabs { margin-bottom:19px; border-radius:12px; background:#f3f5f8; }
+    .auth-tabs button { height:38px; font-size:11px; }
+    .auth-tabs button.active { color:#1949a8; background:#fff; }
+    .field { margin:14px 0; color:#59677c; font-size:11px; }
+    .field input { height:46px; margin-top:7px; padding:0 13px; border:1px solid #dfe5ed; border-radius:11px; color:#172033; background:#fff; font-size:13px; }
+    .field input:focus { border-color:#9bb7ea; outline:3px solid rgba(35,89,196,.1); }
+    .auth-message { min-height:0; margin:11px 0 12px; font-size:11px; }
+    .auth-message.info { padding:10px 12px; border-radius:10px; color:#315b9c; background:#eff5ff; }
+    .auth-submit { height:46px; margin-top:3px; border-radius:11px; background:#2359c4; box-shadow:none; font-size:12px; }
+    .auth-submit:hover { background:#1949a8; }
+    .auth-secondary { margin-top:12px; font-size:11px; }
+    .auth-guest-button {
+      width:100%; min-height:42px; margin-top:10px; border:1px solid #e3e8ef; border-radius:11px;
+      color:#56657b; background:#fff; cursor:pointer; font-size:11px; font-weight:700;
+    }
+    .auth-guest-button:hover { border-color:#cdd8e8; background:#f8faff; }
+    .logout.guest-cta { border-color:#dbe5f5; color:#2454a0; background:#f6f9ff; }
+    .logout.guest-cta:hover { border-color:#b9cbed; background:#eff5ff; }
+    @media (max-width:480px) {
+      .auth-screen { align-items:start; padding:16px; }
+      .auth-card { width:100%; margin:auto 0; padding:26px 21px; border-radius:21px; }
+      .auth-card h1 { font-size:25px; }
+    }
   </style>
 </head>
 <body>
@@ -906,7 +969,7 @@
           <div class="welcome-icon-wrap"><img class="welcome-icon" src="./assets/liveos-icon.svg" alt="LiveOS"></div>
           <div class="eyebrow">DEIN RAUM FÜR IDEEN &amp; LÖSUNGEN</div>
           <h1>Womit kann ich dir helfen?</h1>
-          <p class="welcome-copy">Von der ersten Idee bis zur fertigen Lösung. Stelle Fragen, entwickle Projekte und denke gemeinsam mit LiveOS weiter.</p>
+          <p class="welcome-copy" id="welcomeCopy">Von der ersten Idee bis zur fertigen Lösung. Stelle Fragen, entwickle Projekte und denke gemeinsam mit LiveOS weiter.</p>
         </div>
 
         <div class="chat-stream" id="chatStream" aria-live="polite"></div>
@@ -933,7 +996,8 @@
 
   <section class="auth-screen" id="authScreen" hidden aria-labelledby="authTitle">
     <div class="auth-card">
-      <div class="auth-brand"><img src="./assets/liveos-icon.svg" alt=""><strong>LiveOS</strong></div>
+      <div class="auth-brand"><img src="./assets/liveos-icon.svg" alt=""><strong>LiveOS</strong><span>HIA</span></div>
+      <div class="auth-kicker">DEIN LIVEOS-KONTO</div>
       <h1 id="authTitle">Bei LiveOS anmelden.</h1>
       <p class="auth-copy" id="authCopy">Melde dich an, um deinen privaten Chatverlauf zu öffnen.</p>
       <div class="auth-tabs" id="authTabs">
@@ -951,13 +1015,14 @@
           <input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Mindestens 8 Zeichen">
         </label>
         <label class="field" id="confirmField" hidden>Passwort wiederholen
-          <input id="authConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Passwort wiederholen">
+          <input id="authConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Mindestens 8 Zeichen">
         </label>
         <div class="auth-message" id="authMessage" role="status" aria-live="polite"></div>
         <button class="auth-submit" id="authSubmit" type="submit">Anmelden</button>
       </form>
       <button class="auth-secondary" id="forgotButton" type="button">Passwort vergessen?</button>
       <button class="auth-secondary" id="backToSigninButton" type="button" hidden>Zurück zur Anmeldung</button>
+      <button class="auth-guest-button" id="guestModeButton" type="button" hidden>Zurück zur Demo</button>
     </div>
   </section>
 
@@ -981,13 +1046,15 @@
     </section>
   </div>
 
-remove completion and modal UI  <script>
+  <script>
     (function () {
       "use strict";
 
       const SUPABASE_URL = "https://hwopliqwicmzpeuvzvlk.supabase.co";
       const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_6K8t-SMi_1j7ZwMqzr3MNw_HB3K55eY";
       const CHAT_TABLE = "liveos_ai_conversations";
+      const GUEST_STORAGE_KEY = "liveos.guest-session.v1";
+      const GUEST_CHAT_LIMIT = 3;
       const $ = function (id) { return document.getElementById(id); };
 
       function clearLoadingFallback() {
@@ -998,7 +1065,12 @@ remove completion and modal UI  <script>
       }
 
       let supabase = null;
+      let supabaseReadyPromise = null;
+      let authStateListenerRegistered = false;
+      let supabaseInitError = "";
       let currentUser = null;
+      let guestMode = false;
+      let guestCreatedCount = 0;
       let chats = [];
       let activeChatId = null;
       let authMode = "signin";
@@ -1010,6 +1082,47 @@ remove completion and modal UI  <script>
         { id:"reasoning", name:"HIA Reasoning", detail:"Logik, Mathematik und komplexe Schritte" },
         { id:"language", name:"HIA Language", detail:"Sprache, Schreiben und Übersetzungen" }
       ];
+
+      async function ensureSupabaseClient() {
+        if (supabase) return supabase;
+        if (!supabaseReadyPromise) {
+          supabaseReadyPromise = withTimeout(
+            window.liveosSupabaseReady,
+            14000,
+            "Der Supabase-Client konnte nicht rechtzeitig geladen werden."
+          ).then(function (ready) {
+            if (!ready || !window.supabase || typeof window.supabase.createClient !== "function") {
+              throw new Error("Die Supabase-Bibliothek ist über beide Ladewege nicht erreichbar. Prüfe deine Internetverbindung oder versuche es später erneut.");
+            }
+
+            supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+              auth: { autoRefreshToken:true, persistSession:true, detectSessionInUrl:true }
+            });
+
+            if (!authStateListenerRegistered) {
+              supabase.auth.onAuthStateChange(function (event, session) {
+                if (event === "INITIAL_SESSION") return;
+                if (event === "PASSWORD_RECOVERY") {
+                  setAuthMode("recovery");
+                  showAuth();
+                  return;
+                }
+                Promise.resolve().then(function () { return handleSession(session); }).catch(function (error) {
+                  console.error("LiveOS auth state change failed:", error);
+                });
+              });
+              authStateListenerRegistered = true;
+            }
+            supabaseInitError = "";
+            return supabase;
+          }).catch(function (error) {
+            supabaseInitError = error && error.message ? error.message : "Supabase ist momentan nicht erreichbar.";
+            supabaseReadyPromise = null;
+            throw error;
+          });
+        }
+        return supabaseReadyPromise;
+      }
 
       function renderModelCards() {
         const grid = $("modelGrid");
@@ -1116,6 +1229,7 @@ remove completion and modal UI  <script>
         $("forgotButton").hidden = !(mode === "signin");
         $("backToSigninButton").hidden = !(forgot || recovery);
         $("authMessage").textContent = "";
+        $("guestModeButton").hidden = !guestMode;
         document.querySelectorAll("[data-auth-mode]").forEach(function (button) {
           button.classList.toggle("active", button.dataset.authMode === mode);
         });
@@ -1126,6 +1240,7 @@ remove completion and modal UI  <script>
         $("loadingScreen").hidden = true;
         $("app").hidden = true;
         $("authScreen").hidden = false;
+        $("guestModeButton").hidden = !guestMode;
         if (message) setAuthMessage(message, type || "error");
       }
 
@@ -1160,6 +1275,81 @@ remove completion and modal UI  <script>
           updatedAt: Number.isFinite(updated) ? updated : Date.now(),
           messages: safeMessages(row.messages)
         };
+      }
+
+      function loadGuestSession() {
+        let saved = null;
+        try {
+          saved = JSON.parse(localStorage.getItem(GUEST_STORAGE_KEY) || "null");
+        } catch (error) {
+          console.warn("LiveOS guest session could not be read:", error);
+        }
+
+        const savedChats = saved && Array.isArray(saved.chats) ? saved.chats : [];
+        chats = savedChats.slice(0, GUEST_CHAT_LIMIT).map(function (chat) {
+          const createdAt = Number(chat && chat.createdAt) || Date.now();
+          const updatedAt = Number(chat && chat.updatedAt) || createdAt;
+          return {
+            id: String(chat && chat.id || createGuestId()),
+            title: typeof (chat && chat.title) === "string" && chat.title.trim() ? chat.title.slice(0, 120) : "Neue Unterhaltung",
+            createdAt:createdAt,
+            updatedAt:updatedAt,
+            messages:safeMessages(chat && chat.messages).slice(-40).map(function (message) {
+              return { role:message.role, text:message.text.slice(0,5000), time:message.time };
+            })
+          };
+        });
+
+        const savedCount = Number(saved && saved.createdCount);
+        guestCreatedCount = Math.min(GUEST_CHAT_LIMIT, Math.max(chats.length, Number.isFinite(savedCount) ? savedCount : chats.length));
+        activeChatId = chats.some(function (chat) { return chat.id === (saved && saved.activeChatId); })
+          ? saved.activeChatId
+          : (chats[0] ? chats[0].id : null);
+      }
+
+      function createGuestId() {
+        if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+        return "guest-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,10);
+      }
+
+      function saveGuestSession() {
+        if (!guestMode) return;
+        try {
+          localStorage.setItem(GUEST_STORAGE_KEY, JSON.stringify({
+            version:1,
+            createdCount:guestCreatedCount,
+            activeChatId:activeChatId,
+            chats:chats.slice(0,GUEST_CHAT_LIMIT).map(function (chat) {
+              return {
+                id:chat.id,
+                title:chat.title,
+                createdAt:chat.createdAt,
+                updatedAt:chat.updatedAt,
+                messages:safeMessages(chat.messages).slice(-40).map(function (message) {
+                  return { role:message.role, text:message.text.slice(0,5000), time:message.time };
+                })
+              };
+            })
+          }));
+        } catch (error) {
+          console.warn("LiveOS guest session could not be saved:", error);
+          toast("Der Gast-Chat konnte nicht lokal gespeichert werden.");
+        }
+      }
+
+      function startGuestMode() {
+        stopChatRealtime();
+        currentUser = null;
+        guestMode = true;
+        loadGuestSession();
+        showApp();
+        renderAll();
+      }
+
+      function openAccountGate(message) {
+        showAuth();
+        setAuthMode("signup");
+        setAuthMessage(message || "Erstelle ein kostenloses Konto, um LiveOS ohne Demo-Limit weiter zu nutzen.", "info");
       }
 
       function activeChat() {
@@ -1201,11 +1391,20 @@ remove completion and modal UI  <script>
       }
 
       function createChat() {
-        if (!currentUser) return null;
+        if (guestMode && guestCreatedCount >= GUEST_CHAT_LIMIT) {
+          openAccountGate("Du hast alle 3 Demo-Chats erstellt. Erstelle ein kostenloses Konto, um mit weiteren Unterhaltungen weiterzumachen.");
+          return null;
+        }
+        if (!guestMode && !currentUser) return null;
+
         const now = Date.now();
-        const chat = {id:crypto.randomUUID(),title:"Neue Unterhaltung",createdAt:now,updatedAt:now,messages:[]};
+        const chat = { id:guestMode ? createGuestId() : crypto.randomUUID(), title:"Neue Unterhaltung", createdAt:now, updatedAt:now, messages:[] };
         chats.unshift(chat);
         activeChatId = chat.id;
+        if (guestMode) {
+          guestCreatedCount += 1;
+          saveGuestSession();
+        }
         renderAll();
         closeSidebar();
         return chat;
@@ -1214,6 +1413,7 @@ remove completion and modal UI  <script>
       function openChat(chat) {
         if (!chat) return;
         activeChatId = chat.id;
+        if (guestMode) saveGuestSession();
         renderAll();
         closeSidebar();
       }
@@ -1472,13 +1672,34 @@ remove completion and modal UI  <script>
       function renderAll() {
         renderHistory();
         renderMessages();
-        const email = currentUser && currentUser.email ? currentUser.email : "Angemeldet";
+
+        const email = currentUser && currentUser.email ? currentUser.email : (guestMode ? "Gastmodus · " + guestCreatedCount + "/3 Chats" : "Nicht angemeldet");
         $("accountEmail").textContent = email;
-        $("accountAvatar").textContent = email.slice(0, 1).toUpperCase();
+        $("accountAvatar").textContent = guestMode ? "G" : (email.slice(0,1).toUpperCase() || "L");
+        $("logoutButton").textContent = guestMode ? "Konto erstellen" : "Abmelden";
+        $("logoutButton").classList.toggle("guest-cta",guestMode);
+
+        const welcomeCopy = $("welcomeCopy");
+        if (welcomeCopy) {
+          welcomeCopy.textContent = guestMode
+            ? "Teste LiveOS ohne Konto. Du kannst bis zu drei Unterhaltungen lokal ausprobieren und später jederzeit ein Konto erstellen."
+            : "Von der ersten Idee bis zur fertigen Lösung. Stelle Fragen, entwickle Projekte und denke gemeinsam mit LiveOS weiter.";
+        }
+
+        updateComposerState();
       }
 
       async function deleteChat(chat) {
-        if (!chat || !currentUser || !window.confirm("Diese Unterhaltung wirklich löschen?")) return;
+        if (!chat || !window.confirm("Diese Unterhaltung wirklich löschen?")) return;
+        if (guestMode) {
+          chats = chats.filter(item => item.id !== chat.id);
+          if (activeChatId === chat.id) activeChatId = chats.length ? chats[0].id : null;
+          saveGuestSession();
+          renderAll();
+          toast("Demo-Unterhaltung gelöscht.");
+          return;
+        }
+        if (!currentUser || !supabase) return;
         const result = await supabase.from(CHAT_TABLE).delete().eq("id",chat.id).eq("user_id",currentUser.id);
         if (result.error) { toast("Die Unterhaltung konnte nicht gelöscht werden."); return; }
         chats = chats.filter(item => item.id !== chat.id);
@@ -1487,8 +1708,46 @@ remove completion and modal UI  <script>
         toast("Unterhaltung gelöscht.");
       }
 
+      function updateComposerState() {
+        const input = $("promptInput");
+        const send = $("sendButton");
+        const note = $("composerNote");
+        if (guestMode) {
+          const hasChat = Boolean(activeChat());
+          input.disabled = !hasChat;
+          send.disabled = !hasChat;
+          input.placeholder = hasChat ? "Schreibe eine Nachricht in deinem Demo-Chat …" : "Erstelle zuerst eine Demo-Unterhaltung";
+          note.textContent = "Gastmodus · maximal 3 Chats · nur lokal gespeichert. HIA-Antworten sind noch nicht angeschlossen.";
+        } else {
+          input.disabled = true;
+          send.disabled = true;
+          input.placeholder = "Schreibe eine Nachricht an LiveOS …";
+          note.textContent = "Der LiveOS-HIA-Kern ist noch nicht mit der Chatoberfläche verbunden.";
+        }
+      }
+
       function submitMessage(text) {
-        if (String(text || "").trim()) toast("Der Chat ist derzeit noch nicht verfügbar.");
+        const value = String(text || "").trim();
+        if (!value) return;
+
+        if (guestMode) {
+          const chat = activeChat();
+          if (!chat) {
+            toast("Erstelle zuerst eine Demo-Unterhaltung.");
+            return;
+          }
+          const now = new Date().toISOString();
+          chat.messages.push({ role:"user", text:value.slice(0,5000), time:now });
+          if (chat.title === "Neue Unterhaltung") chat.title = value.slice(0,42);
+          chat.updatedAt = Date.now();
+          saveGuestSession();
+          $("promptInput").value = "";
+          renderAll();
+          toast("Demo: Nachricht lokal gespeichert. Das HIA-Modell antwortet noch nicht.");
+          return;
+        }
+
+        toast("Der Chat ist derzeit noch nicht verfügbar.");
       }
 
       function withTimeout(promise, milliseconds, message) {
@@ -1504,6 +1763,7 @@ remove completion and modal UI  <script>
       async function activateUser(user) {
         if (!user || !user.id) return;
         currentUser = user;
+        guestMode = false;
         startChatRealtime(user.id);
         showApp();
         try {
@@ -1520,22 +1780,12 @@ remove completion and modal UI  <script>
           if (currentUser && currentUser.id === session.user.id && !$("app").hidden) return;
           await activateUser(session.user);
         } else {
-          stopChatRealtime();
-          currentUser = null;
-          chats = [];
-          activeChatId = null;
-          $("app").hidden = true;
-          showAuth();
-          setAuthMode("signin");
+          startGuestMode();
         }
       }
 
       async function submitAuth(event) {
         event.preventDefault();
-        if (!supabase) {
-          setAuthMessage("Die Verbindung zu Supabase ist nicht verfügbar.", "error");
-          return;
-        }
         const email = $("authEmail").value.trim();
         const password = $("authPassword").value;
         const confirmation = $("authConfirm").value;
@@ -1544,6 +1794,7 @@ remove completion and modal UI  <script>
         button.disabled = true;
         setAuthMessage("Einen Moment …", "");
         try {
+          await ensureSupabaseClient();
           if (authMode === "signup") {
             if (password.length < 8) throw new Error("Das Passwort muss mindestens 8 Zeichen lang sein.");
             if (password !== confirmation) throw new Error("Die Passwörter stimmen nicht überein.");
@@ -1576,7 +1827,8 @@ remove completion and modal UI  <script>
             await activateUser(result.data.user || currentUser);
           }
         } catch (error) {
-          setAuthMessage(error && error.message ? error.message : "Die Anmeldung ist fehlgeschlagen.", "error");
+          const message = error && error.message ? error.message : "Die Anmeldung ist fehlgeschlagen.";
+          setAuthMessage(message + (guestMode ? " Du kannst weiterhin im Gastmodus bleiben." : ""), "error");
         } finally {
           button.disabled = false;
         }
@@ -1591,54 +1843,32 @@ remove completion and modal UI  <script>
         }
         stopChatRealtime();
         currentUser = null;
-        chats = [];
-        activeChatId = null;
-        showAuth();
-        setAuthMode("signin");
+        startGuestMode();
       }
 
       async function initialize() {
+        // Never block the interface on a third-party SDK or a cloud request.
+        startGuestMode();
         try {
-          const libraryReady = await window.liveosSupabaseReady;
-          if (!libraryReady || !window.supabase || !window.supabase.createClient) {
-            throw new Error("Die Supabase-Bibliothek konnte nicht geladen werden. Bitte prüfe deine Verbindung und lade LiveOS neu.");
-          }
-          supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-            auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
-          });
-
-          supabase.auth.onAuthStateChange(function (event, session) {
-            if (event === "INITIAL_SESSION") return;
-            if (event === "PASSWORD_RECOVERY") {
-              setAuthMode("recovery");
-              showAuth();
-              return;
-            }
-            Promise.resolve().then(function () { return handleSession(session); }).catch(function (error) {
-              console.error("LiveOS auth state change failed:", error);
-            });
-          });
-
-          const result = await Promise.race([
+          await ensureSupabaseClient();
+          const result = await withTimeout(
             supabase.auth.getSession(),
-            new Promise(function (_, reject) {
-              window.setTimeout(function () { reject(new Error("Die Anmeldung hat zu lange gedauert. Bitte lade die Seite erneut.")); }, 12000);
-            })
-          ]);
+            8000,
+            "Die Anmeldung hat zu lange gedauert. Der Gastmodus bleibt verfügbar."
+          );
           if (result.error) throw result.error;
-          if (result.data.session && result.data.session.user) await activateUser(result.data.session.user);
-          else {
-            showAuth();
-            setAuthMode("signin");
+          if (result.data.session && result.data.session.user) {
+            await activateUser(result.data.session.user);
           }
         } catch (error) {
-          showAuth(error && error.message ? error.message : "LiveOS konnte nicht gestartet werden.", "error");
+          supabaseInitError = error && error.message ? error.message : "Supabase ist momentan nicht erreichbar.";
+          console.warn("LiveOS is continuing in guest mode because Supabase is unavailable:", error);
+          if (!currentUser) startGuestMode();
         } finally {
           clearLoadingFallback();
           $("loadingScreen").hidden = true;
         }
       }
-
       $("authForm").addEventListener("submit", submitAuth);
       $("authTabs").addEventListener("click", function (event) {
         const button = event.target.closest("[data-auth-mode]");
@@ -1646,6 +1876,7 @@ remove completion and modal UI  <script>
       });
       $("forgotButton").addEventListener("click", function () { setAuthMode("forgot"); });
       $("backToSigninButton").addEventListener("click", function () { setAuthMode("signin"); });
+      $("guestModeButton").addEventListener("click", function () { startGuestMode(); });
       $("newChatButton").addEventListener("click", function () { createChat(); });
       $("modelPickerButton").addEventListener("click", openModelPicker);
       $("closeModelPickerButton").addEventListener("click", closeModelPicker);
@@ -1656,7 +1887,14 @@ remove completion and modal UI  <script>
       document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && !$("modelPickerDialog").hidden) closeModelPicker();
       });
-      $("logoutButton").addEventListener("click", logout);
+      $("logoutButton").addEventListener("click", function () {
+        if (guestMode || !currentUser) {
+          showAuth();
+          setAuthMode("signup");
+        } else {
+          logout();
+        }
+      });
       $("menuButton").addEventListener("click", function () {
         $("sidebar").classList.add("open");
         $("scrim").classList.add("open");

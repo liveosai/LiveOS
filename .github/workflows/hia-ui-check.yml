@@ -1,4 +1,4 @@
-name: Validate LiveOS HIA UI
+name: Validate LiveOS frontpage
 
 on:
   push:
@@ -7,7 +7,6 @@ on:
     branches: [main]
     paths:
       - "index.html"
-      - "assets/liveos-hia-bridge.js"
       - "sw.js"
       - "manifest.webmanifest"
       - "rechtliches.html"
@@ -68,19 +67,20 @@ jobs:
           readme = Path("README.md").read_text(encoding="utf-8")
           with Path("manifest.webmanifest").open(encoding="utf-8") as f:
               manifest = json.load(f)
-          assert "LiveOS HIA" in manifest["name"]
-          assert "completionToast" in html
+          assert manifest["name"] == "LiveOS – Deine persönliche KI"
+          assert "Womit kann ich dir helfen?" in html
+          assert "Neue Unterhaltung" in html
+          assert "composerForm" in html
+          assert "Der Chat ist derzeit noch nicht verfügbar." in html
           assert "code-project-card" in html
           assert 'sandbox", "allow-scripts' in html
-          assert "modelPickerButton" in html
-          assert "Gesperrte Chats" in html
-          assert "PBKDF2" in html
-          assert "pointerdown" in html
+          assert "modelPickerButton" not in html
+          assert "chatPinDialog" not in html
+          assert "chatPrefs" not in html
+          assert "LiveOSHIA" not in html
+          assert "liveos-hia-bridge.js" not in html
           assert "liveos-hia-shell-v2" in service_worker
           assert "search.html" not in service_worker
-          assert "verschlüsselt" in legal
-          assert "ersetzt weder die Kontoanmeldung" in legal
-          assert "chat PIN" in readme
           assert not re.search(r"gemini|qwen|webllm|liveos-search|openrouter|web-research|searchQueries|bonus|alltagsassistent", html + service_worker, flags=re.I)
           legacy_paths = [
               "alltagsassistent-demo.html", "index-alltagsassistent-backup.html",
@@ -99,5 +99,5 @@ jobs:
           ]
           for path in legacy_paths:
               assert not Path(path).exists(), f"Legacy file remains: {path}"
-          print("Manifest, PIN chat controls, model catalogue and HIA-only cleanup checks passed.")
+          print("Manifest, simple chat shell and legacy cleanup checks passed.")
           PY

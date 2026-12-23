@@ -11,7 +11,25 @@
   <link rel="apple-touch-icon" sizes="192x192" href="./assets/liveos-icon-192.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <title>LiveOS HIA – Neural Transformer</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js" crossorigin="anonymous"></script>
+<script>
+    window.liveosSupabaseReady = new Promise(function (resolve) {
+      var script = document.createElement("script");
+      var settled = false;
+      var timer = window.setTimeout(function () { finish(false); }, 10000);
+      function finish(ready) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        resolve(Boolean(ready && window.supabase && window.supabase.createClient));
+      }
+      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js";
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.addEventListener("load", function () { finish(true); }, { once:true });
+      script.addEventListener("error", function () { finish(false); }, { once:true });
+      document.head.appendChild(script);
+    });
+  </script>
   <script src="./assets/liveos-hia-bridge.js?v=1"></script>
   <style>
     :root {
@@ -87,7 +105,7 @@
     .welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px 0 35px; text-align: center; }
     .welcome-mark { width: 65px; height: 65px; display: grid; place-items: center; border-radius: 20px; color: white; background: var(--blue); box-shadow: 0 12px 25px rgba(35,89,196,.2); font-size: 21px; font-weight: 820; letter-spacing: -1px; }
     .eyebrow { margin-top: 22px; color: var(--blue); font-size: 9px; font-weight: 820; letter-spacing: 1.7px; text-transform: uppercase; }
-    .welcome h1 { margin: 10px 0 9px; font-size: clamp(27px, 4vw, 39px); line-height: 1.15; letter-spacing: -1.6px; font-weight: 790; }
+    .welcome h1 { margin: 10px 0 9px; font-size: clamp(27px, 4vw, 39px); line-height: 1.15; letter-spacing: -1.6px; font-weight: 500; }
     .welcome-copy { max-width: 570px; color: #778398; font-size: 13px; line-height: 1.75; }
     .capabilities { width: min(100%, 650px); display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-top: 28px; text-align: left; }
     .capability { padding: 13px 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel-soft); }
@@ -103,7 +121,11 @@
     .message-label { margin: 0 3px 5px; color: #929caf; font-size: 9px; font-weight: 680; }
     .message.user .message-label { text-align: right; }
     .message-text { padding: 12px 14px; border: 1px solid var(--line); border-radius: 4px 14px 14px 14px; color: #273248; background: #fbfcfe; font-size: 12px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
-    .message.user .message-text { border-color: #dbe6fa; border-radius: 14px 4px 14px 14px; color: #173c82; background: #eef4ff; }
+    .message.user .message-text {
+      min-height: 38px; border-color: #17449d; border-radius: 14px 4px 14px 14px;
+      color: #fff !important; background: #2054b6; white-space: pre-wrap;
+      overflow-wrap: anywhere; -webkit-text-fill-color: #fff;
+    }
     .composer-wrap { padding: 14px 0 0; border-top: 1px solid var(--line); }
     .composer { display: flex; align-items: flex-end; gap: 10px; padding: 9px; border: 1px solid #e1e7f0; border-radius: 17px; background: #fff; box-shadow: 0 4px 14px rgba(27,48,85,.035); }
     .composer textarea { min-height: 42px; max-height: 150px; flex: 1; resize: vertical; border: 0; outline: 0; padding: 11px 9px; color: var(--ink); background: transparent; font-size: 12px; line-height: 1.5; }
@@ -135,10 +157,72 @@
     .auth-secondary { display: block; margin: 13px auto 0; padding: 5px; border: 0; color: #7c899b; background: transparent; cursor: pointer; font-size: 10px; }
     .auth-secondary:hover { color: var(--blue); }
     .loading-screen { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: var(--page); color: #738096; font-size: 12px; }
-    .spinner { width: 22px; height: 22px; margin: 0 auto 12px; border: 2px solid #dfe7f3; border-top-color: var(--blue); border-radius: 50%; animation: spin .75s linear infinite; }
+    .spinner {
+      width: 25px; height: 25px; margin: 0 auto 13px;
+      border: 2px solid #e6edf8; border-top-color: var(--blue);
+      border-right-color: #8fb2f5; border-radius: 50%;
+      animation: spin .8s cubic-bezier(.58,.12,.42,.88) infinite;
+      transform-origin: center; will-change: transform;
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
     .scrim { display: none; }
     .toast { position: fixed; z-index: 100; left: 50%; bottom: 20px; max-width: calc(100% - 32px); padding: 11px 15px; border: 1px solid var(--line); border-radius: 11px; color: #445169; background: white; box-shadow: var(--shadow); font-size: 11px; transform: translateX(-50%); }
+    .topbar-spacer { min-width: 20px; }
+    .completion-toast {
+      position: fixed; z-index: 120; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+      width: min(360px, calc(100vw - 28px)); display: flex; align-items: center; gap: 12px;
+      padding: 13px 15px; border: 1px solid rgba(147,181,244,.75); border-radius: 16px;
+      color: #21314e; background: rgba(255,255,255,.97);
+      box-shadow: 0 15px 40px rgba(27,75,160,.17), 0 0 0 1px rgba(65,125,235,.08);
+      text-align: left; cursor: pointer; animation: notice-in .22s ease-out both;
+    }
+    .completion-toast::before { content:""; position:absolute; inset:-2px; z-index:-1; border-radius:18px; background:linear-gradient(130deg,rgba(62,130,255,.34),transparent 58%,rgba(79,151,255,.17)); filter:blur(8px); }
+    .completion-icon { width:32px; height:32px; flex:0 0 32px; display:grid; place-items:center; border-radius:10px; color:#245bc1; background:#edf4ff; font-size:16px; }
+    .completion-copy { display:flex; flex:1; min-width:0; flex-direction:column; gap:3px; }
+    .completion-copy strong { font-size:11px; font-weight:760; }
+    .completion-copy span { overflow:hidden; color:#748197; font-size:10px; text-overflow:ellipsis; white-space:nowrap; }
+    .completion-arrow { color:#7c94bf; font-size:15px; }
+    @keyframes notice-in { from { opacity:0; transform:translateY(-8px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
+    .code-project-card {
+      position:relative; margin:13px 0 15px; padding:1px; border-radius:20px;
+      background:linear-gradient(135deg,rgba(39,111,241,.85),rgba(112,164,255,.28) 48%,rgba(47,102,211,.62));
+      box-shadow:0 11px 28px rgba(30,91,198,.10), 0 0 24px rgba(45,116,245,.13);
+      overflow:visible;
+    }
+    .code-project-card::before {
+      content:""; position:absolute; inset:-4px; z-index:-1; border-radius:24px;
+      background:linear-gradient(130deg,rgba(49,126,255,.26),rgba(49,126,255,.02),rgba(49,126,255,.2));
+      filter:blur(13px); opacity:.8;
+    }
+    .code-project-inner { overflow:hidden; border-radius:19px; background:#fff; }
+    .code-project-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 15px; border-bottom:1px solid #eaf0fa; background:linear-gradient(110deg,#fff,#f8fbff); }
+    .code-project-title { display:flex; align-items:center; gap:9px; min-width:0; }
+    .code-project-mark { width:29px; height:29px; display:grid; place-items:center; flex:0 0 29px; border-radius:9px; color:#245bc1; background:#edf4ff; font-size:12px; font-weight:850; }
+    .code-project-label { color:#203251; font-size:10px; font-weight:800; letter-spacing:.45px; }
+    .code-project-sub { margin-top:3px; color:#93a0b4; font-size:8px; }
+    .code-project-live { display:inline-flex; align-items:center; gap:6px; padding:5px 8px; border:1px solid #dce9ff; border-radius:999px; color:#4672b7; background:#f6f9ff; font-size:8px; font-weight:750; white-space:nowrap; }
+    .code-project-live::before { content:""; width:6px; height:6px; border-radius:50%; background:#4d8df0; box-shadow:0 0 0 3px rgba(77,141,240,.12); }
+    .code-project-summary { padding:17px 18px 14px; color:#61718b; font-size:10px; line-height:1.55; text-align:center; }
+    .code-project-summary strong { display:block; margin-bottom:4px; color:#233b63; font-size:11px; font-weight:720; }
+    .code-project-actions { display:flex; align-items:center; gap:6px; padding:0 12px 11px; }
+    .code-project-tab { min-height:29px; padding:0 11px; border:1px solid #e6edf7; border-radius:8px; color:#7b899e; background:#fff; cursor:pointer; font-size:9px; font-weight:700; }
+    .code-project-tab.active { border-color:#cddfff; color:#245bc1; background:#f0f6ff; }
+    .code-project-action-spacer { flex:1; }
+    .code-project-utility { min-height:29px; padding:0 9px; border:1px solid transparent; border-radius:8px; color:#78869b; background:transparent; cursor:pointer; font-size:9px; }
+    .code-project-utility:hover { border-color:#e6edf7; background:#f8faff; }
+    .code-project-preview { padding:0 11px 11px; }
+    .code-project-frame { display:block; width:100%; min-height:270px; height:330px; border:1px solid #e8eef8; border-radius:12px; background:#fff; }
+    .code-project-code { max-height:430px; overflow:auto; margin:0 11px 11px; padding:14px; border:1px solid #e8eef8; border-radius:12px; color:#dce7ff; background:#101a2d; font:10px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space:pre; tab-size:2; }
+    .code-project-note { padding:0 15px 13px; color:#8b98ad; font-size:9px; line-height:1.5; }
+    @media (max-width:760px) {
+      .completion-toast { top:max(10px,env(safe-area-inset-top)); right:10px; }
+      .code-project-frame { height:290px; min-height:240px; }
+      .code-project-head { padding:10px 11px; }
+      .code-project-summary { padding:14px 12px 12px; }
+      .code-project-actions { padding:0 9px 9px; }
+      .code-project-preview { padding:0 8px 8px; }
+      .code-project-code { margin:0 8px 8px; font-size:9px; }
+    }
     @media (max-width: 760px) {
       .app { padding: 0; gap: 0; }
       .sidebar { position: fixed; top: 0; bottom: 0; left: 0; z-index: 60; width: min(84vw, 300px); min-height: 100dvh; border-radius: 0 19px 19px 0; transform: translateX(-105%); transition: transform .22s ease; }
@@ -157,11 +241,9 @@
       .message-body { max-width: 88%; }
       .composer { gap: 6px; padding: 6px; }
       .send-button { min-width: 68px; }
-      .model-status { padding: 7px 8px; font-size: 9px; }
       .auth-card { padding: 23px 20px; }
     }
     @media (max-width: 390px) {
-      .model-status { max-width: 122px; overflow: hidden; text-overflow: ellipsis; }
       .capabilities { grid-template-columns: 1fr 1fr; }
       .welcome h1 { font-size: 28px; }
     }
@@ -195,7 +277,7 @@
           <button class="menu-button" id="menuButton" type="button" aria-label="Menü öffnen">☰</button>
           <div class="page-title"><strong>LiveOS HIA</strong><span>Dein eigener Neural Transformer</span></div>
         </div>
-        <div class="model-status" id="modelStatus"><span class="status-dot"></span><span id="modelStatusText">HIA Core nicht verbunden</span></div>
+        <div class="topbar-spacer" aria-hidden="true"></div>
       </header>
 
       <section class="content">
@@ -262,6 +344,11 @@
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <button class="completion-toast" id="completionToast" type="button" aria-live="polite" hidden>
+    <span class="completion-icon" aria-hidden="true">✓</span>
+    <span class="completion-copy"><strong>Antwort ist fertig</strong><span id="completionChatTitle">In einer anderen Unterhaltung</span></span>
+    <span class="completion-arrow" aria-hidden="true">↗</span>
+  </button>
 
   <script>
     (function () {
@@ -280,6 +367,11 @@
       let busy = false;
       let toastTimer = null;
       let unsubscribeHIA = null;
+      let chatRealtimeChannel = null;
+      let completionBus = null;
+      let notificationTimer = null;
+      let notificationChatId = null;
+      const notifiedCompletions = new Set();
 
       function toast(message) {
         const node = $("toast");
@@ -287,6 +379,91 @@
         node.hidden = false;
         window.clearTimeout(toastTimer);
         toastTimer = window.setTimeout(function () { node.hidden = true; }, 3600);
+      }
+
+      function showCompletionNotice(chatId, title, messageKey) {
+        if (!chatId || chatId === activeChatId) return;
+        const key = String(chatId) + ":" + String(messageKey || "");
+        if (notifiedCompletions.has(key)) return;
+        notifiedCompletions.add(key);
+        if (notifiedCompletions.size > 80) notifiedCompletions.clear();
+        notificationChatId = chatId;
+        $("completionChatTitle").textContent = "Chat: " + (title || "Neue Unterhaltung");
+        const notice = $("completionToast");
+        notice.hidden = false;
+        window.clearTimeout(notificationTimer);
+        notificationTimer = window.setTimeout(function () {
+          notice.hidden = true;
+          notificationChatId = null;
+        }, 6500);
+      }
+
+      function announceChatCompletion(chat) {
+        if (!chat || !currentUser) return;
+        const last = chat.messages && chat.messages[chat.messages.length - 1];
+        if (!last || last.role !== "assistant") return;
+        const key = last.time || chat.updatedAt || Date.now();
+        showCompletionNotice(chat.id, chat.title, key);
+        if (completionBus) {
+          completionBus.postMessage({
+            type:"chat-completed",
+            userId:currentUser.id,
+            chatId:chat.id,
+            title:chat.title,
+            messageKey:key
+          });
+        }
+      }
+
+      function handleRemoteChatChange(payload, userId) {
+        if (currentUser && currentUser.id !== userId) return;
+        if (payload.eventType === "DELETE") {
+          const deletedId = payload.old && payload.old.id;
+          chats = chats.filter(function (chat) { return chat.id !== deletedId; });
+          if (activeChatId === deletedId) activeChatId = chats.length ? chats[0].id : null;
+          renderAll();
+          return;
+        }
+        if (!payload.new || !payload.new.id) return;
+        const remote = normalizeChat(payload.new);
+        const index = chats.findIndex(function (chat) { return chat.id === remote.id; });
+        if (index < 0) chats.push(remote);
+        else if (remote.updatedAt >= chats[index].updatedAt) chats[index] = remote;
+        if (payload.eventType === "UPDATE") {
+          const last = remote.messages[remote.messages.length - 1];
+          const oldUpdated = payload.old && payload.old.updated_at;
+          const newUpdated = payload.new.updated_at;
+          if (last && last.role === "assistant" && oldUpdated !== newUpdated) {
+            showCompletionNotice(remote.id, remote.title, last.time || newUpdated);
+          }
+        }
+        renderAll();
+      }
+
+      function startChatRealtime(userId) {
+        if (!supabase || !userId) return;
+        if (chatRealtimeChannel) {
+          supabase.removeChannel(chatRealtimeChannel).catch(function () {});
+          chatRealtimeChannel = null;
+        }
+        chatRealtimeChannel = supabase.channel("liveos-hia-chats-" + userId)
+          .on("postgres_changes", {
+            event:"*", schema:"public", table:CHAT_TABLE, filter:"user_id=eq." + userId
+          }, function (payload) {
+            handleRemoteChatChange(payload, userId);
+          })
+          .subscribe(function (status) {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+              console.warn("LiveOS chat realtime status:", status);
+            }
+          });
+      }
+
+      function stopChatRealtime() {
+        if (chatRealtimeChannel && supabase) {
+          supabase.removeChannel(chatRealtimeChannel).catch(function () {});
+          chatRealtimeChannel = null;
+        }
       }
 
       function setAuthMessage(message, type) {
@@ -463,6 +640,182 @@
         });
       }
 
+      function wrapPreviewDocument(htmlSource, cssSource, jsSource) {
+        const csp = '<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; img-src data: blob:; style-src &#39;unsafe-inline&#39;; script-src &#39;unsafe-inline&#39;; font-src data:; connect-src &#39;none&#39;; form-action &#39;none&#39;; base-uri &#39;none&#39;">';
+        let source = String(htmlSource || "").trim();
+        if (!source) source = "<main><h1>Projektvorschau</h1><p>Kein HTML-Dokument vorhanden.</p></main>";
+        if (!/<html[\s>]/i.test(source)) {
+          source = "<!doctype html><html><head><meta charset=\"utf-8\"></head><body>" + source + "</body></html>";
+        }
+        if (/<head[\s>]/i.test(source)) source = source.replace(/<head([^>]*)>/i, function (match) { return match + csp; });
+        else source = source.replace(/<html([^>]*)>/i, function (match) { return match + "<head><meta charset=\"utf-8\">" + csp + "</head>"; });
+        if (cssSource && !/<style[\s>]/i.test(source)) {
+          const styleTag = "<style>" + String(cssSource).replace(/<\/style/gi, "<\\/style") + "</style>";
+          source = source.replace(/<\/head>/i, styleTag + "</head>");
+        }
+        if (jsSource && !/<script[\s>]/i.test(source)) {
+          const safeJs = String(jsSource).replace(/<\/script/gi, "<\\/script");
+          source = source.replace(/<\/body>/i, "<script>" + safeJs + "</script></body>");
+        }
+        return source;
+      }
+
+      function createCodeProjectCard(blocks, precedingText) {
+        const htmlBlock = blocks.find(function (block) { return /^(html|htm)$/i.test(block.language); });
+        const cssBlock = blocks.find(function (block) { return /^(css|scss)$/i.test(block.language); });
+        const jsBlock = blocks.find(function (block) { return /^(javascript|js|typescript|ts)$/i.test(block.language); });
+        const previewable = Boolean(htmlBlock);
+        const allCode = blocks.map(function (block) {
+          return (block.language || "code").toUpperCase() + "\n" + block.code;
+        }).join("\n\n");
+        const summary = String(precedingText || "").replace(/\s+/g, " ").trim().split(/(?<=[.!?])\s+/)[0] || "Interaktive Vorschau des generierten Projekts.";
+        const card = document.createElement("section");
+        card.className = "code-project-card";
+        const inner = document.createElement("div");
+        inner.className = "code-project-inner";
+        const head = document.createElement("div");
+        head.className = "code-project-head";
+        const title = document.createElement("div");
+        title.className = "code-project-title";
+        const mark = document.createElement("div");
+        mark.className = "code-project-mark";
+        mark.textContent = "</>";
+        const titleWrap = document.createElement("div");
+        const label = document.createElement("div");
+        label.className = "code-project-label";
+        label.textContent = previewable ? "PROJEKTVORSCHAU" : "CODE-PROJEKT";
+        const sub = document.createElement("div");
+        sub.className = "code-project-sub";
+        sub.textContent = blocks.map(function (b) { return b.language || "Code"; }).join(" · ");
+        titleWrap.append(label, sub);
+        title.append(mark, titleWrap);
+        const live = document.createElement("span");
+        live.className = "code-project-live";
+        live.textContent = previewable ? "Live-Vorschau" : "Code bereit";
+        head.append(title, live);
+        const summaryBox = document.createElement("div");
+        summaryBox.className = "code-project-summary";
+        const summaryStrong = document.createElement("strong");
+        summaryStrong.textContent = "Was dieses Projekt macht";
+        const summaryText = document.createElement("span");
+        summaryText.textContent = summary.slice(0, 220);
+        summaryBox.append(summaryStrong, summaryText);
+        const actions = document.createElement("div");
+        actions.className = "code-project-actions";
+        const previewButton = document.createElement("button");
+        previewButton.type = "button";
+        previewButton.className = "code-project-tab active";
+        previewButton.textContent = "Vorschau";
+        previewButton.disabled = !previewable;
+        const codeButton = document.createElement("button");
+        codeButton.type = "button";
+        codeButton.className = "code-project-tab";
+        codeButton.textContent = "Code";
+        const spacer = document.createElement("span");
+        spacer.className = "code-project-action-spacer";
+        const copyButton = document.createElement("button");
+        copyButton.type = "button";
+        copyButton.className = "code-project-utility";
+        copyButton.textContent = "Code kopieren";
+        const refreshButton = document.createElement("button");
+        refreshButton.type = "button";
+        refreshButton.className = "code-project-utility";
+        refreshButton.textContent = "Neu laden";
+        actions.append(previewButton, codeButton, spacer, copyButton);
+        if (previewable) actions.append(refreshButton);
+        const previewPane = document.createElement("div");
+        previewPane.className = "code-project-preview";
+        const codePane = document.createElement("pre");
+        codePane.className = "code-project-code";
+        codePane.hidden = true;
+        codePane.textContent = allCode;
+        if (previewable) {
+          const frame = document.createElement("iframe");
+          frame.className = "code-project-frame";
+          frame.title = "Sichere Live-Vorschau des generierten HTML-Projekts";
+          frame.setAttribute("sandbox", "allow-scripts");
+          frame.setAttribute("referrerpolicy", "no-referrer");
+          const documentSource = wrapPreviewDocument(htmlBlock.code, cssBlock && cssBlock.code, jsBlock && jsBlock.code);
+          frame.srcdoc = documentSource;
+          previewPane.appendChild(frame);
+          refreshButton.addEventListener("click", function () { frame.srcdoc = documentSource; });
+        } else {
+          const note = document.createElement("div");
+          note.className = "code-project-note";
+          note.textContent = "Für diese Sprache wird der Quellcode angezeigt. Eine direkte Browser-Vorschau ist für HTML-, CSS- und JavaScript-Projekte verfügbar.";
+          previewPane.appendChild(note);
+        }
+        previewButton.addEventListener("click", function () {
+          previewPane.hidden = false;
+          codePane.hidden = true;
+          previewButton.classList.add("active");
+          codeButton.classList.remove("active");
+        });
+        codeButton.addEventListener("click", function () {
+          previewPane.hidden = true;
+          codePane.hidden = false;
+          codeButton.classList.add("active");
+          previewButton.classList.remove("active");
+        });
+        copyButton.addEventListener("click", async function () {
+          try {
+            await navigator.clipboard.writeText(allCode);
+            copyButton.textContent = "Kopiert";
+            window.setTimeout(function () { copyButton.textContent = "Code kopieren"; }, 1600);
+          } catch (error) {
+            toast("Der Code konnte nicht in die Zwischenablage kopiert werden.");
+          }
+        });
+        inner.append(head, summaryBox, actions, previewPane, codePane);
+        card.appendChild(inner);
+        return card;
+      }
+
+      function renderMessageContent(container, value) {
+        const raw = String(value || "");
+        const pattern = /```([a-zA-Z0-9_+#.-]*)\s*\n([\s\S]*?)```/g;
+        const blocks = [];
+        let match;
+        let last = 0;
+        while ((match = pattern.exec(raw))) {
+          if (match.index > last) {
+            const textPart = raw.slice(last, match.index).trim();
+            if (textPart) {
+              const paragraph = document.createElement("div");
+              paragraph.className = "message-text";
+              paragraph.textContent = textPart;
+              container.appendChild(paragraph);
+            }
+          }
+          blocks.push({ language:match[1] || "code", code:match[2].replace(/\n+$/, "") });
+          last = pattern.lastIndex;
+        }
+        if (!blocks.length && /^\s*(?:<!doctype html|<html[\s>])/i.test(raw)) {
+          blocks.push({ language:"html", code:raw.trim() });
+          last = raw.length;
+        }
+        if (blocks.length) {
+          const beforeCode = raw.slice(0, raw.indexOf("```")).trim();
+          container.appendChild(createCodeProjectCard(blocks, beforeCode));
+        }
+        if (last < raw.length && blocks.length) {
+          const after = raw.slice(last).trim();
+          if (after) {
+            const paragraph = document.createElement("div");
+            paragraph.className = "message-text";
+            paragraph.textContent = after;
+            container.appendChild(paragraph);
+          }
+        }
+        if (!blocks.length && !raw.trim()) return;
+        if (!blocks.length && raw.trim()) {
+          const paragraph = document.createElement("div");
+          paragraph.className = "message-text";
+          paragraph.textContent = raw.trim();
+          container.appendChild(paragraph);
+        }
+      }
+
       function renderMessages() {
         const chat = activeChat();
         const stream = $("chatStream");
@@ -487,9 +840,15 @@
           label.className = "message-label";
           label.textContent = message.role === "user" ? "Du" : "LiveOS HIA";
           const text = document.createElement("div");
-          text.className = "message-text";
-          text.textContent = message.text;
-          body.append(label, text);
+          if (message.role === "assistant") {
+            renderMessageContent(body, message.text);
+          } else {
+            const text = document.createElement("div");
+            text.className = "message-text";
+            text.textContent = message.text;
+            body.appendChild(text);
+          }
+          body.prepend(label);
           outer.append(avatar, body);
           stream.appendChild(outer);
         });
@@ -535,10 +894,6 @@
 
       function renderEngineStatus(status) {
         const ready = Boolean(status && status.ready);
-        $("modelStatus").classList.toggle("ready", ready);
-        $("modelStatusText").textContent = ready
-          ? (status.name || "HIA Core") + (status.version ? " " + status.version : "") + " bereit"
-          : "HIA Core nicht verbunden";
         $("promptInput").disabled = !ready || busy;
         $("sendButton").disabled = !ready || busy;
         $("composerNote").textContent = ready
@@ -595,6 +950,7 @@
           });
           chat.updatedAt = Date.now();
           await persistChat(chat);
+          announceChatCompletion(chat);
         } catch (error) {
           console.error("LiveOS HIA generation failed:", error);
           toast(error && error.message ? error.message : "Das HIA-Modell konnte nicht antworten.");
@@ -609,6 +965,7 @@
       async function activateUser(user) {
         if (!user || !user.id) return;
         currentUser = user;
+        startChatRealtime(user.id);
         showApp();
         try {
           await loadChats();
@@ -624,6 +981,7 @@
           if (currentUser && currentUser.id === session.user.id && !$("app").hidden) return;
           await activateUser(session.user);
         } else {
+          stopChatRealtime();
           currentUser = null;
           chats = [];
           activeChatId = null;
@@ -692,6 +1050,7 @@
           toast("Abmelden nicht möglich.");
           return;
         }
+        stopChatRealtime();
         currentUser = null;
         chats = [];
         activeChatId = null;
@@ -701,7 +1060,10 @@
 
       async function initialize() {
         try {
-          if (!window.supabase || !window.supabase.createClient) throw new Error("Die Supabase-Bibliothek konnte nicht geladen werden.");
+          const libraryReady = await window.liveosSupabaseReady;
+          if (!libraryReady || !window.supabase || !window.supabase.createClient) {
+            throw new Error("Die Supabase-Bibliothek konnte nicht geladen werden. Bitte prüfe deine Verbindung und lade LiveOS neu.");
+          }
           supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
             auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true }
           });
@@ -718,7 +1080,12 @@
             });
           });
 
-          const result = await supabase.auth.getSession();
+          const result = await Promise.race([
+            supabase.auth.getSession(),
+            new Promise(function (_, reject) {
+              window.setTimeout(function () { reject(new Error("Die Anmeldung hat zu lange gedauert. Bitte lade die Seite erneut.")); }, 12000);
+            })
+          ]);
           if (result.error) throw result.error;
           if (result.data.session && result.data.session.user) await activateUser(result.data.session.user);
           else {
@@ -754,6 +1121,36 @@
         if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
           event.preventDefault();
           $("composerForm").requestSubmit();
+        }
+      });
+
+      if ("BroadcastChannel" in window) {
+        try {
+          completionBus = new BroadcastChannel("liveos-hia-chat-completed-v1");
+          completionBus.addEventListener("message", function (event) {
+            const data = event.data || {};
+            if (data.type !== "chat-completed" || !currentUser || data.userId !== currentUser.id) return;
+            showCompletionNotice(data.chatId, data.title, data.messageKey);
+          });
+        } catch (error) {
+          console.warn("LiveOS chat notifications unavailable in this browser:", error);
+        }
+      }
+
+      $("completionToast").addEventListener("click", async function () {
+        const targetId = notificationChatId;
+        $("completionToast").hidden = true;
+        window.clearTimeout(notificationTimer);
+        if (!targetId) return;
+        if (!chats.some(function (chat) { return chat.id === targetId; })) {
+          try { await loadChats(); } catch (error) { console.warn("Could not load notified chat:", error); }
+        }
+        if (chats.some(function (chat) { return chat.id === targetId; })) {
+          activeChatId = targetId;
+          renderAll();
+          closeSidebar();
+        } else {
+          toast("Diese Unterhaltung konnte nicht geladen werden.");
         }
       });
 

@@ -254,10 +254,11 @@
     .chat-more { width:29px; height:29px; flex:0 0 29px; display:grid; place-items:center; border:0; border-radius:8px; color:#8d9ab0; background:transparent; cursor:pointer; font-size:15px; letter-spacing:1px; opacity:.2; }
     .history-item:hover .chat-more, .chat-more:focus-visible { opacity:1; }
     .chat-more:hover { color:#245bc1; background:#edf3ff; }
-    .model-picker-trigger { width:40px; height:40px; flex:0 0 40px; display:grid; place-items:center; border:1px solid #f1d77a; border-radius:13px; color:#8c6500; background:linear-gradient(145deg,#fff8d8,#ffed9d); box-shadow:0 4px 12px rgba(212,166,35,.15),inset 0 1px 0 rgba(255,255,255,.9); cursor:pointer; transition:transform .15s,box-shadow .15s; }
+    .model-picker-trigger { min-width:94px; height:40px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0 12px; border:1px solid #f1d77a; border-radius:13px; color:#8c6500; background:linear-gradient(145deg,#fff8d8,#ffed9d); box-shadow:0 4px 12px rgba(212,166,35,.15),inset 0 1px 0 rgba(255,255,255,.9); cursor:pointer; transition:transform .15s,box-shadow .15s; white-space:nowrap; }
     .model-picker-trigger:hover { transform:translateY(-1px); box-shadow:0 7px 15px rgba(212,166,35,.2); }
     .model-picker-trigger:active { transform:scale(.96); }
-    .model-picker-trigger span { font-size:19px; line-height:1; font-weight:900; }
+    .model-picker-trigger svg, .dialog-icon.yellow svg { display:block; width:18px; height:18px; flex:0 0 18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .model-picker-label { font-size:11px; line-height:1; font-weight:780; letter-spacing:-.01em; }
     .model-mini-mark { display:inline-grid; width:17px; height:17px; place-items:center; margin-right:5px; vertical-align:-3px; border:1px solid #f1dc95; border-radius:6px; color:#927018; background:#fff6d8; font-size:10px; }
     .dialog-backdrop { position:fixed; inset:0; z-index:150; display:grid; place-items:center; padding:16px; background:rgba(20,32,55,.27); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); }
     .dialog-card { width:min(100%,390px); max-height:min(80dvh,650px); overflow:auto; padding:20px; border:1px solid rgba(255,255,255,.95); border-radius:21px; background:#fff; box-shadow:0 24px 75px rgba(26,45,79,.2); animation:dialog-in .16s ease-out both; }
@@ -292,7 +293,7 @@
     @media (max-width:480px) {
       .model-grid { grid-template-columns:1fr; }
       .dialog-card { padding:17px; }
-      .model-picker-trigger { width:38px; height:38px; flex-basis:38px; }
+      .model-picker-trigger { min-width:0; width:auto; height:38px; flex-basis:auto; padding:0 10px; }
       .chat-more { opacity:.55; }
     }
 
@@ -668,9 +669,11 @@
     }
     .composer textarea::placeholder { color:#9aa3b0; }
     .model-picker-trigger {
-      width:42px;
-      height:42px;
-      flex:0 0 42px;
+      min-width:0;
+      width:auto;
+      height:40px;
+      flex:0 0 auto;
+      padding:0 10px;
       border-radius:14px;
       box-shadow:0 4px 12px rgba(212,166,35,.15),inset 0 1px 0 rgba(255,255,255,.9);
     }
@@ -812,7 +815,7 @@
       .message-text { padding:10px 12px; font-size:12px; }
       .composer { gap:6px; padding:9px 10px 8px; border-radius:17px; }
       .composer textarea { min-height:43px; font-size:13px; }
-      .model-picker-trigger { width:38px; height:38px; flex-basis:38px; }
+      .model-picker-trigger { min-width:0; width:auto; height:38px; flex-basis:auto; padding:0 10px; }
       .send-button { min-width:68px; height:37px; }
       .composer-note { max-width:320px; font-size:8px; }
       .auth-card { padding:23px 20px; }
@@ -910,6 +913,10 @@
 
         <div class="composer-wrap">
           <form class="composer" id="composerForm">
+            <button class="model-picker-trigger" id="modelPickerButton" type="button" aria-label="Modelle ansehen" title="Modelle ansehen">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-11.2a.5.5 0 0 1 .86.46L12.5 9h6.55a1 1 0 0 1 .78 1.63l-9.9 11.2a.5.5 0 0 1-.86-.46L10.5 15H4z"/></svg>
+              <span class="model-picker-label">Modelle</span>
+            </button>
             <textarea id="promptInput" rows="1" disabled placeholder="Schreibe eine Nachricht an LiveOS …" aria-label="Nachricht"></textarea>
             <button class="send-button" id="sendButton" type="submit" disabled>Senden</button>
           </form>
@@ -955,6 +962,25 @@
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <div class="dialog-backdrop" id="modelPickerDialog" hidden>
+    <section class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="modelPickerHeading">
+      <div class="dialog-head">
+        <div class="dialog-icon yellow" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-11.2a.5.5 0 0 1 .86.46L12.5 9h6.55a1 1 0 0 1 .78 1.63l-9.9 11.2a.5.5 0 0 1-.86-.46L10.5 15H4z"/></svg>
+        </div>
+        <div class="dialog-heading">
+          <strong id="modelPickerHeading">HIA-Modelle</strong>
+          <span>Die geplanten Spezialmodelle von LiveOS.</span>
+        </div>
+        <button class="dialog-close" id="closeModelPickerButton" type="button" aria-label="Schließen">×</button>
+      </div>
+      <div class="model-grid" id="modelGrid"></div>
+      <p class="model-unavailable">Alle Modelle sind geplant und befinden sich noch in Entwicklung. Über diese Vorschau wird noch kein Modell gestartet.</p>
+      <button class="dialog-secondary" id="closeModelPickerFooter" type="button">Schließen</button>
+    </section>
+  </div>
+
 remove completion and modal UI  <script>
     (function () {
       "use strict";
@@ -978,6 +1004,42 @@ remove completion and modal UI  <script>
       let authMode = "signin";
       let toastTimer = null;
       let chatRealtimeChannel = null;
+      const modelCatalog = [
+        { id:"universal", name:"HIA Universal", detail:"Allgemeine Aufgaben, Erklären und Wissen" },
+        { id:"code", name:"HIA Code", detail:"Programmierung, Debugging und Softwareentwicklung" },
+        { id:"reasoning", name:"HIA Reasoning", detail:"Logik, Mathematik und komplexe Schritte" },
+        { id:"language", name:"HIA Language", detail:"Sprache, Schreiben und Übersetzungen" }
+      ];
+
+      function renderModelCards() {
+        const grid = $("modelGrid");
+        grid.replaceChildren();
+        modelCatalog.forEach(function (model) {
+          const card = document.createElement("div");
+          card.className = "model-choice";
+          card.style.cursor = "default";
+          const name = document.createElement("strong");
+          name.textContent = model.name;
+          const detail = document.createElement("small");
+          detail.textContent = model.detail;
+          const status = document.createElement("em");
+          status.textContent = "Geplant";
+          card.append(name, detail, status);
+          grid.appendChild(card);
+        });
+      }
+
+      function openModelPicker() {
+        renderModelCards();
+        $("modelPickerDialog").hidden = false;
+        $("closeModelPickerButton").focus();
+      }
+
+      function closeModelPicker() {
+        $("modelPickerDialog").hidden = true;
+        $("modelPickerButton").focus();
+      }
+
       function toast(message) {
         const node = $("toast");
         node.textContent = String(message || "");
@@ -1429,13 +1491,23 @@ remove completion and modal UI  <script>
         if (String(text || "").trim()) toast("Der Chat ist derzeit noch nicht verfügbar.");
       }
 
+      function withTimeout(promise, milliseconds, message) {
+        let timer = null;
+        return Promise.race([
+          Promise.resolve(promise),
+          new Promise(function (_, reject) {
+            timer = window.setTimeout(function () { reject(new Error(message)); }, milliseconds);
+          })
+        ]).finally(function () { window.clearTimeout(timer); });
+      }
+
       async function activateUser(user) {
         if (!user || !user.id) return;
         currentUser = user;
         startChatRealtime(user.id);
         showApp();
         try {
-          await loadChats();
+          await withTimeout(loadChats(), 5000, "Das Laden des Chatverlaufs dauert zu lange.");
         } catch (error) {
           console.error("LiveOS chats could not be loaded:", error);
           toast("Der Chatverlauf konnte nicht geladen werden.");
@@ -1575,6 +1647,15 @@ remove completion and modal UI  <script>
       $("forgotButton").addEventListener("click", function () { setAuthMode("forgot"); });
       $("backToSigninButton").addEventListener("click", function () { setAuthMode("signin"); });
       $("newChatButton").addEventListener("click", function () { createChat(); });
+      $("modelPickerButton").addEventListener("click", openModelPicker);
+      $("closeModelPickerButton").addEventListener("click", closeModelPicker);
+      $("closeModelPickerFooter").addEventListener("click", closeModelPicker);
+      $("modelPickerDialog").addEventListener("click", function (event) {
+        if (event.target === $("modelPickerDialog")) closeModelPicker();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !$("modelPickerDialog").hidden) closeModelPicker();
+      });
       $("logoutButton").addEventListener("click", logout);
       $("menuButton").addEventListener("click", function () {
         $("sidebar").classList.add("open");

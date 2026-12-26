@@ -1,10 +1,12 @@
-const CACHE_NAME = "liveos-hia-shell-v2";
+const CACHE_NAME = "liveos-hia-shell-v3";
 const SHELL_FILES = [
   "./index.html",
   "./manifest.webmanifest",
   "./assets/liveos-icon.svg",
   "./assets/liveos-icon-192.png",
   "./assets/liveos-hia-bridge.js",
+  "./assets/liveos-hia-alpha-loader.js",
+  "./assets/liveos-hia-alpha-worker.js",
   "./rechtliches.html"
 ];
 

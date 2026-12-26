@@ -36,14 +36,23 @@ PayPal is a possible future payment channel only. There is no active checkout, s
 
 ## HIA integration status
 
-The HIA bridge contract is prepared:
+The HIA bridge contract remains the chat surface API:
 
 - `LiveOSHIA.connect(engine, modelInfo)`
 - `LiveOSHIA.generate({ messages, options })`
 - `LiveOSHIA.getStatus()`
 - `LiveOSHIA.subscribe(listener)`
 
-The actual HIA model adapter is not yet connected in this branch. The message composer therefore remains disabled until the real Neural Core is connected. No external AI fallback or third-party answer-generation service is used.
+An experimental local runtime is now included:
+
+- `assets/liveos-hia-alpha-loader.js` – local model import, status and IndexedDB persistence.
+- `assets/liveos-hia-alpha-worker.js` – JavaScript FP32 inference in a Web Worker.
+- The user selects `LiveOS_HIA_2_0_Alpha_QA_FT_0_2_Model.json.gz` (or its JSON equivalent) in the model picker. The compressed file is decompressed in the browser, validated, and cached locally in IndexedDB. Model weights are not uploaded to a server and are not committed to this repository.
+- The runtime only accepts the trained `2.0-alpha-qa-ft-0.2` checkpoint: 1,864,720 parameters, 5,390 BPE merges, 5,648 token IDs and a 128-token context.
+- The experimental checkpoint can generate text, but its current answer quality is poor and repetitive. It is not production-ready and must not be presented as a reliable assistant.
+- The separate 512-token context-expanded checkpoint is initialized but not yet trained for 512-token sequences; it is deliberately not loaded by this runtime.
+
+The model runs locally in the browser. There is no external AI fallback or third-party answer-generation service. The message composer remains disabled until a compatible local model is loaded.
 
 ## Data and privacy
 

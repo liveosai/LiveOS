@@ -31,6 +31,7 @@
     });
   </script>
   <script src="./assets/liveos-hia-bridge.js?v=1"></script>
+  <script src="./assets/liveos-hia-alpha-loader.js?v=1" defer></script>
   <style>
     :root {
       color-scheme: light;
@@ -284,6 +285,16 @@
     .pin-input::placeholder { color:#c1cad6; letter-spacing:7px; }
     .dialog-primary { width:100%; min-height:42px; margin-top:15px; border:0; border-radius:12px; color:#fff; background:#245bc1; cursor:pointer; font-size:11px; font-weight:750; }
     .dialog-secondary { width:100%; min-height:35px; margin-top:6px; border:0; border-radius:10px; color:#7e8ba0; background:transparent; cursor:pointer; font-size:10px; }
+    .hia-alpha-import { margin-top:14px; padding:13px; border:1px solid #e4ebf5; border-radius:14px; background:#f9fbff; }
+    .hia-alpha-import-head strong { display:block; color:#2b3c58; font-size:11px; font-weight:800; }
+    .hia-alpha-import-head span { display:block; margin-top:4px; color:#8592a7; font-size:9px; line-height:1.5; }
+    .hia-alpha-import .dialog-primary { margin-top:11px; }
+    .hia-alpha-status { min-height:28px; margin:9px 1px 0; color:#77859a; font-size:9px; line-height:1.5; }
+    .hia-alpha-status[data-state="ready"] { color:#25734d; }
+    .hia-alpha-status[data-state="error"] { color:#b54758; }
+    .hia-alpha-status[data-state="loading"] { color:#926b18; }
+    .hia-alpha-local-note { margin:5px 1px 0; color:#98a3b3; font-size:8px; line-height:1.5; }
+    .hia-alpha-import .dialog-secondary { margin-top:2px; }
     .model-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:13px; }
     .model-choice { min-width:0; padding:12px; border:1px solid #e7edf5; border-radius:13px; color:#33425b; background:#fff; text-align:left; cursor:pointer; }
     .model-choice:hover, .model-choice.preferred { border-color:#f0d98f; background:#fffdf6; }
@@ -488,6 +499,14 @@
         <button class="dialog-close" type="button" data-close-dialog="modelPickerDialog" aria-label="Schließen">×</button>
       </div>
       <div class="model-grid" id="modelGrid"></div>
+      <div class="hia-alpha-import">
+        <div class="hia-alpha-import-head"><strong>HIA 2.0 Alpha · eigenes Sprachmodell</strong><span>Experimenteller lokaler Testlauf mit den selbst trainierten Alpha-Gewichten.</span></div>
+        <input id="hiaAlphaFileInput" type="file" accept=".json,.gz,application/json,application/gzip" hidden>
+        <button class="dialog-primary" id="hiaAlphaLoadButton" type="button">HIA-Alpha-Modell laden</button>
+        <button class="dialog-secondary" id="hiaAlphaClearButton" type="button">Lokal gespeichertes Modell entfernen</button>
+        <p class="hia-alpha-status" id="hiaAlphaStatus" role="status">Noch kein lokales HIA-Modell geladen. Wähle die Datei QA_FT_0_2_Model.json.gz aus.</p>
+        <p class="hia-alpha-local-note">Wähle die heruntergeladene JSON.GZ- oder JSON-Datei. Sie wird nur in diesem Browser gespeichert und nicht an einen Server hochgeladen. Die Antworten sind experimentell und können falsch sein.</p>
+      </div>
       <p class="model-payment-note">Geplant: Später sollen weitere HIA-Modelle je nach Fähigkeit verfügbar sein. Käufe und Abos können dann unter anderem über PayPal laufen. Es ist noch keine Bezahlfunktion angeschlossen.</p>
       <p class="model-unavailable">Die Modelle sind derzeit in Entwicklung. Noch wird kein Modell durch diese Auswahl gestartet.</p>
       <button class="dialog-secondary" type="button" data-close-dialog="modelPickerDialog">Schließen</button>
@@ -1386,10 +1405,11 @@
         const ready = Boolean(status && status.ready);
         $("promptInput").disabled = !ready || busy;
         $("sendButton").disabled = !ready || busy;
+        const isAlpha = Boolean(status && status.version && String(status.version).indexOf("alpha") !== -1);
         $("composerNote").textContent = ready
-          ? "Deine Nachricht wird direkt vom verbundenen HIA-Modell verarbeitet."
+          ? (isAlpha ? "HIA 2.0 Alpha läuft lokal und experimentell. Antworten können fehlerhaft sein." : "Deine Nachricht wird direkt vom verbundenen HIA-Modell verarbeitet.")
           : "Der Neural Core ist noch nicht verbunden. Nachrichten werden bis dahin nicht an einen KI-Dienst gesendet.";
-        $("promptInput").placeholder = ready ? "Nachricht an LiveOS HIA …" : "HIA 1.6 wird nach der Integration hier verfügbar sein …";
+        $("promptInput").placeholder = ready ? (isAlpha ? "Nachricht an HIA 2.0 Alpha …" : "Nachricht an LiveOS HIA …") : "HIA 2.0 Alpha nach lokalem Import verfügbar …";
       }
 
       function closeSidebar() {

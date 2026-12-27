@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071226">
+<meta name="robots" content="index,follow">
+<title>LiveOS HIA 2.1 – Training Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#071226;--panel:#0d1b32;--line:#203653;--text:#eef4ff;--muted:#9bb0cc;--blue:#6ca9ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#16345c 0,transparent 58%),var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
+main{width:min(100%,560px);background:rgba(13,27,50,.96);border:1px solid var(--line);border-radius:24px;padding:26px;box-shadow:0 24px 80px #0006}
+.brand{font-size:12px;letter-spacing:.18em;color:var(--blue);font-weight:800}
+h1{font-size:clamp(25px,6vw,34px);line-height:1.13;margin:14px 0 10px}
+p{color:var(--muted);margin:8px 0}
+progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
+#status{font-size:14px;color:#c5d5ec}
+.note{font-size:12px;border-top:1px solid var(--line);margin-top:22px;padding-top:16px}
+</style>
+</head>
+<body>
+<main id="shell">
+<div class="brand">LIVEOS · HIA 2.1</div>
+<h1>Training Studio wird geladen …</h1>
+<p>Die Trainingsoberfläche wird aus komprimierten Programmteilen zusammengesetzt. Bitte diese Seite geöffnet lassen.</p>
+<progress id="progress" max="20" value="0"></progress>
+<p id="status" role="status" aria-live="polite">Verbinde mit GitHub Pages …</p>
+<p class="note">Nur die Studio-Anwendung wird geladen. Modell-Checkpoints und Trainingsdaten werden nicht auf dieser Website veröffentlicht.</p>
+</main>
+<script>
+(async function(){
+  const files=[
+    "payload-01.txt","payload-02.txt","payload-03.txt",
+    "payload-04a.txt","payload-04b.txt","payload-04c.txt",
+    ...Array.from("defghijklmnopq",ch=>"payload-04"+ch+".txt")
+  ];
+  const statusEl=document.getElementById("status");
+  const progressEl=document.getElementById("progress");
+  try{
+    if(!("DecompressionStream" in window)){
+      throw new Error("Dein Safari unterstützt das benötigte GZIP-Entpacken nicht. Bitte iPadOS/Safari aktualisieren oder die lokale HTML-Datei verwenden.");
+    }
+    let encoded="";
+    for(let i=0;i<files.length;i++){
+      statusEl.textContent="Lade Programmteil "+(i+1)+" von "+files.length+" …";
+      const response=await fetch(files[i],{cache:"no-store"});
+      if(!response.ok) throw new Error(files[i]+" konnte nicht geladen werden (HTTP "+response.status+").");
+      encoded+=(await response.text()).trim();
+      progressEl.value=i+1;
+    }
+    statusEl.textContent="Entpacke und starte das Training Studio …";
+    const binary=atob(encoded);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    const html=await new Response(stream).text();
+    if(html.length<250000 || !html.includes("HIA 2.1") || !html.includes("Training")){
+      throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Bitte Seite neu laden.");
+    }
+    document.open();
+    document.write(html);
+    document.close();
+  }catch(error){
+    const box=document.getElementById("shell");
+    box.innerHTML="";
+    const h=document.createElement("h1");h.textContent="Training Studio konnte nicht geladen werden";
+    const p=document.createElement("p");p.textContent=String(error&&error.message?error.message:error);
+    const retry=document.createElement("button");retry.textContent="Erneut versuchen";
+    retry.style.cssText="margin-top:16px;padding:13px 18px;border:0;border-radius:14px;background:#2c65ac;color:white;font-weight:700;font-size:15px";
+    retry.onclick=()=>location.reload();
+    box.append(h,p,retry);
+  }
+})();
+</script>
+</body>
+</html>

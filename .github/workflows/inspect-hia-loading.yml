@@ -4,25 +4,49 @@ on:
     paths:
       - ".github/workflows/inspect-hia-loading.yml"
       - "hia-training-studio/payload-*.txt"
+      - "hia-training-studio/diagnostic-trigger.txt"
 jobs:
   inspect:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode and inspect HIA Studio
+      - name: Validate loading indicator and launcher patches
         run: |
+          node --check hia-training-studio/hia-loading-status.js
           node <<'NODE'
-          const fs=require('fs'),zlib=require('zlib');
+          const fs=require('fs'),zlib=require('zlib'),vm=require('vm');
           const names=['payload-01.txt','payload-02.txt','payload-03.txt',...'abcdefghijklmnopq'.split('').map(x=>'payload-04'+x+'.txt')];
           const html=zlib.gunzipSync(Buffer.from(names.map(n=>fs.readFileSync('hia-training-studio/'+n,'utf8').trim()).join(''),'base64')).toString('utf8');
-          console.log('HTML_LENGTH',html.length);
-          for(const term of ['worker.onmessage','worker.addEventListener','checkpoint-ready','checkpoint-loaded','ready','data-loaded','stream-data-ready','run-complete','initBtn','exportBtn','importSelectedData','async function hf','function hfState','hfLoadDataset','hfLoadFiles','hfLoadManifest','hfStartStreamSession','hfRead','FileReader','arrayBuffer()']){
-            let pos=-1,count=0;
-            while((pos=html.indexOf(term,pos+1))>=0&&count<4){
-              console.log('\\n### '+term+' @ '+pos+'\\n'+html.slice(Math.max(0,pos-800),Math.min(html.length,pos+2100)));
-              count++;
-            }
+          const checks=[
+            ['</head>','load status script'],
+            ['function onWorkerMessage(m){','worker response hook'],
+            ["const buffer=await file.arrayBuffer();worker.postMessage({type:'load-checkpoint',buffer},[buffer]);",'checkpoint file read helper'],
+            ["weightsTrained=m.step>0;$('weightState').textContent=`Checkpoint · Schritt ${m.step}`;","checkpoint success status"],
+            ["$('loadCheckpointBtn').addEventListener('click',async()=>{",'checkpoint click handler']
+          ];
+          for(const [needle,label] of checks){
+            const n=html.split(needle).length-1;
+            console.log('CHECK',label,n);
+            if(n!==1)throw new Error(label+' expected exactly one occurrence; got '+n);
           }
-          console.log('\\nASYNC_FUNCTION_NAMES');
-          console.log([...html.matchAll(/async function ([A-Za-z0-9_$]+)/g)].map(m=>m[1]).join(', '));
+          let patched=html
+            .replace('</head>','<script src="./hia-loading-status.js?v=1"></script></head>')
+            .replace('function onWorkerMessage(m){','function onWorkerMessage(m){\n    if(window.HIALoading)window.HIALoading.workerMessage(m);')
+            .replace("const buffer=await file.arrayBuffer();worker.postMessage({type:'load-checkpoint',buffer},[buffer]);","const buffer=await window.HIALoading.readFile(file,'Checkpoint-Datei lesen');worker.postMessage({type:'load-checkpoint',buffer},[buffer]);")
+            .replace("weightsTrained=m.step>0;$('weightState').textContent=`Checkpoint · Schritt ${m.step}`;","weightsTrained=m.step>0;$('initStatus').textContent='Checkpoint erfolgreich geladen · Schritt '+m.step.toLocaleString('de-DE')+'.';$('weightState').textContent=`Checkpoint · Schritt ${m.step}`;");
+          const start=patched.indexOf("$('loadCheckpointBtn').addEventListener('click',async()=>{");
+          const end=patched.indexOf('\n  });',start);
+          if(start<0||end<0)throw new Error('checkpoint handler boundaries missing');
+          let block=patched.slice(start,end);
+          const catchText="catch(err){log(err.message);$('initStatus').textContent=err.message;toggleButtons();}";
+          if(block.split(catchText).length-1!==1)throw new Error('checkpoint catch pattern missing');
+          block=block.replace(catchText,"catch(err){if(window.HIALoading)window.HIALoading.fail('checkpoint',err.message);log(err.message);$('initStatus').textContent=err.message;toggleButtons();}");
+          patched=patched.slice(0,start)+block+patched.slice(end);
+          const scripts=[...patched.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc=/.test(m[1]));
+          console.log('INLINE_SCRIPTS',scripts.length);
+          for(let i=0;i<scripts.length;i++){
+            const body=scripts[i][2].trim();
+            if(body) new vm.Script(body,{filename:'inline-script-'+i+'.js'});
+          }
+          console.log('PATCHED_HTML_LENGTH',patched.length,'ALL_CHECKS_PASSED');
           NODE

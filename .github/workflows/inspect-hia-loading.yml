@@ -18,7 +18,7 @@ jobs:
           const html=zlib.gunzipSync(Buffer.from(names.map(n=>fs.readFileSync('hia-training-studio/'+n,'utf8').trim()).join(''),'base64')).toString('utf8');
           const checks=[
             ['</head>','load status script'],
-            ['function onWorkerMessage(m){','worker response hook'],
+            ['worker.onmessage=onWorkerMessage;','worker response hook'],
             ["const buffer=await file.arrayBuffer();worker.postMessage({type:'load-checkpoint',buffer},[buffer]);",'checkpoint file read helper'],
             ["weightsTrained=m.step>0;$('weightState').textContent=`Checkpoint · Schritt ${m.step}`;","checkpoint success status"],
             ["$('loadCheckpointBtn').addEventListener('click',async()=>{",'checkpoint click handler']
@@ -30,7 +30,7 @@ jobs:
           }
           let patched=html
             .replace('</head>','<script src="./hia-loading-status.js?v=1"></script></head>')
-            .replace('function onWorkerMessage(m){','function onWorkerMessage(m){\n    if(window.HIALoading)window.HIALoading.workerMessage(m);')
+            .replace('worker.onmessage=onWorkerMessage;','worker.onmessage=event=>{if(window.HIALoading)window.HIALoading.workerMessage(event.data);onWorkerMessage(event);};')
             .replace("const buffer=await file.arrayBuffer();worker.postMessage({type:'load-checkpoint',buffer},[buffer]);","const buffer=await window.HIALoading.readFile(file,'Checkpoint-Datei lesen');worker.postMessage({type:'load-checkpoint',buffer},[buffer]);")
             .replace("weightsTrained=m.step>0;$('weightState').textContent=`Checkpoint · Schritt ${m.step}`;","weightsTrained=m.step>0;$('initStatus').textContent='Checkpoint erfolgreich geladen · Schritt '+m.step.toLocaleString('de-DE')+'.';$('weightState').textContent=`Checkpoint · Schritt ${m.step}`;");
           const start=patched.indexOf("$('loadCheckpointBtn').addEventListener('click',async()=>{");

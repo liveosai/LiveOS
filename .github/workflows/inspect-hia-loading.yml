@@ -3,7 +3,6 @@ on:
   push:
     paths:
       - ".github/workflows/inspect-hia-loading.yml"
-      - "hia-training-studio/payload-*.txt"
       - "hia-training-studio/diagnostic-trigger.txt"
 jobs:
   inspect:
@@ -42,11 +41,20 @@ jobs:
           if(block.split(catchText).length-1!==1)throw new Error('checkpoint catch pattern missing');
           block=block.replace(catchText,"catch(err){if(window.HIALoading)window.HIALoading.fail('checkpoint',err.message);log(err.message);$('initStatus').textContent=err.message;toggleButtons();}");
           patched=patched.slice(0,start)+block+patched.slice(end);
-          const scripts=[...patched.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m=>!/\\bsrc=/.test(m[1]));
-          console.log('INLINE_SCRIPTS',scripts.length);
-          for(let i=0;i<scripts.length;i++){
-            const body=scripts[i][2].trim();
-            if(body) new vm.Script(body,{filename:'inline-script-'+i+'.js'});
+          const scripts=[];
+          let cursor=0;
+          while(true){
+            const open=patched.indexOf('<script',cursor);
+            if(open<0)break;
+            const openEnd=patched.indexOf('>',open);
+            const close=patched.indexOf('</script>',openEnd);
+            if(openEnd<0||close<0)throw new Error('script tag boundary missing');
+            const attrs=patched.slice(open+7,openEnd);
+            const body=patched.slice(openEnd+1,close).trim();
+            if(body&&!attrs.includes('src='))scripts.push(body);
+            cursor=close+9;
           }
+          console.log('INLINE_SCRIPTS',scripts.length);
+          for(let i=0;i<scripts.length;i++)new vm.Script(scripts[i],{filename:'inline-script-'+i+'.js'});
           console.log('PATCHED_HTML_LENGTH',patched.length,'ALL_CHECKS_PASSED');
           NODE

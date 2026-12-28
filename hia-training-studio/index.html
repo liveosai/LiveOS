@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#071226">
 <meta name="robots" content="index,follow">
 <title>LiveOS HIA 2.1 – Training Studio</title>
+<script src="./pako.min.js?v=203"></script>
 <style>
 :root{color-scheme:dark;--bg:#071226;--panel:#0d1b32;--line:#203653;--text:#eef4ff;--muted:#9bb0cc;--blue:#6ca9ff}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -20%,#16345c 0,transparent 58%),var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
@@ -37,9 +38,6 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
   const statusEl=document.getElementById("status");
   const progressEl=document.getElementById("progress");
   try{
-    if(!("DecompressionStream" in window)){
-      throw new Error("Dein Safari unterstützt das benötigte GZIP-Entpacken nicht. Bitte iPadOS/Safari aktualisieren oder die lokale HTML-Datei verwenden.");
-    }
     let encoded="";
     for(let i=0;i<files.length;i++){
       statusEl.textContent="Lade Programmteil "+(i+1)+" von "+files.length+" …";
@@ -52,13 +50,22 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
     const binary=atob(encoded);
     const bytes=new Uint8Array(binary.length);
     for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-    const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const html=await new Response(stream).text();
-    if(html.length<250000 || !html.includes("HIA 2.1") || !html.includes("Training")){
-      throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Bitte Seite neu laden.");
+    statusEl.textContent="Entpacke Programm mit dem kompatiblen GZIP-Modul …";
+    if(!window.pako || typeof window.pako.ungzip!=="function"){
+      throw new Error("Das lokale Entpack-Modul konnte nicht geladen werden. Bitte Seite neu laden.");
     }
+    let appHtml;
+    try{
+      appHtml=window.pako.ungzip(bytes,{to:"string"});
+    }catch(decodeError){
+      throw new Error("Die Programmdateien konnten nicht entpackt werden: "+(decodeError&&decodeError.message?decodeError.message:"GZIP-Fehler"));
+    }
+    if(typeof appHtml!=="string" || appHtml.length<250000 || !appHtml.includes("HIA 2.1") || !appHtml.includes("Training")){
+      throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Die Programmteile bitte erneut laden.");
+    }
+    statusEl.textContent="Starte Trainingsoberfläche …";
     document.open();
-    document.write(html);
+    document.write(appHtml);
     document.close();
   }catch(error){
     const box=document.getElementById("shell");

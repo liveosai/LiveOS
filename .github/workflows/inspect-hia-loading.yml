@@ -1,0 +1,41 @@
+name: Inspect HIA Studio loading code
+on:
+  push:
+    paths:
+      - ".github/workflows/inspect-hia-loading.yml"
+      - "hia-training-studio/payload-*.txt"
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode and inspect HIA Studio
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const zlib = require('zlib');
+          const names = ['payload-01.txt','payload-02.txt','payload-03.txt', ...'abcdefghijklmnopq'.split('').map(x=>'payload-04'+x+'.txt')];
+          const encoded = names.map(n=>fs.readFileSync('hia-training-studio/'+n,'utf8').trim()).join('');
+          const html = zlib.gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
+          console.log('DECODED_HTML_LENGTH', html.length);
+          const patterns = [
+            /Checkpoint wird geladen/gi,
+            /checkpoint-loaded/gi,
+            /FileReader/gi,
+            /arrayBuffer/gi,
+            /\.hia21w/gi,
+            /type=["']file["']/gi,
+            /wird geladen/gi,
+            /Laden fehlgeschlagen/gi,
+            /loading/gi
+          ];
+          const out = [];
+          for (const re of patterns) {
+            let m, count=0;
+            while ((m=re.exec(html)) && count<8) {
+              out.push('\\n===== '+re.source+' @ '+m.index+' =====\\n'+html.slice(Math.max(0,m.index-650),Math.min(html.length,m.index+1250)));
+              count++;
+            }
+          }
+          console.log(out.join('\\n').slice(0,48000));
+          NODE

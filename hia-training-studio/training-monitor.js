@@ -127,7 +127,12 @@
 
   function scanVisiblePage() {
     if (!document.body) return;
-    const text = document.body.innerText || '';
+    const chunks = [document.body.innerText || ''];
+    for (const el of document.querySelectorAll('textarea,input,[role="log"],pre,code,[contenteditable="true"]')) {
+      const value = 'value' in el ? el.value : (el.innerText || el.textContent || '');
+      if (value) chunks.push(String(value));
+    }
+    const text = chunks.join('\\n').slice(-50000);
     updateFromText(text);
     for (const input of document.querySelectorAll('input')) {
       const label = [input.getAttribute('aria-label') || '', input.labels ? [...input.labels].map(x => x.innerText).join(' ') : '', input.parentElement ? input.parentElement.innerText : ''].join(' ');

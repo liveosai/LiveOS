@@ -58,7 +58,7 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
     if(html.length<250000 || !html.includes("HIA 2.1") || !html.includes("Training")){
       throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Bitte Seite neu laden.");
     }
-    const monitorTag='<script defer src="./training-monitor.js?v=1"></'+'script>';
+    const monitorTag='<script src="./training-monitor.js?v=2"></'+'script>';
     const head=html.match(/<head[^>]*>/i);
     if(head) html=html.replace(head[0],head[0]+monitorTag);
     else html=monitorTag+html;

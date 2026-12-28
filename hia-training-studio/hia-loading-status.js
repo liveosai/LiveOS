@@ -243,10 +243,43 @@
 
   const nativePostMessage = window.Worker && Worker.prototype.postMessage;
   if (nativePostMessage) {
-    Worker.prototype.postMessage = function(message) {
-      try { onWorkerRequest(message); } catch (e) {}
-      if (arguments.length > 1) return nativePostMessage.apply(this, arguments);
-      return nativePostMessage.call(this, message);
+    try {
+      Worker.prototype.postMessage = function(message) {
+        try { onWorkerRequest(message); } catch (e) {}
+        if (arguments.length > 1) return nativePostMessage.apply(this, arguments);
+        return nativePostMessage.call(this, message);
+      };
+    } catch (e) {
+      // If the browser protects the prototype, the rest of the Studio remains usable.
+    }
+  }
+
+  let localFileReads = 0;
+  function trackLocalFileRead(file, promise) {
+    if (typeof File === 'undefined' || !(file instanceof File)) return promise;
+    localFileReads++;
+    begin('local-file-read', 'Lokale Datei lesen', 'Datei wird für den Import eingelesen: ' + (file.name || 'Datei') + '.', null);
+    return Promise.resolve(promise).then(value => {
+      localFileReads = Math.max(0, localFileReads - 1);
+      if (localFileReads === 0) finish('local-file-read', 'Lokale Datei(en) wurden eingelesen.');
+      return value;
+    }, error => {
+      localFileReads = Math.max(0, localFileReads - 1);
+      if (localFileReads === 0) fail('local-file-read', error && error.message);
+      throw error;
+    });
+  }
+
+  if (window.Blob && Blob.prototype.text) {
+    const nativeBlobText = Blob.prototype.text;
+    Blob.prototype.text = function() {
+      return trackLocalFileRead(this, nativeBlobText.call(this));
+    };
+  }
+  if (window.Blob && Blob.prototype.arrayBuffer) {
+    const nativeBlobArrayBuffer = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function() {
+      return trackLocalFileRead(this, nativeBlobArrayBuffer.call(this));
     };
   }
 

@@ -70,7 +70,7 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
       return source.replace(from,to);
     }
     appHtml=patchStudio(appHtml,"</head>","<script src=\"./hia-loading-status.js?v=1\"></script></head>","Statusleiste");
-    appHtml=patchStudio(appHtml,"function onWorkerMessage(m){","function onWorkerMessage(m){\n    if(window.HIALoading)window.HIALoading.workerMessage(m);","Worker-Rückmeldungen");
+    appHtml=patchStudio(appHtml,"worker.onmessage=onWorkerMessage;","worker.onmessage=event=>{if(window.HIALoading)window.HIALoading.workerMessage(event.data);onWorkerMessage(event);};","Worker-Rückmeldungen");
     appHtml=patchStudio(appHtml,"const buffer=await file.arrayBuffer();worker.postMessage({type:'load-checkpoint',buffer},[buffer]);","const buffer=await window.HIALoading.readFile(file,'Checkpoint-Datei lesen');worker.postMessage({type:'load-checkpoint',buffer},[buffer]);","Checkpoint-Dateilesen");
     appHtml=patchStudio(appHtml,"weightsTrained=m.step>0;$(\'weightState\').textContent=`Checkpoint · Schritt ${m.step}`;","weightsTrained=m.step>0;$(\'initStatus\').textContent='Checkpoint erfolgreich geladen · Schritt '+m.step.toLocaleString('de-DE')+'.';$(\'weightState\').textContent=`Checkpoint · Schritt ${m.step}`;","Checkpoint-Erfolgsstatus");
     const checkpointHandlerStart=appHtml.indexOf("$('loadCheckpointBtn').addEventListener('click',async()=>{");

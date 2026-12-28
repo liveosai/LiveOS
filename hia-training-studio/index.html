@@ -53,10 +53,110 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
     const bytes=new Uint8Array(binary.length);
     for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
     const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const html=await new Response(stream).text();
+    let html=await new Response(stream).text();
     if(html.length<250000 || !html.includes("HIA 2.1") || !html.includes("Training")){
       throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Bitte Seite neu laden.");
     }
+
+    // Inject a lightweight, read-only monitor into the published Studio.
+    // It observes the Studio's visible protocol and does not change model or training logic.
+    const monitor = `
+<script>
+(function(){
+  function installHiaMonitor(){
+    if(document.getElementById('hia-live-monitor')) return;
+    const style=document.createElement('style');
+    style.textContent = `
+      #hia-live-monitor{position:fixed;z-index:2147483000;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:680px;margin:0 auto;background:rgba(5,16,34,.97);border:1px solid #31547e;border-radius:16px;box-shadow:0 8px 36px #0009;padding:12px 14px;color:#eef4ff;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+      #hia-live-monitor .hia-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+      #hia-live-monitor .hia-brand{font-weight:800;letter-spacing:.08em;color:#91bdff;font-size:10px}
+      #hia-live-monitor .hia-state{font-weight:700;text-align:right}
+      #hia-live-monitor progress{display:block;width:100%;height:12px;margin:5px 0 7px;accent-color:#58a2ff}
+      #hia-live-monitor .hia-meta{display:flex;justify-content:space-between;gap:8px;color:#b8c9df;font-variant-numeric:tabular-nums}
+      #hia-live-monitor .hia-detail{color:#a8bdd8;margin-top:5px;font-size:12px}
+      #hia-live-monitor .hia-toggle{float:right;border:1px solid #47688e;border-radius:8px;background:#142b49;color:#eaf3ff;padding:5px 9px;font:inherit}
+      #hia-live-monitor.hia-collapsed .hia-body{display:none}
+      #hia-live-monitor.hia-error{border-color:#b65b69}
+      #hia-live-monitor.hia-done{border-color:#3b9875}
+      body{padding-bottom:105px!important}
+      @media(max-width:520px){#hia-live-monitor{left:7px;right:7px;bottom:calc(7px + env(safe-area-inset-bottom));padding:10px 11px}}
+    `;
+    document.head.appendChild(style);
+    const panel=document.createElement('section');
+    panel.id='hia-live-monitor';
+    panel.setAttribute('aria-live','polite');
+    panel.innerHTML='<div class="hia-head"><span class="hia-brand">HIA TRAINING MONITOR</span><span class="hia-state" id="hia-monitor-state">Studio bereit</span><button class="hia-toggle" id="hia-monitor-toggle" type="button">Minimieren</button></div><div class="hia-body"><progress id="hia-monitor-progress" max="100" value="0"></progress><div class="hia-meta"><span id="hia-monitor-step">Optimierung: —</span><span id="hia-monitor-tokens">Quell-Tokens: —</span></div><div class="hia-detail" id="hia-monitor-detail">Lade zuerst deinen gültigen .hia21w-Checkpoint. Danach Datensatz auswählen und Training starten.</div></div>';
+    document.body.appendChild(panel);
+    document.getElementById('hia-monitor-toggle').addEventListener('click',function(){
+      panel.classList.toggle('hia-collapsed');
+      this.textContent=panel.classList.contains('hia-collapsed')?'Anzeigen':'Minimieren';
+    });
+    const state=document.getElementById('hia-monitor-state');
+    const bar=document.getElementById('hia-monitor-progress');
+    const stepLabel=document.getElementById('hia-monitor-step');
+    const tokenLabel=document.getElementById('hia-monitor-tokens');
+    const detail=document.getElementById('hia-monitor-detail');
+    let last='';
+    const numberFrom=function(s){return Number(String(s||'').replace(/\\./g,'').replace(/,/g,''))||0};
+    function scan(){
+      const bodyText=(document.body.innerText||'').slice(-40000);
+      if(bodyText===last) return;
+      last=bodyText;
+      const invalid=/Datei ist kein HIA-2\\.1-Gewichtscheckpoint/i.test(bodyText);
+      const required=/Bitte zuerst den vorhandenen HIA-Checkpoint laden/i.test(bodyText);
+      const started=bodyText.match(/CPU-Training gestartet:\\s*(\\d+)\\s*Schritte/i);
+      const stepMatches=[...bodyText.matchAll(/Schritt\\s+(\\d+)\\s*:\\s*Loss\\s+([0-9.]+)/gi)];
+      const current=stepMatches.length?Number(stepMatches[stepMatches.length-1][1]):0;
+      const total=started?Number(started[1]):0;
+      const finish=bodyText.match(/Fertig:\\s*Schritt\\s+(\\d+)/i);
+      const tokenMatch=bodyText.match(/Train-Tokens gelesen:\\s*([0-9.,]+)/i)||bodyText.match(/neu gepuffert Train\\s*([0-9.,]+)/i);
+      const tokenText=tokenMatch?tokenMatch[1]:'—';
+      tokenLabel.textContent='Quell-Tokens: '+tokenText;
+      if(invalid||required){
+        panel.classList.add('hia-error');panel.classList.remove('hia-done');
+        state.textContent='Checkpoint fehlt / ungültig';bar.value=0;stepLabel.textContent='Optimierung: nicht gestartet';
+        detail.textContent='Der Checkpoint wurde nicht geladen. Wähle die exportierte Datei „LiveOS_HIA_2_1_step_10.hia21w“ (oder deinen letzten .hia21w-Checkpoint) – nicht die HTML-Studio-Datei oder einen Hugging-Face-Datensatz. Erst wenn im Protokoll „Checkpoint geladen“ steht, darfst du das Training starten.';
+        return;
+      }
+      if(started){
+        panel.classList.remove('hia-error');
+        stepLabel.textContent='Optimierung: '+current+' / '+total+' Schritte';
+        if(finish){
+          bar.value=100;state.textContent='Training abgeschlossen';panel.classList.add('hia-done');
+          detail.textContent='Der Trainingslauf meldet einen Abschluss. Prüfe Loss und Validierung und exportiere danach den Gewichtscheckpoint.';
+        }else if(current>0){
+          bar.value=total?Math.min(99,100*current/total):0;
+          state.textContent='Training läuft · '+Math.round(bar.value)+'%';
+          detail.textContent='Optimierungsschritte werden ausgeführt. Lass Safari geöffnet und das iPad möglichst am Ladegerät.';
+        }else{
+          bar.value=0;state.textContent='Training gestartet';
+          detail.textContent='Der Worker wurde gestartet. Warte auf den ersten Optimierungsschritt.';
+        }
+        return;
+      }
+      if(/Parquet-Streaming|HF-Streaming|Hugging Face-Datensatz geladen/i.test(bodyText)){
+        panel.classList.remove('hia-error');
+        state.textContent='Datensatz / Import';
+        stepLabel.textContent='Optimierung: noch nicht gestartet';
+        bar.value=0;
+        detail.textContent='Die Datenquelle ist verbunden. Das ist noch kein Training: Achte darauf, dass im Protokoll „Checkpoint geladen“ erscheint und anschließend „CPU-Training gestartet“.';
+      }else if(/Checkpoint geladen/i.test(bodyText)){
+        panel.classList.remove('hia-error');
+        state.textContent='Checkpoint geladen';
+        detail.textContent='Dein bisheriger Modellstand ist übernommen. Wähle jetzt den Datensatz und starte das Training.';
+      }
+    }
+    const observer=new MutationObserver(scan);
+    observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+    scan();
+    setInterval(scan,1000);
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',installHiaMonitor,{once:true});
+  else installHiaMonitor();
+})();
+</scr${'ipt'}>`;
+    html=html.replace(/<\\/body\\s*>/i,monitor+'</body>');
+    if(!html.includes('hia-live-monitor')) throw new Error('Trainingsmonitor konnte nicht in die Studio-Seite eingebaut werden.');
     document.open();
     document.write(html);
     document.close();

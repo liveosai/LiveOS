@@ -86,10 +86,15 @@
     const parseCount = value => Number(String(value || "").replace(/\./g, "").replace(/,/g, "")) || 0;
 
     function readStudioText() {
+      const pageText = Array.from(document.body.children)
+        .filter(node => node.id !== "hia-live-monitor")
+        .map(node => node.innerText || node.textContent || "")
+        .join("\n");
       const values = Array.from(document.querySelectorAll("textarea,input,[role='log'],pre"))
+        .filter(node => !node.closest("#hia-live-monitor"))
         .map(node => ("value" in node ? node.value : node.innerText || node.textContent || ""))
         .filter(Boolean).join("\n");
-      return ((document.body.innerText || "") + "\n" + values).slice(-60000);
+      return (pageText + "\n" + values).slice(-60000);
     }
 
     function scan() {

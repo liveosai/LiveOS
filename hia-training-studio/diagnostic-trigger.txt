@@ -1,1 +1,1 @@
-Temporary diagnostic trigger; this file will be removed.
+Temporary diagnostic trigger for HIA loading verification (updated).

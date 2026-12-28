@@ -12,30 +12,17 @@ jobs:
       - name: Decode and inspect HIA Studio
         run: |
           node <<'NODE'
-          const fs = require('fs');
-          const zlib = require('zlib');
-          const names = ['payload-01.txt','payload-02.txt','payload-03.txt', ...'abcdefghijklmnopq'.split('').map(x=>'payload-04'+x+'.txt')];
-          const encoded = names.map(n=>fs.readFileSync('hia-training-studio/'+n,'utf8').trim()).join('');
-          const html = zlib.gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
-          console.log('DECODED_HTML_LENGTH', html.length);
-          const patterns = [
-            /Checkpoint wird geladen/gi,
-            /checkpoint-loaded/gi,
-            /FileReader/gi,
-            /arrayBuffer/gi,
-            /\.hia21w/gi,
-            /type=["']file["']/gi,
-            /wird geladen/gi,
-            /Laden fehlgeschlagen/gi,
-            /loading/gi
-          ];
-          const out = [];
-          for (const re of patterns) {
-            let m, count=0;
-            while ((m=re.exec(html)) && count<8) {
-              out.push('\\n===== '+re.source+' @ '+m.index+' =====\\n'+html.slice(Math.max(0,m.index-650),Math.min(html.length,m.index+1250)));
+          const fs=require('fs'),zlib=require('zlib');
+          const names=['payload-01.txt','payload-02.txt','payload-03.txt',...'abcdefghijklmnopq'.split('').map(x=>'payload-04'+x+'.txt')];
+          const html=zlib.gunzipSync(Buffer.from(names.map(n=>fs.readFileSync('hia-training-studio/'+n,'utf8').trim()).join(''),'base64')).toString('utf8');
+          console.log('HTML_LENGTH',html.length);
+          for(const term of ['worker.onmessage','worker.addEventListener','checkpoint-ready','checkpoint-loaded','ready','data-loaded','stream-data-ready','run-complete','initBtn','exportBtn','importSelectedData','async function hf','function hfState','hfLoadDataset','hfLoadFiles','hfLoadManifest','hfStartStreamSession','hfRead','FileReader','arrayBuffer()']){
+            let pos=-1,count=0;
+            while((pos=html.indexOf(term,pos+1))>=0&&count<4){
+              console.log('\\n### '+term+' @ '+pos+'\\n'+html.slice(Math.max(0,pos-800),Math.min(html.length,pos+2100)));
               count++;
             }
           }
-          console.log(out.join('\\n').slice(0,48000));
+          console.log('\\nASYNC_FUNCTION_NAMES');
+          console.log([...html.matchAll(/async function ([A-Za-z0-9_$]+)/g)].map(m=>m[1]).join(', '));
           NODE

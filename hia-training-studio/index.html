@@ -63,24 +63,6 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
     if(typeof appHtml!=="string" || appHtml.length<250000 || !appHtml.includes("HIA 2.1") || !appHtml.includes("Training")){
       throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Die Programmteile bitte erneut laden.");
     }
-
-    function patchStudio(source, from, to, label){
-      const count=source.split(from).length-1;
-      if(count!==1) throw new Error("Studio-Patch "+label+" nicht eindeutig gefunden ("+count+").");
-      return source.replace(from,to);
-    }
-    appHtml=patchStudio(appHtml,"</head>","<script src=\"./hia-loading-status.js?v=1\"></script></head>","Statusleiste");
-    appHtml=patchStudio(appHtml,"worker.onmessage=onWorkerMessage;","worker.onmessage=event=>{if(window.HIALoading)window.HIALoading.workerMessage(event.data);onWorkerMessage(event);};","Worker-Rückmeldungen");
-    appHtml=patchStudio(appHtml,"const buffer=await file.arrayBuffer();worker.postMessage({type:'load-checkpoint',buffer},[buffer]);","const buffer=await window.HIALoading.readFile(file,'Checkpoint-Datei lesen');worker.postMessage({type:'load-checkpoint',buffer},[buffer]);","Checkpoint-Dateilesen");
-    appHtml=patchStudio(appHtml,"weightsTrained=m.step>0;$(\'weightState\').textContent=`Checkpoint · Schritt ${m.step}`;","weightsTrained=m.step>0;$(\'initStatus\').textContent='Checkpoint erfolgreich geladen · Schritt '+m.step.toLocaleString('de-DE')+'.';$(\'weightState\').textContent=`Checkpoint · Schritt ${m.step}`;","Checkpoint-Erfolgsstatus");
-    const checkpointHandlerStart=appHtml.indexOf("$('loadCheckpointBtn').addEventListener('click',async()=>{");
-    const checkpointHandlerEnd=appHtml.indexOf("\n  });",checkpointHandlerStart);
-    if(checkpointHandlerStart<0||checkpointHandlerEnd<0) throw new Error("Checkpoint-Handler nicht gefunden.");
-    const checkpointHandler=appHtml.slice(checkpointHandlerStart,checkpointHandlerEnd);
-    if(!checkpointHandler.includes("catch(err){log(err.message);$('initStatus').textContent=err.message;toggleButtons();}")) throw new Error("Checkpoint-Fehlerbehandlung nicht gefunden.");
-    const patchedHandler=checkpointHandler.replace("catch(err){log(err.message);$('initStatus').textContent=err.message;toggleButtons();}","catch(err){if(window.HIALoading)window.HIALoading.fail('checkpoint',err.message);log(err.message);$('initStatus').textContent=err.message;toggleButtons();}");
-    appHtml=appHtml.slice(0,checkpointHandlerStart)+patchedHandler+appHtml.slice(checkpointHandlerEnd);
-
     statusEl.textContent="Starte Trainingsoberfläche …";
     document.open();
     document.write(appHtml);

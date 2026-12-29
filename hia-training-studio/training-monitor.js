@@ -191,7 +191,14 @@
   const start = () => {
     mount();
     if (document.body) {
-      const observer = new MutationObserver(scanVisiblePage);
+      const observer = new MutationObserver(records => {
+        const panel = document.getElementById('hia-live-progress');
+        if (panel && records.every(record => {
+          const target = record.target.nodeType === 1 ? record.target : record.target.parentNode;
+          return !!target && panel.contains(target);
+        })) return;
+        scanVisiblePage();
+      });
       observer.observe(document.body, {subtree:true, childList:true, characterData:true});
       scanVisiblePage();
     }

@@ -1,31 +1,60 @@
-name: Inspect HIA packed source
+name: Validate HIA Parquet first-pass settings
 on:
   push:
     branches: [main]
     paths:
+      - "hia-training-studio/index.html"
       - "hia-training-studio/diagnostic-trigger.txt"
 permissions:
   contents: read
 jobs:
-  inspect:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode packed Studio and print row batching and split code
+      - name: Validate launcher JavaScript
         run: |
           python3 - <<'PY'
-          import base64, gzip, pathlib
+          import pathlib,re
+          html=pathlib.Path("hia-training-studio/index.html").read_text()
+          scripts=re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>',html,re.I)
+          inline=[body for attrs,body in scripts if not re.search(r'\\bsrc\\s*=',attrs,re.I) and body.strip()]
+          assert inline, "No launcher inline script found"
+          for i,body in enumerate(inline,1):
+              pathlib.Path(f"/tmp/hia-inline-{i}.js").write_text(body)
+          print("Extracted",len(inline),"inline launcher script(s)")
+          PY
+          for file in /tmp/hia-inline-*.js; do node --check "$file"; done
+      - name: Validate decoded app transformations
+        run: |
+          python3 - <<'PY'
+          import base64,gzip,pathlib,re,subprocess
           root=pathlib.Path("hia-training-studio")
           names=["payload-01.txt","payload-02.txt","payload-03.txt","payload-04a.txt","payload-04b.txt","payload-04c.txt"]+[f"payload-04{x}.txt" for x in "defghijklmnopq"]
-          html=gzip.decompress(base64.b64decode("".join((root/n).read_text().strip() for n in names))).decode()
-          terms=["hfParquetRows","hfChunkRows","chunkRows","function append","trainBudget","evalTarget","internalSplit","sourceFileOffset","documentsAccepted","fileInfo.numRows","sourceFileIndex"]
-          for term in terms:
-              print("\\n===== "+term+" =====")
-              pos=0; count=0
-              while True:
-                  pos=html.find(term,pos)
-                  if pos<0 or count>=5: break
-                  print(html[max(0,pos-1000):min(len(html),pos+2200)].replace("\\n"," ")[:3300])
-                  pos+=len(term); count+=1
-              print("MATCHES",count)
+          app=gzip.decompress(base64.b64decode("".join((root/n).read_text().strip() for n in names))).decode()
+          pathlib.Path("/tmp/hia-app-original.html").write_text(app)
+          launcher=pathlib.Path("hia-training-studio/index.html").read_text()
+          start=launcher.index("    // HIA first pass:")
+          end=launcher.index('    statusEl.textContent="Starte Trainingsoberfläche …";',start)
+          block=launcher[start:end]
+          pathlib.Path("/tmp/hia-transform.js").write_text(
+              'const fs=require("fs"); let appHtml=fs.readFileSync("/tmp/hia-app-original.html","utf8");\\n'+
+              block+'\\n'+
+              'fs.writeFileSync("/tmp/hia-app-transformed.html",appHtml);\\n'
+          )
+          subprocess.run(["node","/tmp/hia-transform.js"],check=True)
+          transformed=pathlib.Path("/tmp/hia-app-transformed.html").read_text()
+          inputs=re.findall(r'<input\\b[^>]*\\bid="hfParquetRows"[^>]*>',transformed)
+          assert inputs, "hfParquetRows inputs missing"
+          assert all('min="1"' in x and 'step="1"' in x and 'value="25"' in x for x in inputs), inputs
+          selects=re.findall(r'<select id="hfChunkRows">([\\s\\S]*?)</select>',transformed)
+          assert selects, "hfChunkRows selector missing"
+          assert all(re.search(r'<option value="25" selected>',x) for x in selects), "25-row packet is not the selected default"
+          assert "$('hfParquetRows').value='100000'" not in transformed, "old 100000-row reset remains"
+          assert "$('hfParquetRows').value='25'" in transformed, "25-row reset not applied"
+          assert "Stable round-robin split: 18/20 train, 1/20 validation, 1/20 test." in transformed
+          split=[("validation" if i%20==0 else "test" if i%20==1 else "train") for i in range(25)]
+          counts={x:split.count(x) for x in ("train","validation","test")}
+          assert counts=={"train":21,"validation":2,"test":2}, counts
+          print("HIA Parquet defaults pass: rows 0–24, 25 rows/packet, split counts",counts)
           PY

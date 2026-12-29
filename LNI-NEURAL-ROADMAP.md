@@ -1,6 +1,6 @@
 # LNI Neural Core – Architektur- und Entwicklungsfahrplan
 
-Status: Bestehende HIA/LNI-Architektur bestätigt. Basismodell ausgewählt: MoonshotAI Kimi K3.1 Pro. Laufzeitadapter und selbst gehosteter Modellbetrieb sind noch nicht implementiert.
+Status: Bestehende HIA/LNI-Architektur bestätigt. Lokaler Neural-Core-Kandidat ausgewählt: LiquidAI LFM3-1.7B. Browser-Laufzeit wird direkt auf dem Endgerät betrieben; kein externer GPU- oder Inferenzserver.
 Ziel: LNI wird ein eigenständiges, lokal ausführbares Sprachmodell auf Basis eines offenen Basismodells. LNI erhält eigene, versionierte Trainingsadapter und kann durch geprüfte Trainingsläufe verbessert werden.
 
 ## 1. Verbindliche Rollen
@@ -21,44 +21,48 @@ Der bestehende LNI v1 in `assets/liveos-lni-core.js` ist ein regelbasierter Orch
 
 ## 3. Modellstrategie und verbindliche Modellauswahl
 
-**Entscheidung: MoonshotAI Kimi K3.1 Pro wird das Basismodell des LNI Neural Core.**
+**Entscheidung für den sofort nutzbaren lokalen Neural Core: LiquidAI LFM3-1.7B.**
 
-Begründung: Im Artificial Analysis Intelligence Index v5.1 vom 18. Dezember 2026 liegt Kimi K3.1 Pro unter den Modellen mit offenen Gewichten auf Platz 1 (43 Punkte). DeepSeek V4.1 Flash 1214 folgt mit 38 Punkten. Kimi K3.2 Flash ist zwar neuer, seine Gewichte sind aktuell aber nicht öffentlich verfügbar und es ist deshalb kein selbst hostbarer Ersatz.
+Die ursprüngliche Auswahl Kimi K3.1 Pro wird für die Endgeräte-Integration verworfen. Kimi ist als Open-Weight-Modell zwar sehr leistungsfähig, aber mit 2,8 Billionen Gesamtparametern nicht ohne einen großen verteilten Inferenzverbund auf üblichen Endgeräten ausführbar. Das widerspricht der verbindlichen Vorgabe, keinen externen GPU-Server und keinen Cloud-Inferenzdienst zu verwenden.
 
-Offizielle Modellangaben:
-- Mixture-of-Experts-Modell mit 2,8 Billionen Gesamtparametern und 104 Milliarden aktiven Parametern pro Token.
-- 93 Schichten, 896 Experten, 16 ausgewählte Experten pro Token.
-- 1 Million Token Kontextfenster.
-- MXFP4-Gewichtsquantisierung und MXFP8-Aktivierungen.
-- Modellgewichte und Modellcode sind unter der Kimi K3.1-Pro-Lizenz verfügbar.
+LFM3-1.7B ist der passendere Kompromiss für diesen Betriebsmodus:
+- 1,73 Milliarden Parameter, tri-hybride Architektur.
+- Deutsch gehört zu den 16 unterstützten Sprachen.
+- 256K natives Kontextfenster; HIA begrenzt es im Browser zunächst auf 8.192 Tokens, um Speicherverbrauch und Stabilität zu schützen.
+- Offizielle QAD-Q4_0-GGUF-Gewichte: ungefähr 1,05 GB.
+- Für lokale Edge-Geräte und lokale Agenten gedacht.
 
-**Lizenzhinweis:** Kimi K3.1 Pro ist Open-Weight, aber nicht unter einer unveränderten MIT- oder Apache-2.0-Lizenz veröffentlicht. Die Kimi-Lizenz erlaubt Nutzung, Änderung, Deployment und Weitergabe. Für ein Model-as-a-Service-Geschäft oberhalb von 20 Millionen US-Dollar Umsatz über zwölf Monate ist eine separate Vereinbarung vorgeschrieben; bei sehr großen Produkten gelten außerdem UI-Kennzeichnungspflichten. Die Lizenz muss vor einer kommerziellen Skalierung erneut geprüft werden.
+**Modellgrenze:** LFM3-1.7B ist kein Frontier-Modell. Liquid AI weist selbst darauf hin, dass es wegen seiner Größe nicht für komplexe mehrstufige Schlussfolgerungen oder agentische Programmierung empfohlen wird. HIA behält deshalb seine bestehenden Wissens-, Such-, Logik-, Formel- und Verifier-Komponenten als getrennte Schichten.
 
-**Permissive Lizenzalternative:** DeepSeek V4.1 Flash 1214 steht unter MIT-Lizenz und ist nach Artificial Analysis das stärkste permissiv lizenzierte Open-Weight-Modell im Index v5.1. Es hat laut Modellkarte 763 Milliarden Parameter. Die offizielle Referenzkonvertierung verwendet FP4-Expertengewichte und Tensor-Parallelismus mit MP=8. Es ist damit ebenfalls kein realistisches Browser- oder Einzelgeräte-Modell.
+**Lizenz:** LFM3-1.7B steht unter der LFM Open License v1.0, nicht unter MIT oder Apache-2.0. Die Lizenz gewährt breite Nutzungs-, Änderungs- und Weitergaberechte. Die kostenfreie kommerzielle Nutzung ist an die Umsatzgrenze von 10 Mio. USD/Jahr gebunden; darüber ist eine gesonderte Lizenz erforderlich. Die Lizenz wird in den Third-Party-Hinweisen des Projekts dokumentiert.
+
+### Lokale Laufzeit ohne GPU-Server
+
+- Bibliothek: `webgllm@0.4.3` (Apache-2.0).
+- Laufzeit: direkt im Browser in einem isolierten Web Worker.
+- Rechenbackend: WebGPU, falls der Browser es unterstützt; sonst WebGL 2. Beides läuft auf dem lokalen Gerät, nicht auf einem Server.
+- Die 1,05-GB-Modellgewichte werden beim ersten Chat automatisch vom Modellhost geladen und im Origin Private File System des Browsers gespeichert. Ab dem zweiten Besuch werden sie lokal wiederverwendet.
+- Es wird kein Inferenz-API-Endpunkt aufgerufen. Nutzernachrichten und Modellantworten bleiben bei der Inferenz im Browser.
+- Auf Mobilgeräten ist die begrenzte Kontextlänge von 8.192 Tokens wichtig, damit Browser-Tabs nicht wegen zu hohen Speicherbedarfs beendet werden.
+- Wenn der Browser die benötigten WebGL-2-Funktionen nicht bereitstellt, zeigt LiveOS einen Fehler statt heimlich einen externen Dienst aufzurufen.
 
 ### Was sich in HIA ändert – und was ausdrücklich gleich bleibt
 
-Es wird **keine neue HIA-Architektur** eingeführt. Wir behalten die bestehende äußere Architektur bei:
+Es wird **keine neue HIA-Architektur** eingeführt. Die bestehende äußere Architektur bleibt:
 
 Input → LiveOS Orchestrator → Knowledge Core + LiveOS Search → LNI Neural Core → unabhängiger Verifier → Antwort → LNI Learning System.
 
-Nur die interne Sprachmodell-Implementierung hinter dem vorhandenen LNI-Neural-Core-Vertrag wird auf Kimi K3.1 Pro umgestellt. Der Neural Core erhält eine schmale Laufzeit-Implementierung, die die Nachrichten an das selbst gehostete Modell weitergibt und dessen Antwort zurückliefert. Die übrigen HIA-Komponenten bleiben zuständig für Orchestrierung, geprüftes Wissen, Suche, Verifikation und Lernen.
+Nur die Implementierung des generativen Sprachkerns wird auf LFM3-1.7B umgestellt. Die bestehende Schnittstelle `LiveOSHIA.generate(payload)` bleibt erhalten. Der Browser-Adapter übersetzt HIA-Nachrichten in das Modellformat und liefert gestreamte Antworttokens zurück.
 
-- Der Knowledge Core bleibt eine eigene geprüfte Wissensschicht und wird nicht durch das Basismodell ersetzt.
+- Knowledge Core bleibt eine eigene geprüfte Wissensschicht.
 - LiveOS Search bleibt eine eigene Recherche- und Quellenkomponente.
-- Formel- und Logik-Engines bleiben eigenständige HIA-Komponenten; sie werden nicht in einen neuen Agenten oder eine neue Architektur verschoben.
+- Formel- und Logik-Engines bleiben eigenständige HIA-Komponenten.
 - Der Verifier bleibt unabhängig vom Antwortmodell.
 - Das Learning System verwaltet geprüfte Beispiele und freigegebene Modellanpassungen.
 - Qwen bleibt – falls überhaupt genutzt – eine getrennte optionale Wissensquelle und erzeugt keine finale sichtbare LNI-Antwort.
-- Das bestehende HIA-2.1-Scratch-Modell mit 24.610.704 Parametern und seine Checkpoints bleiben erhalten. Sie werden weder gelöscht noch fälschlich in Kimi-Gewichte umgewandelt. Sie bleiben unser eigener Forschungs- und Vergleichszweig.
+- Das vorhandene HIA-2.1-Scratch-Modell und seine 24.610.704 Parameter umfassenden Checkpoints bleiben erhalten. Sie werden weder gelöscht noch in fremde Modellgewichte umgewandelt; sie bleiben unser eigener Forschungszweig.
 
-Die Gewichte von HIA 2.1 können nicht einfach in Kimi hineinkopiert werden: Architektur, Tokenizer, Parameterformen und Modellumfang sind verschieden. Kimi muss in seiner nativen Architektur geladen werden. LNI-spezifische Anpassungen erfolgen später nur über einen kompatiblen, getesteten Adapter- oder Fine-Tuning-Weg.
-
-### Technische Grenze
-
-Kimi K3.1 Pro ist mit 2,8 Billionen Parametern nicht für GitHub Pages, Safari, iPad oder ein gewöhnliches einzelnes Gerät gedacht. Schon die reine 4-Bit-Gewichtsspeicherung liegt rechnerisch in der Größenordnung von etwa 1,4 TB vor Laufzeit- und KV-Cache-Overhead. Der produktive Betrieb braucht deshalb eine leistungsfähige verteilte Inferenzumgebung.
-
-Die Modellgewichte bleiben offen und können selbst gehostet werden. Wir verwenden keinen Moonshot-Cloud-API-Dienst als versteckten Ersatz. GitHub Pages bleibt nur die Oberfläche; der Inferenzdienst muss separat auf eigener geeigneter Hardware betrieben werden.
+LFM3 wird nicht als neues HIA-System behandelt und ersetzt nicht den Orchestrator, Knowledge Core, Search, Verifier oder Learning System. Es ist ausschließlich das Sprachmodell hinter dem vorhandenen Neural-Core-Vertrag.
 
 ## 4. Lernkreislauf
 
@@ -83,24 +87,26 @@ Die Modellgewichte bleiben offen und können selbst gehostet werden. Wir verwend
 
 ## 6. Laufzeitarchitektur
 
-Der Neural Core wird hinter der bereits vorhandenen stabilen Schnittstelle gekapselt. Die vorhandene Datei `assets/liveos-hia-bridge.js` stellt dafür den Vertrag `LiveOSHIA.generate(payload)` bereit. Die Modelloberfläche wird nicht direkt an Kimi-spezifische Formate gekoppelt.
+Der Neural Core wird hinter der bereits vorhandenen stabilen Schnittstelle gekapselt. `assets/liveos-hia-bridge.js` stellt den Vertrag `LiveOSHIA.generate(payload)` bereit und unterstützt Antwort-Streaming sowie Laufzeit-/Downloadfortschritt.
 
-Geplante Laufzeitaufgaben:
-- `generate(messages, options)` – erzeugt einen LNI-Antwortentwurf über den selbst gehosteten Kimi-Laufzeitdienst;
-- `getModelInfo()` – liefert Modellbasis, Laufzeitversion, Gerät und ggf. freigegebene Anpassung;
-- `loadAdapter(version)` – lädt nur kompatible und freigegebene LNI-Anpassungen;
-- `unload()` – gibt Modellressourcen frei.
+Die Browser-Runtime liegt in `hia-local-runtime/` und wird durch GitHub Actions nach `assets/hia-runtime/` gebaut. Sie enthält keinen Modellcheckpoint; Modellgewichte werden nicht in GitHub Pages eingecheckt.
 
-Kimi besitzt ein eigenes Prompt-/Tokenformat. Der Integrationsadapter muss das offizielle Kimi-Format bzw. einen nachweislich kompatiblen Inferenzserver verwenden. Ein gewöhnliches Tokenizer-Mapping oder das alte HIA-Byte-BPE reicht nicht aus.
+- `generate(messages, options, onToken)` – erzeugt eine Antwort auf dem lokalen Gerät.
+- `getModelInfo()` – liefert Modellbasis, Laufzeitversion und Backend.
+- `unload()` – gibt GPU-/Browser-Ressourcen frei.
+- `deleteLocalModel()` – entfernt nur auf ausdrückliche Nutzeraktion die im Browser gespeicherten Gewichte.
 
-**Wichtig:** Die HIA-Weboberfläche und der Modellserver sind zwei getrennte Komponenten. GitHub Pages stellt weder die Modellgewichte noch die Inferenz-Rechenleistung bereit. Der produktive Chat darf erst auf Kimi umgeschaltet werden, wenn ein selbst gehosteter Endpunkt verfügbar ist und ein deutscher Regressionstest bestanden wurde. Bis dahin bleibt die bisherige Chat-Laufzeit unangetastet.
+WebGLLM lädt die Modellgewichte direkt in den lokalen Origin Private File System-Speicher und verwendet einen Web Worker zur Inferenz. Die Webseite bleibt die Benutzeroberfläche, kein Model-as-a-Service-Server. Es gibt keinen Remote-Fallback.
+
+Die HIA-Chatoberfläche darf erst Antworten zeigen, wenn das Modell erfolgreich lokal geladen wurde. Browser ohne ausreichende WebGL-2-Unterstützung erhalten eine sichtbare Fehlermeldung. Der produktive Chat sendet weder Prompts noch Antworten an einen externen Inferenzdienst.
 
 ## 7. Umsetzungsphasen und Abnahmekriterien
 
 ### Phase 0 – Bestandsaufnahme und Modellauswahl
 - Abgeschlossen: bestehende HIA/LNI-Komponenten und Modellrollen dokumentiert.
-- Abgeschlossen: Kimi K3.1 Pro als stärkstes offenes Gewichtemodell im Artificial Analysis Intelligence Index v5.1 ausgewählt.
-- Abgeschlossen: Lizenz und Hardwaregrenze dokumentiert; DeepSeek V4.1 Flash 1214 bleibt die permissive MIT-Alternative.
+- Abgeschlossen: Kimi als zu groß für den Server-losen Endgerätebetrieb ausgeschlossen.
+- Abgeschlossen: LFM3-1.7B als lokaler Open-Weights-Neural-Core ausgewählt; Lizenz und Gerätegrenzen dokumentiert.
+- Abgeschlossen: WebGLLM als Browserlaufzeit mit WebGPU/WebGL-2-Backend ausgewählt.
 - Noch offen: fester deutscher Evaluationssatz für die Abnahme.
 
 ### Phase 1 – LNI Neural Core als austauschbare Laufzeit
@@ -145,4 +151,4 @@ Kimi besitzt ein eigenes Prompt-/Tokenformat. Der Integrationsadapter muss das o
 
 ## 10. Nächster konkreter Entwicklungsschritt
 
-Phase 1 vorbereiten: den Kimi-K3.1-Pro-Inferenzruntime auf geeigneter eigener Hardware bereitstellen und die offizielle Prompt-/Tokenizer-Verarbeitung prüfen. Danach den vorhandenen `LiveOSHIA`-Bridge-Vertrag mit einem dünnen Kimi-Adapter verbinden. Einen festen deutschen Testdatensatz aus Allgemeinwissen, Mathematik, Logik, Programmierung und Quellenbindung durchlaufen lassen. Erst nach bestandenen Tests wird der Neural Core im produktiven LiveOS-Chat aktiviert.
+Phase 1 umsetzen: die lokale WebGLLM-Runtime mit LFM3-1.7B hinter den vorhandenen `LiveOSHIA`-Bridge-Vertrag hängen und den produktiven Chat verbinden. Danach Browser-Smoke-Tests, den deutschen Evaluationssatz und Gerätemessungen auf Safari und Chrome durchführen. Die übrigen HIA-Schichten bleiben getrennt und werden schrittweise an den Neural Core angebunden.

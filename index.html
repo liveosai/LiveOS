@@ -317,6 +317,11 @@
     .model-choice em { display:inline-block; margin-top:8px; padding:4px 6px; border-radius:6px; color:#8b6a18; background:#fff4cf; font-size:8px; font-style:normal; font-weight:750; }
     .model-payment-note { margin:13px 1px 0; padding:11px 12px; border-radius:11px; color:#88723d; background:#fffae9; font-size:9px; line-height:1.6; }
     .model-unavailable { margin:10px 0 0; color:#98a3b3; font-size:9px; line-height:1.55; text-align:center; }
+    .local-model-status { margin-top:12px; padding:12px; border:1px solid #e7edf5; border-radius:12px; background:#f8fafc; text-align:left; }
+    .local-model-status-head { display:flex; justify-content:space-between; align-items:center; gap:10px; color:#34435b; font-size:10px; font-weight:750; }
+    .local-model-status small { display:block; margin-top:6px; color:#8490a2; font-size:9px; line-height:1.5; }
+    .local-model-status progress { display:block; width:100%; height:6px; margin:9px 0 0; accent-color:#3569a8; }
+    .local-model-status progress[hidden] { display:none; }
     @media (max-width:480px) {
       .model-grid { grid-template-columns:1fr; }
       .dialog-card { padding:17px; }
@@ -1312,17 +1317,23 @@ body.liveos-drawer-open{overflow:hidden}
           <svg viewBox="0 0 24 24"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-11.2a.5.5 0 0 1 .86.46L12.5 9h6.55a1 1 0 0 1 .78 1.63l-9.9 11.2a.5.5 0 0 1-.86-.46L10.5 15H4z"/></svg>
         </div>
         <div class="dialog-heading">
-          <strong id="modelPickerHeading">HIA-Modelle</strong>
-          <span>Die geplanten Spezialmodelle von LiveOS.</span>
+          <strong id="modelPickerHeading">LNI Neural Core</strong>
+          <span>Das Sprachmodell der bestehenden HIA-Architektur – lokal auf deinem Gerät.</span>
         </div>
         <button class="dialog-close" id="closeModelPickerButton" type="button" aria-label="Schließen">×</button>
       </div>
       <div class="model-grid" id="modelGrid"></div>
-      <p class="model-unavailable">Alle Modelle sind geplant und befinden sich noch in Entwicklung. Über diese Vorschau wird noch kein Modell gestartet.</p>
+      <section class="local-model-status" aria-live="polite">
+        <div class="local-model-status-head"><span id="localModelState">Bereit zum ersten Laden</span><span id="localModelPercent">–</span></div>
+        <progress id="localModelProgress" max="100" value="0" hidden></progress>
+        <small id="localModelHelp">Beim ersten Senden lädt LiveOS automatisch etwa 1,05 GB Modellgewichte. Danach bleiben sie lokal gespeichert. Die Inferenz läuft ausschließlich auf diesem Gerät.</small>
+      </section>
+      <p class="model-unavailable">Kein GPU-Server, keine KI-API und kein Remote-Fallback. Verwendet werden WebGPU oder WebGL 2 auf deinem eigenen Gerät.</p>
       <button class="dialog-secondary" id="closeModelPickerFooter" type="button">Schließen</button>
     </section>
   </div>
 
+  <script src="./assets/liveos-hia-bridge.js?v=3"></script>
   <script>
     (function () {
       "use strict";
@@ -1375,11 +1386,12 @@ body.liveos-drawer-open{overflow:hidden}
       let hideSavedAccountChoice = false;
       let toastTimer = null;
       let chatRealtimeChannel = null;
+      let localRuntimeImportPromise = null;
+      let localModelState = { phase:"idle", progress:0, cached:false, error:"" };
+      let chatBusy = false;
+      let activeGenerationController = null;
       const modelCatalog = [
-        { id:"universal", name:"HIA Universal", detail:"Allgemeine Aufgaben, Erklären und Wissen" },
-        { id:"code", name:"HIA Code", detail:"Programmierung, Debugging und Softwareentwicklung" },
-        { id:"reasoning", name:"HIA Reasoning", detail:"Logik, Mathematik und komplexe Schritte" },
-        { id:"language", name:"HIA Language", detail:"Sprache, Schreiben und Übersetzungen" }
+        { id:"lfm3", name:"LFM3-1.7B · lokal", detail:"1,73 Mrd. Parameter · QAD Q4_0 · Deutsch" }
       ];
 
       async function ensureSupabaseClient() {
@@ -1423,22 +1435,81 @@ body.liveos-drawer-open{overflow:hidden}
         return supabaseReadyPromise;
       }
 
+      function localModelStatusLabel() {
+        if (localModelState.phase === "connecting") return "Lokale Laufzeit wird gestartet …";
+        if (localModelState.phase === "download") return localModelState.cached ? "Lokale Daten werden gelesen …" : "Modell wird heruntergeladen …";
+        if (localModelState.phase === "load") return "Modell wird auf diesem Gerät vorbereitet …";
+        if (localModelState.phase === "ready") return "Auf diesem Gerät bereit";
+        if (localModelState.phase === "error") return "Lokales Modell nicht verfügbar";
+        return "Wird beim ersten Senden geladen";
+      }
+
+      function updateLocalModelStatusUI() {
+        const state = $("localModelState"), percent = $("localModelPercent");
+        const bar = $("localModelProgress"), help = $("localModelHelp");
+        if (!state || !percent || !bar || !help) return;
+        state.textContent = localModelStatusLabel();
+        const active = localModelState.phase === "download" || localModelState.phase === "load";
+        bar.hidden = !active;
+        if (active) {
+          const value = Math.max(0, Math.min(100, Math.round((Number(localModelState.progress) || 0) * 100)));
+          bar.value = value;
+          percent.textContent = value + "%";
+        } else {
+          percent.textContent = localModelState.phase === "ready" ? "100%" : "–";
+        }
+        if (localModelState.phase === "error") {
+          help.textContent = localModelState.error || "Die lokale Laufzeit konnte nicht gestartet werden. Es wurde kein Server-Fallback verwendet.";
+        } else if (localModelState.phase === "ready") {
+          help.textContent = "LFM3-1.7B ist geladen. Modellgewichte und Inferenz bleiben lokal in diesem Browser und auf diesem Gerät.";
+        } else if (localModelState.phase === "load") {
+          help.textContent = "Die bereits geladenen Modellgewichte werden für die lokale Ausführung vorbereitet.";
+        } else if (localModelState.phase === "download") {
+          help.textContent = localModelState.cached ? "Das Modell ist bereits lokal gespeichert und wird jetzt geladen." : "Erster Download: ungefähr 1,05 GB. Der Browser speichert die Gewichte lokal und setzt unterbrochene Downloads fort.";
+        } else {
+          help.textContent = "Beim ersten Senden lädt LiveOS automatisch etwa 1,05 GB Modellgewichte. Danach bleiben sie lokal gespeichert. Die Inferenz läuft ausschließlich auf diesem Gerät.";
+        }
+      }
+
+      function setLocalModelState(next) {
+        localModelState = Object.assign({}, localModelState, next || {});
+        updateLocalModelStatusUI();
+        updateComposerState();
+      }
+
+      async function ensureLocalNeuralCore() {
+        if (!window.LiveOSHIA) throw new Error("Die HIA-Schnittstelle konnte nicht geladen werden.");
+        if (window.LiveOSHIA.isReady()) return window.LiveOSHIA;
+        if (!localRuntimeImportPromise) {
+          setLocalModelState({ phase:"connecting", progress:0, error:"" });
+          localRuntimeImportPromise = import("./assets/hia-runtime/local-ai.js").then(function (module) {
+            if (!module.localModelRuntime || typeof module.localModelRuntime.generate !== "function") throw new Error("Der lokale LNI-Neural-Core-Adapter ist unvollständig.");
+            window.LiveOSHIA.connect(module.localModelRuntime, module.MODEL_INFO);
+            return window.LiveOSHIA;
+          }).catch(function (error) {
+            localRuntimeImportPromise = null;
+            setLocalModelState({ phase:"error", error:error && error.message ? String(error.message) : "Die lokale Laufzeit konnte nicht geladen werden." });
+            throw error;
+          });
+        }
+        return localRuntimeImportPromise;
+      }
+
       function renderModelCards() {
         const grid = $("modelGrid");
         grid.replaceChildren();
         modelCatalog.forEach(function (model) {
           const card = document.createElement("div");
-          card.className = "model-choice";
+          card.className = "model-choice preferred";
           card.style.cursor = "default";
-          const name = document.createElement("strong");
+          const name = document.createElement("strong"), detail = document.createElement("small"), status = document.createElement("em");
           name.textContent = model.name;
-          const detail = document.createElement("small");
           detail.textContent = model.detail;
-          const status = document.createElement("em");
-          status.textContent = "Geplant";
+          status.textContent = localModelState.phase === "ready" ? "Aktiv · lokal" : "Open Weights · lokal";
           card.append(name, detail, status);
           grid.appendChild(card);
         });
+        updateLocalModelStatusUI();
       }
 
       function openModelPicker() {
@@ -2028,45 +2099,92 @@ body.liveos-drawer-open{overflow:hidden}
       }
 
       function updateComposerState() {
-        const input = $("promptInput");
-        const send = $("sendButton");
-        const note = $("composerNote");
-        if (guestMode) {
-          const hasChat = Boolean(activeChat());
-          input.disabled = !hasChat;
-          send.disabled = !hasChat;
-          input.placeholder = hasChat ? "Schreibe eine Nachricht in deinem Demo-Chat …" : "Erstelle zuerst eine Demo-Unterhaltung";
-          note.textContent = "Gastmodus · maximal 3 Chats · nur lokal gespeichert. HIA-Antworten sind noch nicht angeschlossen.";
-        } else {
-          input.disabled = true;
-          send.disabled = true;
-          input.placeholder = "Schreibe eine Nachricht an LiveOS …";
-          note.textContent = "Der LiveOS-HIA-Kern ist noch nicht mit der Chatoberfläche verbunden.";
-        }
+        const input = $("promptInput"), send = $("sendButton"), note = $("composerNote");
+        const hasChat = Boolean(activeChat());
+        input.disabled = !hasChat || chatBusy;
+        send.disabled = !hasChat || chatBusy;
+        input.placeholder = chatBusy ? "LNI formuliert deine Antwort …" : hasChat ? "LiveOS fragen" : "Erstelle zuerst eine Unterhaltung";
+        const accountLabel = guestMode ? "Gastmodus · lokal gespeichert" : "Konto · Chats synchronisiert";
+        const modelLabel = localModelState.phase === "ready"
+          ? "LNI Neural Core bereit"
+          : localModelState.phase === "download"
+            ? "LNI lädt Modell " + Math.round((Number(localModelState.progress) || 0) * 100) + "%"
+            : localModelState.phase === "load" ? "LNI bereitet Modell vor" : "LNI lädt beim ersten Senden ca. 1,05 GB";
+        note.textContent = accountLabel + " · " + modelLabel + " · Inferenz nur auf diesem Gerät.";
       }
 
-      function submitMessage(text) {
+      async function submitMessage(text) {
         const value = String(text || "").trim();
-        if (!value) return;
+        if (!value || chatBusy) return;
+        let chat = activeChat();
+        if (!chat && currentUser) chat = createChat();
+        if (!chat) { toast("Erstelle zuerst eine Unterhaltung."); return; }
 
-        if (guestMode) {
-          const chat = activeChat();
-          if (!chat) {
-            toast("Erstelle zuerst eine Demo-Unterhaltung.");
-            return;
-          }
-          const now = new Date().toISOString();
-          chat.messages.push({ role:"user", text:value.slice(0,5000), time:now });
-          if (chat.title === "Neue Unterhaltung") chat.title = value.slice(0,42);
-          chat.updatedAt = Date.now();
-          saveGuestSession();
-          $("promptInput").value = "";
-          renderAll();
-          toast("Demo: Nachricht lokal gespeichert. Das HIA-Modell antwortet noch nicht.");
-          return;
+        chat.messages.push({ role:"user", text:value.slice(0,5000), time:new Date().toISOString() });
+        if (chat.title === "Neue Unterhaltung") chat.title = value.slice(0,42);
+        chat.updatedAt = Date.now();
+        const history = chat.messages
+          .filter(message => ["user","assistant"].includes(message.role) && typeof message.text === "string" && message.text.trim())
+          .slice(-8)
+          .map(message => ({ role:message.role, content:message.text.slice(-2400) }));
+        const assistantMessage = { role:"assistant", text:"", time:new Date().toISOString() };
+        chat.messages.push(assistantMessage);
+        $("promptInput").value = "";
+        chatBusy = true;
+        activeGenerationController = new AbortController();
+        if (guestMode) saveGuestSession();
+        renderAll();
+        updateLocalModelStatusUI();
+        if (!guestMode && currentUser) await persistChat(chat);
+
+        let renderTimer = null;
+        function scheduleAssistantRender() {
+          if (renderTimer !== null) return;
+          renderTimer = window.setTimeout(function () {
+            renderTimer = null;
+            if (activeChatId === chat.id) renderAll();
+          }, 90);
         }
 
-        toast("Der Chat ist derzeit noch nicht verfügbar.");
+        try {
+          await ensureLocalNeuralCore();
+          const systemMessage = {
+            role:"system",
+            content:"Du bist LNI, der Sprachmodellkern des LiveOS-HIA-Systems. Antworte standardmäßig auf Deutsch, klar, präzise und hilfreich. Erfinde keine Quellen, keine ausgeführten Aktionen und keinen Internetzugriff. Sage offen, wenn dir verlässliche Informationen fehlen. Du bist nur der Sprachkern innerhalb einer bestehenden HIA-Architektur; Orchestrierung, geprüftes Wissen, Suche, Logik, Verifikation und Lernen bleiben getrennte Komponenten."
+          };
+          const response = await window.LiveOSHIA.generate({
+            messages:[systemMessage].concat(history),
+            options:{ maxTokens:512, temperature:0.1 },
+            signal:activeGenerationController.signal,
+            onProgress:function (progress) {
+              setLocalModelState({ phase:progress.phase, progress:progress.progress, cached:Boolean(progress.cached), error:"" });
+            },
+            onToken:function (token) {
+              assistantMessage.text += String(token || "");
+              scheduleAssistantRender();
+            }
+          });
+          if (!assistantMessage.text && response && typeof response.text === "string") assistantMessage.text = response.text;
+          if (!assistantMessage.text.trim()) throw new Error("Das Modell hat keine Antwort zurückgegeben.");
+          setLocalModelState({ phase:"ready", progress:1, cached:true, error:"" });
+        } catch (error) {
+          const message = error && error.message ? String(error.message) : String(error || "Unbekannter Fehler");
+          assistantMessage.text = "Der lokale LNI-Sprachkern konnte nicht antworten: " + message;
+          setLocalModelState({ phase:"error", error:message });
+          console.error("LiveOS local LNI generation failed:", error);
+          toast("Der lokale HIA-Sprachkern konnte nicht gestartet werden.");
+        } finally {
+          if (renderTimer !== null) window.clearTimeout(renderTimer);
+          renderTimer = null;
+          chatBusy = false;
+          activeGenerationController = null;
+          chat.updatedAt = Date.now();
+          assistantMessage.time = new Date().toISOString();
+          if (guestMode) saveGuestSession();
+          else if (currentUser) await persistChat(chat);
+          if (activeChatId === chat.id) renderAll();
+          updateLocalModelStatusUI();
+        }
       }
 
       function withTimeout(promise, milliseconds, message) {
@@ -2088,6 +2206,7 @@ body.liveos-drawer-open{overflow:hidden}
         showApp();
         try {
           await withTimeout(loadChats(), 5000, "Das Laden des Chatverlaufs dauert zu lange.");
+          if (!activeChat()) createChat();
         } catch (error) {
           console.error("LiveOS chats could not be loaded:", error);
           toast("Der Chatverlauf konnte nicht geladen werden.");

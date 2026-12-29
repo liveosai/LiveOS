@@ -1,0 +1,8 @@
+{
+  "name": "liveos-hia-local-runtime",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build" },
+  "dependencies": { "webgllm": "0.4.3" },
+  "devDependencies": { "vite": "7.2.2" }
+}

@@ -71,7 +71,10 @@
     try {
       const result = await engine.generate({
         messages: payload.messages,
-        options: payload.options && typeof payload.options === "object" ? payload.options : {}
+        options: payload.options && typeof payload.options === "object" ? payload.options : {},
+        onToken: typeof payload.onToken === "function" ? payload.onToken : undefined,
+        onProgress: typeof payload.onProgress === "function" ? payload.onProgress : undefined,
+        signal: payload.signal
       });
       if (typeof result === "string") return result;
       if (result && typeof result.text === "string") return result;

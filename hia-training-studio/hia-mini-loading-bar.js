@@ -6,7 +6,7 @@
   if (window.__HIA_MINI_LOADING_BAR__) return;
   window.__HIA_MINI_LOADING_BAR__ = true;
 
-  const loadingText = /\\b(?:wird|werden)\\s+(?:gerade\\s+)?(?:geladen|eingelesen|importiert|verarbeitet|initialisiert|vorbereitet|entpackt|übertragen|abgerufen)\\b|\\b(?:lade|lädt|laden|loading|initialisiere|initialisiert|entpacke|entpacken|importiere|verarbeite|verarbeitet|lese|suche|prüfe)\\b/i;
+  const loadingText = /\b(?:wird|werden)\s+(?:gerade\s+)?(?:geladen|eingelesen|importiert|verarbeitet|initialisiert|vorbereitet|entpackt|übertragen|abgerufen)\b|\b(?:lade|lädt|laden|loading|initialisiere|initialisiert|entpacke|entpacken|importiere|verarbeite|verarbeitet|lese|suche|prüfe)\b/i;
   const barClass = 'hia-mini-loading-bar';
   let scheduled = false;
 

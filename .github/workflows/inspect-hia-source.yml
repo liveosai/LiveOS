@@ -15,46 +15,52 @@ jobs:
       - name: Validate launcher JavaScript
         run: |
           python3 - <<'PY'
-          import pathlib,re
-          html=pathlib.Path("hia-training-studio/index.html").read_text()
-          scripts=re.findall(r'<script\\b([^>]*)>([\\s\\S]*?)</script\\s*>',html,re.I)
-          inline=[body for attrs,body in scripts if not re.search(r'\\bsrc\\s*=',attrs,re.I) and body.strip()]
-          assert inline, "No launcher inline script found"
-          for i,body in enumerate(inline,1):
-              pathlib.Path(f"/tmp/hia-inline-{i}.js").write_text(body)
-          print("Extracted",len(inline),"inline launcher script(s)")
+          from pathlib import Path
+          html = Path("hia-training-studio/index.html").read_text()
+          bodies = []
+          for piece in html.split("<script")[1:]:
+              head, sep, rest = piece.partition(">")
+              if not sep or "src=" in head.lower():
+                  continue
+              body, end, _ = rest.partition("</script>")
+              if end and body.strip():
+                  bodies.append(body)
+          assert bodies, "No launcher inline script found"
+          for i, body in enumerate(bodies, 1):
+              Path(f"/tmp/hia-inline-{i}.js").write_text(body)
+          print("Extracted", len(bodies), "inline launcher script(s)")
           PY
           for file in /tmp/hia-inline-*.js; do node --check "$file"; done
-      - name: Validate decoded app transformations
+      - name: Run actual Parquet default transformation on decoded app
         run: |
-          python3 - <<'PY'
-          import base64,gzip,pathlib,re,subprocess
-          root=pathlib.Path("hia-training-studio")
-          names=["payload-01.txt","payload-02.txt","payload-03.txt","payload-04a.txt","payload-04b.txt","payload-04c.txt"]+[f"payload-04{x}.txt" for x in "defghijklmnopq"]
-          app=gzip.decompress(base64.b64decode("".join((root/n).read_text().strip() for n in names))).decode()
-          pathlib.Path("/tmp/hia-app-original.html").write_text(app)
-          launcher=pathlib.Path("hia-training-studio/index.html").read_text()
-          start=launcher.index("    // HIA first pass:")
-          end=launcher.index('    statusEl.textContent="Starte Trainingsoberfläche …";',start)
-          block=launcher[start:end]
-          pathlib.Path("/tmp/hia-transform.js").write_text(
-              'const fs=require("fs"); let appHtml=fs.readFileSync("/tmp/hia-app-original.html","utf8");\\n'+
-              block+'\\n'+
-              'fs.writeFileSync("/tmp/hia-app-transformed.html",appHtml);\\n'
-          )
-          subprocess.run(["node","/tmp/hia-transform.js"],check=True)
-          transformed=pathlib.Path("/tmp/hia-app-transformed.html").read_text()
-          inputs=re.findall(r'<input\\b[^>]*\\bid="hfParquetRows"[^>]*>',transformed)
-          assert inputs, "hfParquetRows inputs missing"
-          assert all('min="1"' in x and 'step="1"' in x and 'value="25"' in x for x in inputs), inputs
-          selects=re.findall(r'<select id="hfChunkRows">([\\s\\S]*?)</select>',transformed)
-          assert selects, "hfChunkRows selector missing"
-          assert all(re.search(r'<option value="25" selected>',x) for x in selects), "25-row packet is not the selected default"
-          assert "$('hfParquetRows').value='100000'" not in transformed, "old 100000-row reset remains"
-          assert "$('hfParquetRows').value='25'" in transformed, "25-row reset not applied"
-          assert "Stable round-robin split: 18/20 train, 1/20 validation, 1/20 test." in transformed
-          split=[("validation" if i%20==0 else "test" if i%20==1 else "train") for i in range(25)]
-          counts={x:split.count(x) for x in ("train","validation","test")}
-          assert counts=={"train":21,"validation":2,"test":2}, counts
-          print("HIA Parquet defaults pass: rows 0–24, 25 rows/packet, split counts",counts)
-          PY
+          node <<'NODE'
+          const fs = require('fs');
+          const zlib = require('zlib');
+          const path = 'hia-training-studio/';
+          const names = ['payload-01.txt','payload-02.txt','payload-03.txt','payload-04a.txt','payload-04b.txt','payload-04c.txt', ...'defghijklmnopq'.split('').map(x => 'payload-04'+x+'.txt')];
+          const encoded = names.map(name => fs.readFileSync(path+name,'utf8').trim()).join('');
+          const original = zlib.gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
+          const launcher = fs.readFileSync(path+'index.html','utf8');
+          const start = launcher.indexOf('    // HIA first pass:');
+          const end = launcher.indexOf('    statusEl.textContent="Starte Trainingsoberfläche …";', start);
+          if (start < 0 || end < 0) throw new Error('HIA Parquet transform block not found');
+          const block = launcher.slice(start,end);
+          const transformed = new Function('appHtml', block + '\nreturn appHtml;')(original);
+          const inputs = transformed.match(/<input\b[^>]*\bid="hfParquetRows"[^>]*>/g) || [];
+          if (!inputs.length || inputs.some(x => !x.includes('min="1"') || !x.includes('step="1"') || !x.includes('value="25"'))) {
+            throw new Error('Parquet row cap is not set to 25: '+JSON.stringify(inputs));
+          }
+          const selects = [...transformed.matchAll(/<select id="hfChunkRows">([\s\S]*?)<\/select>/g)];
+          if (!selects.length || selects.some(x => !/<option value="25" selected>/.test(x[1]))) {
+            throw new Error('25 rows per packet is not the selected default');
+          }
+          if (transformed.includes("$('hfParquetRows').value='100000'")) throw new Error('Old 100000-row reset remains');
+          if (!transformed.includes("$('hfParquetRows').value='25'")) throw new Error('New 25-row reset missing');
+          if (!transformed.includes('Stable round-robin split: 18/20 train, 1/20 validation, 1/20 test.')) {
+            throw new Error('Split manifest was not updated');
+          }
+          const split = Array.from({length:25},(_,i)=>i%20===0?'validation':i%20===1?'test':'train');
+          const counts = {train:split.filter(x=>x==='train').length,validation:split.filter(x=>x==='validation').length,test:split.filter(x=>x==='test').length};
+          if (counts.train!==21 || counts.validation!==2 || counts.test!==2) throw new Error('Unexpected split: '+JSON.stringify(counts));
+          console.log('PASS: rows 0–24, 25 rows/packet, split '+JSON.stringify(counts));
+          NODE

@@ -64,7 +64,7 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
       throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Die Programmteile bitte erneut laden.");
     }
     statusEl.textContent="Starte Trainingsoberfläche …";
-    const progressMonitorScript='<script src="./training-monitor.js?v=8"><\/script>';
+    const progressMonitorScript='<script src="./training-monitor.js?v=9"><\/script>';
     if((appHtml.match(/<\/head>/gi)||[]).length!==1 || (appHtml.match(/<head\b[^>]*>/gi)||[]).length!==1){
       throw new Error("Die Trainingsmonitor-Einbindung konnte nicht eindeutig geprüft werden.");
     }

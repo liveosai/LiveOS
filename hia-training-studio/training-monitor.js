@@ -112,6 +112,17 @@
     if (m) s.readTokens = n(m[1]) ?? s.readTokens;
     m = t.match(/(?:Ziel|Target|Train-Tokens)\s*[:=]\s*([\d.,]+)\s*(?:Quell-)?Tokens?/i);
     if (m) s.targetTokens = n(m[1]) ?? s.targetTokens;
+    if (!['running','done','paused','error'].includes(s.phase)) {
+      const statusLines = t.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      const statusLine = statusLines.filter(line => /(?:Studio geladen|Initialisierung .*gestartet|Modell bereit|Checkpoint .*geladen|(?:Hugging Face-)?Datensatz .*geladen|Daten .*werden geladen|Modell .*wird initialisiert)/i.test(line)).pop();
+      if (statusLine) {
+        const cleanStatus = statusLine.replace(/^\[[^\]]+\]\s*/, '').slice(0, 220);
+        s.phase = /(?:Initialisierung .*gestartet|wird geladen|wird initialisiert)/i.test(cleanStatus) ? 'loading' : 'ready';
+        s.detail = /(?:Datensatz|Dataset) .*geladen/i.test(cleanStatus)
+          ? 'Datensatz geladen. Der Trainingslauf ist noch nicht gestartet.'
+          : cleanStatus;
+      }
+    }
     if (/Datei ist kein HIA-2\.1-Gewichtscheckpoint|Bitte zuerst den vorhandenen HIA-Checkpoint laden/i.test(t)) {
       s.phase = 'error'; s.error = 'Checkpoint fehlt oder wurde abgelehnt – Training hat nicht begonnen.';
       s.detail = 'Bitte eine gültige .hia21w-Gewichtsdatei laden. Die Studio-HTML-Datei ist kein Modellcheckpoint.';
@@ -135,6 +146,7 @@
       s.phase === 'done' ? 'Abgeschlossen' :
       s.phase === 'paused' ? 'Pausiert' :
       s.phase === 'running' ? 'Training läuft' :
+      s.phase === 'loading' ? 'Wird geladen' :
       'Bereit';
     p.querySelector('#hia-lp-data').textContent =
       (s.readTokens == null ? '–' : fmt(s.readTokens)) + (s.targetTokens ? ' / ' + fmt(s.targetTokens) : ' Tokens');

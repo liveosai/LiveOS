@@ -1,1 +1,1 @@
-HIA Parquet settings validation v2
+HIA Parquet settings validation v3

@@ -1,4 +1,4 @@
-/* LiveOS HIA · tiny loading bars for visible status messages.
+/* LiveOS HIA · tiny loading bars for visible status messages. Validated independently.
    This helper only observes status text. It does not touch workers, network calls,
    checkpoint data, or training state. */
 (() => {

@@ -1,0 +1,34 @@
+name: Inspect HIA packed source
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/inspect-hia-source.yml"
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode packed Studio and print dataset logic
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, pathlib, re
+          root=pathlib.Path("hia-training-studio")
+          names=["payload-01.txt","payload-02.txt","payload-03.txt","payload-04a.txt","payload-04b.txt","payload-04c.txt"]+[f"payload-04{x}.txt" for x in "defghijklmnopq"]
+          encoded="".join((root/n).read_text().strip() for n in names)
+          html=gzip.decompress(base64.b64decode(encoded)).decode("utf-8")
+          print("APP_HTML_LENGTH",len(html))
+          terms=["neu gepuffert Train","reportEvery","Cultural/source","trainTokens","validationTokens","Train-Tokens in der Backprop-Warteschlange","Zeilen"]
+          for term in terms:
+              print("\\n===== TERM:",term,"=====")
+              pos=0; count=0
+              while True:
+                  pos=html.lower().find(term.lower(),pos)
+                  if pos<0 or count>=8: break
+                  print(html[max(0,pos-700):min(len(html),pos+1100)].replace("\\n"," ")[:1900])
+                  pos+=len(term); count+=1
+              print("MATCHES",count)
+          pathlib.Path("/tmp/hia-training-studio-decoded.html").write_text(html)
+          PY

@@ -1,0 +1,57 @@
+name: Validate HIA mini loading indicator
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "hia-training-studio/index.html"
+      - "hia-training-studio/hia-mini-loading-bar.js"
+      - ".github/workflows/validate-hia-mini-loading.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate helper and launcher syntax
+        run: |
+          node --check hia-training-studio/hia-mini-loading-bar.js
+          node <<'NODE'
+          const fs=require('fs');
+          const vm=require('vm');
+          const zlib=require('zlib');
+          const helper=fs.readFileSync('hia-training-studio/hia-mini-loading-bar.js','utf8');
+          const launcher=fs.readFileSync('hia-training-studio/index.html','utf8');
+
+          const regexLine=helper.split('\\n').find(line=>line.includes('const loadingText ='));
+          const regexLiteral=regexLine && regexLine.match(/= (\\/.*\\/i);$/)?.[1];
+          if(!regexLiteral) throw new Error('Loading-state expression not found.');
+          const loadingText=vm.runInNewContext(regexLiteral);
+          for(const phrase of ['Checkpoint wird geladen …','Lade Repository-Metadaten …','Daten werden tokenisiert']){
+            if(!loadingText.test(phrase)) throw new Error('Expected loading phrase not detected: '+phrase);
+          }
+          for(const phrase of ['Checkpoint erfolgreich geladen','Daten importiert','Bereit']){
+            if(loadingText.test(phrase)) throw new Error('Completed status incorrectly detected as loading: '+phrase);
+          }
+
+          const scriptTags=[...launcher.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
+          const inline=scriptTags.filter(m=>!/\\bsrc\\s*=/.test(m[1]));
+          if(inline.length!==1) throw new Error('Expected one inline launcher script; found '+inline.length);
+          new vm.Script(inline[0][2],{filename:'hia-launcher-inline.js'});
+
+          if(!launcher.includes('pako.min.js?v=203')) throw new Error('Stable local GZIP decoder reference missing.');
+          if(!launcher.includes('hia-mini-loading-bar.js?v=1')) throw new Error('Mini loading bar reference missing.');
+          if(launcher.includes('hia-loading-status.js')) throw new Error('Old broken status monitor reference returned.');
+
+          const names=['payload-01.txt','payload-02.txt','payload-03.txt',...'abcdefghijklmnopq'.split('').map(x=>'payload-04'+x+'.txt')];
+          const encoded=names.map(n=>fs.readFileSync('hia-training-studio/'+n,'utf8').trim()).join('');
+          const appHtml=zlib.gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
+          if((appHtml.match(/<\\/head>/gi)||[]).length!==1) throw new Error('Decompressed HIA HTML head marker is not unique.');
+          console.log('Mini loading logic, launcher syntax, GZIP payload and injection points passed.');
+          NODE

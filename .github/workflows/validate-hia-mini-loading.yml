@@ -29,8 +29,8 @@ jobs:
           const helper=fs.readFileSync('hia-training-studio/hia-mini-loading-bar.js','utf8');
           const launcher=fs.readFileSync('hia-training-studio/index.html','utf8');
 
-          const regexLine=helper.split('\\n').find(line=>line.includes('const loadingText ='));
-          const regexLiteral=regexLine && regexLine.match(/= (\\/.*\\/i);$/)?.[1];
+          const regexLine=helper.split('\n').find(line=>line.includes('const loadingText ='));
+          const regexLiteral=regexLine && regexLine.match(/= (\/.*\/i);$/)?.[1];
           if(!regexLiteral) throw new Error('Loading-state expression not found.');
           const loadingText=vm.runInNewContext(regexLiteral);
           for(const phrase of ['Checkpoint wird geladen …','Lade Repository-Metadaten …','Daten werden tokenisiert']){
@@ -40,8 +40,8 @@ jobs:
             if(loadingText.test(phrase)) throw new Error('Completed status incorrectly detected as loading: '+phrase);
           }
 
-          const scriptTags=[...launcher.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)];
-          const inline=scriptTags.filter(m=>!/\\bsrc\\s*=/.test(m[1]));
+          const scriptTags=[...launcher.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+          const inline=scriptTags.filter(m=>!/\bsrc\s*=/.test(m[1]));
           if(inline.length!==1) throw new Error('Expected one inline launcher script; found '+inline.length);
           new vm.Script(inline[0][2],{filename:'hia-launcher-inline.js'});
 
@@ -52,6 +52,6 @@ jobs:
           const names=['payload-01.txt','payload-02.txt','payload-03.txt',...'abcdefghijklmnopq'.split('').map(x=>'payload-04'+x+'.txt')];
           const encoded=names.map(n=>fs.readFileSync('hia-training-studio/'+n,'utf8').trim()).join('');
           const appHtml=zlib.gunzipSync(Buffer.from(encoded,'base64')).toString('utf8');
-          if((appHtml.match(/<\\/head>/gi)||[]).length!==1) throw new Error('Decompressed HIA HTML head marker is not unique.');
+          if((appHtml.match(/<\/head>/gi)||[]).length!==1) throw new Error('Decompressed HIA HTML head marker is not unique.');
           console.log('Mini loading logic, launcher syntax, GZIP payload and injection points passed.');
           NODE

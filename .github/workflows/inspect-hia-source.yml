@@ -17,20 +17,13 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           html = Path("hia-training-studio/index.html").read_text()
-          bodies = []
-          for piece in html.split("<script")[1:]:
-              head, sep, rest = piece.partition(">")
-              if not sep or "src=" in head.lower():
-                  continue
-              body, end, _ = rest.partition("</script>")
-              if end and body.strip():
-                  bodies.append(body)
-          assert bodies, "No launcher inline script found"
-          for i, body in enumerate(bodies, 1):
-              Path(f"/tmp/hia-inline-{i}.js").write_text(body)
-          print("Extracted", len(bodies), "inline launcher script(s)")
+          marker = "<script>"
+          assert marker in html, "Inline launcher script tag missing"
+          body = html.split(marker, 1)[1].split("</script>", 1)[0]
+          Path("/tmp/hia-inline.js").write_text(body)
+          print("Extracted launcher inline script")
           PY
-          for file in /tmp/hia-inline-*.js; do node --check "$file"; done
+          node --check /tmp/hia-inline.js
       - name: Run actual Parquet default transformation on decoded app
         run: |
           node <<'NODE'

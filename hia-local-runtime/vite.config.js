@@ -5,6 +5,7 @@ const root = fileURLToPath(new URL(".", import.meta.url));
 export default defineConfig({
   root,
   base: "./",
+  worker: { format: "es" },
   build: {
     outDir: resolve(root, "../assets/hia-runtime"),
     emptyOutDir: true,

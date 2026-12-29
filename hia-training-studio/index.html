@@ -65,25 +65,25 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
     }
     // HIA first pass: read rows 0–24 together so the stable document split
     // receives enough documents for train, validation and test.
-    const rowInputPattern=/<input\\b[^>]*\\bid="hfParquetRows"[^>]*>/g;
+    const rowInputPattern=/<input\b[^>]*\bid="hfParquetRows"[^>]*>/g;
     const rowInputs=appHtml.match(rowInputPattern)||[];
     if(!rowInputs.length) throw new Error("Die Parquet-Zeileneinstellung konnte nicht gefunden werden.");
     appHtml=appHtml.replace(rowInputPattern,input=>
-      input.replace(/\\bmin="[^"]*"/i,'min="1"')
-           .replace(/\\bstep="[^"]*"/i,'step="1"')
-           .replace(/\\bvalue="[^"]*"/i,'value="25"'));
-    const chunkSelectPattern=/<select id="hfChunkRows">([\\s\\S]*?)<\\/select>/g;
+      input.replace(/\bmin="[^"]*"/i,'min="1"')
+           .replace(/\bstep="[^"]*"/i,'step="1"')
+           .replace(/\bvalue="[^"]*"/i,'value="25"'));
+    const chunkSelectPattern=/<select id="hfChunkRows">([\s\S]*?)<\/select>/g;
     if(!chunkSelectPattern.test(appHtml)) throw new Error("Die Parquet-Paketgröße konnte nicht gefunden werden.");
     appHtml=appHtml.replace(chunkSelectPattern,(whole,options)=>
       '<select id="hfChunkRows">'+options
         .replace('<option value="1" selected>','<option value="1">')
         .replace('<option value="25">','<option value="25" selected>')+'</select>');
-    appHtml=appHtml.replace(/\\$\\('hfParquetRows'\\)\\.value\\s*=\\s*['"]100000['"]/g,"$('hfParquetRows').value='25'");
-    appHtml=appHtml.replace(/\\$\\('hfChunkRows'\\)\\.value\\s*=\\s*['"]1['"]/g,"$('hfChunkRows').value='25'");
-    appHtml=appHtml.replace(/internalSplit:'Stable round-robin document split: 18\\/20 train, 1\\/20 validation, 1\\/20 test\\.[^']*'/,
+    appHtml=appHtml.replace(/\$\('hfParquetRows'\)\.value\s*=\s*['"]100000['"]/g,"$('hfParquetRows').value='25'");
+    appHtml=appHtml.replace(/\$\('hfChunkRows'\)\.value\s*=\s*['"]1['"]/g,"$('hfChunkRows').value='25'");
+    appHtml=appHtml.replace(/internalSplit:'Stable round-robin document split: 18\/20 train, 1\/20 validation, 1\/20 test\.[^']*'/,
       "internalSplit:'Stable round-robin split: 18/20 train, 1/20 validation, 1/20 test. For the first small HIA pass, the default is 25 rows from start row 0, fetched as one 25-row packet; increase the row limit for later passes.'");
     if(!/id="hfParquetRows"[^>]*value="25"/.test(appHtml) ||
-       !/<select id="hfChunkRows">[\\s\\S]*?<option value="25" selected>/.test(appHtml)){
+       !/<select id="hfChunkRows">[\s\S]*?<option value="25" selected>/.test(appHtml)){
       throw new Error("Die Parquet-Standardeinstellungen konnten nicht sicher gesetzt werden.");
     }
     statusEl.textContent="Starte Trainingsoberfläche …";

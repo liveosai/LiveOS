@@ -163,7 +163,7 @@
           const send = w.postMessage.bind(w);
           w.postMessage = (message, transfer) => {
             if (message && message.type === 'stream-train' && message.options) {
-              message = {...message, options: {...message.options, reportEvery: 1}};
+              message = {...message, options: {...message.options, reportEvery: 5}};
             }
             return transfer === undefined ? send(message) : send(message, transfer);
           };

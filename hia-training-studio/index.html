@@ -68,10 +68,13 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
     const rowInputPattern=/<input\b[^>]*\bid="hfParquetRows"[^>]*>/g;
     const rowInputs=appHtml.match(rowInputPattern)||[];
     if(!rowInputs.length) throw new Error("Die Parquet-Zeileneinstellung konnte nicht gefunden werden.");
-    appHtml=appHtml.replace(rowInputPattern,input=>
-      input.replace(/\bmin="[^"]*"/i,'min="1"')
-           .replace(/\bstep="[^"]*"/i,'step="1"')
-           .replace(/\bvalue="[^"]*"/i,'value="25"'));
+    appHtml=appHtml.replace(rowInputPattern,input=>{
+      const normalized=input.replace(/\bmin="[^"]*"/i,'min="1"')
+        .replace(/\bvalue="[^"]*"/i,'value="25"');
+      return /\bstep="/i.test(normalized)
+        ?normalized.replace(/\bstep="[^"]*"/i,'step="1"')
+        :normalized.replace(/>$/,' step="1">');
+    });
     const chunkSelectPattern=/<select id="hfChunkRows">([\s\S]*?)<\/select>/g;
     if(!chunkSelectPattern.test(appHtml)) throw new Error("Die Parquet-Paketgröße konnte nicht gefunden werden.");
     appHtml=appHtml.replace(chunkSelectPattern,(whole,options)=>

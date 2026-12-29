@@ -64,8 +64,8 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
       throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Die Programmteile bitte erneut laden.");
     }
     statusEl.textContent="Starte Trainingsoberfläche …";
-    const miniLoadingScript='<script src="./hia-mini-loading-bar.js?v=1"><\\/script>';
-    if((appHtml.match(/<\\/head>/gi)||[]).length!==1){
+    const miniLoadingScript='<script src="./hia-mini-loading-bar.js?v=1"><\/script>';
+    if((appHtml.match(/<\/head>/gi)||[]).length!==1){
       throw new Error("Die Statusleisten-Einbindung konnte nicht eindeutig geprüft werden.");
     }
     appHtml=appHtml.replace("</head>",miniLoadingScript+"</head>");

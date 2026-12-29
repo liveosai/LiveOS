@@ -3,7 +3,6 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/inspect-hia-source.yml"
       - "hia-training-studio/diagnostic-trigger.txt"
 permissions:
   contents: read
@@ -12,21 +11,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Decode packed Studio and print detailed dataset logic
+      - name: Decode packed Studio and print exact controls and split code
         run: |
           python3 - <<'PY'
           import base64, gzip, pathlib
           root=pathlib.Path("hia-training-studio")
           names=["payload-01.txt","payload-02.txt","payload-03.txt","payload-04a.txt","payload-04b.txt","payload-04c.txt"]+[f"payload-04{x}.txt" for x in "defghijklmnopq"]
           html=gzip.decompress(base64.b64decode("".join((root/n).read_text().strip() for n in names))).decode()
-          terms=["hfParquetRows","hfParquetStart","requestedCount","sourceBatchLabel","appendStreaming","addedTokens","sourceFileIndex","rowsReceived","tokenizeDocument","pendingTrainTokens","dataReady=","trainRatio","splitFor"]
+          terms=["id=\\"hf","chunkRows:","chunkRows=","fileInfo.numRows","function append","const trainBudget","evalTarget","bufferedTokens.validation","internalSplit:","sourceFileOffset"]
           for term in terms:
               print("\\n===== "+term+" =====")
               pos=0; count=0
               while True:
                   pos=html.find(term,pos)
                   if pos<0 or count>=5: break
-                  print(html[max(0,pos-900):min(len(html),pos+1500)].replace("\\n"," ")[:2500])
+                  print(html[max(0,pos-1200):min(len(html),pos+2600)].replace("\\n"," ")[:3800])
                   pos+=len(term); count+=1
               print("MATCHES",count)
           PY

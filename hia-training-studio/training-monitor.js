@@ -21,21 +21,21 @@
 
   const style = document.createElement('style');
   style.textContent = `
-    #hia-live-progress{position:fixed;z-index:2147483647;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:680px;margin:0 auto;padding:12px 14px;background:rgba(5,16,34,.97);border:1px solid #31547e;border-radius:16px;box-shadow:0 8px 36px #0009;color:#eef4ff;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    #hia-live-progress *{box-sizing:border-box}#hia-live-progress .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    #hia-live-progress .hbrand{font-size:10px;font-weight:800;letter-spacing:.1em;color:#91bdff}
-    #hia-live-progress .hstate{font-weight:750;text-align:right}
+    #hia-live-progress{position:fixed;z-index:2147483647;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(360px,calc(100vw - 24px));padding:12px 14px;background:#0b1930;border:1px solid #42658f;border-radius:14px;box-shadow:0 10px 36px #0009;color:#eef4ff;font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    #hia-live-progress *{box-sizing:border-box}
+    #hia-live-progress .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+    #hia-live-progress .hbrand{font-size:14px;font-weight:750;color:#eef4ff}
+    #hia-live-progress .hstate{margin:4px 0 9px;color:#b9d5ff;font-weight:650}
     #hia-live-progress .hlabel{display:flex;justify-content:space-between;gap:8px;margin-top:8px;color:#c5d5ec}
-    #hia-live-progress progress{display:block;width:100%;height:10px;margin:4px 0 3px;accent-color:#58a2ff}
-    #hia-live-progress .hmeta{margin-top:5px;color:#b5c7df;font-size:12px;font-variant-numeric:tabular-nums}
-    #hia-live-progress .hdetail{margin-top:4px;color:#91a9c8;font-size:11px}
-    #hia-live-progress button{border:1px solid #47688e;border-radius:8px;background:#142b49;color:#eaf3ff;padding:4px 9px;font:inherit}
+    #hia-live-progress progress{display:block;width:100%;height:9px;margin:4px 0 7px;accent-color:#69a8ff}
+    #hia-live-progress .hmeta{margin-top:5px;color:#9eb5d4;font-size:12px}
+    #hia-live-progress .hdetail{margin-top:5px;color:#9eb5d4;font-size:11px}
+    #hia-live-progress button{border:1px solid #44658c;border-radius:8px;background:#18365b;color:#fff;padding:3px 9px;font-size:16px}
     #hia-live-progress.hcollapsed .hbody{display:none}
     #hia-live-progress.herror{border-color:#b65b69}#hia-live-progress.herror .hstate{color:#ffaaa5}
     #hia-live-progress.hdone{border-color:#3b9875}#hia-live-progress.hdone .hstate{color:#86e2b4}
     #hia-live-progress.hpaused .hstate{color:#ffd27b}
-    body{padding-bottom:118px!important}
-    @media(max-width:520px){#hia-live-progress{left:7px;right:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));padding:10px 11px}}
+    @media(max-width:520px){#hia-live-progress{right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:calc(100vw - 16px);padding:10px 11px}}
   `;
   function mount() {
     if (!document.head || !document.body || document.getElementById('hia-live-progress')) return;
@@ -43,8 +43,9 @@
     const panel = document.createElement('aside');
     panel.id = 'hia-live-progress';
     panel.innerHTML = `
-      <div class="hrow"><span class="hbrand">LIVEOS · HIA 2.1 TRAINING</span><span class="hstate" id="hia-lp-state">Bereit</span><button id="hia-lp-toggle" type="button">Minimieren</button></div>
+      <div class="hrow"><span class="hbrand">HIA 2.1 · Trainingsmonitor</span><button id="hia-lp-toggle" type="button" aria-label="Monitor einklappen">−</button></div>
       <div class="hbody">
+        <div class="hstate" id="hia-lp-state">Bereit · Warte auf Trainingsstart</div>
         <div class="hlabel"><span>Datenstream (eingelesen)</span><b id="hia-lp-data">–</b></div>
         <progress id="hia-lp-data-bar"></progress>
         <div class="hlabel"><span>Optimizer-Updates (dieser Abschnitt)</span><b id="hia-lp-steps">0 / –</b></div>
@@ -55,7 +56,7 @@
     document.body.appendChild(panel);
     panel.querySelector('#hia-lp-toggle').addEventListener('click', () => {
       panel.classList.toggle('hcollapsed');
-      panel.querySelector('#hia-lp-toggle').textContent = panel.classList.contains('hcollapsed') ? 'Anzeigen' : 'Minimieren';
+      panel.querySelector('#hia-lp-toggle').textContent = panel.classList.contains('hcollapsed') ? '+' : '−';
     });
     render();
   }

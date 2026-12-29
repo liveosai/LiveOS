@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/inspect-hia-source.yml"
+      - "hia-training-studio/diagnostic-trigger.txt"
 permissions:
   contents: read
 jobs:

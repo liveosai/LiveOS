@@ -64,11 +64,12 @@ progress{width:100%;height:10px;margin:22px 0 8px;accent-color:var(--blue)}
       throw new Error("Die zusammengesetzte Trainingsoberfläche ist unvollständig. Die Programmteile bitte erneut laden.");
     }
     statusEl.textContent="Starte Trainingsoberfläche …";
-    const progressMonitorScript='<script src="./training-monitor.js?v=7"><\/script>';
-    if((appHtml.match(/<\/head>/gi)||[]).length!==1){
+    const progressMonitorScript='<script src="./training-monitor.js?v=8"><\/script>';
+    if((appHtml.match(/<\/head>/gi)||[]).length!==1 || (appHtml.match(/<head\b[^>]*>/gi)||[]).length!==1){
       throw new Error("Die Trainingsmonitor-Einbindung konnte nicht eindeutig geprüft werden.");
     }
-    appHtml=appHtml.replace("</head>",progressMonitorScript+"</head>");
+    const appHeadMatch=appHtml.match(/<head\b[^>]*>/i);
+    appHtml=appHtml.replace(appHeadMatch[0],appHeadMatch[0]+progressMonitorScript);
     document.open();
     document.write(appHtml);
     document.close();

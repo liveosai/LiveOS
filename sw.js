@@ -65,6 +65,29 @@ self.addEventListener("fetch", event => {
     return;
   }
 
+  // The generated LNI runtime changes with each deployment. Always revalidate it
+  // online so an old cached module cannot hide newer named exports.
+  if (/\/assets\/hia-runtime\//.test(url.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const key = new URL(url.pathname, self.location.origin).href;
+      try {
+        const freshRequest = new Request(request, { cache:"reload" });
+        const response = await fetch(freshRequest);
+        if (response && response.ok) {
+          await cache.put(key, response.clone());
+          return response;
+        }
+      } catch (error) {
+        console.warn("LiveOS local runtime network fetch failed; trying cached copy:", error);
+      }
+      const cached = await cache.match(key);
+      if (cached) return cached;
+      return new Response("", {status:504,statusText:"Local runtime unavailable"});
+    })());
+    return;
+  }
+
   if (/\/(?:assets\/|manifest\.webmanifest$)/.test(url.pathname)) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);

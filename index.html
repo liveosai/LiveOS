@@ -1482,7 +1482,7 @@ body.liveos-drawer-open{overflow:hidden}
         if (window.LiveOSHIA.isReady()) return window.LiveOSHIA;
         if (!localRuntimeImportPromise) {
           setLocalModelState({ phase:"connecting", progress:0, error:"" });
-          localRuntimeImportPromise = import("./assets/hia-runtime/local-ai.js").then(function (module) {
+          localRuntimeImportPromise = import("./assets/hia-runtime/local-ai.js?v=4").then(function (module) {
             if (!module.localModelRuntime || typeof module.localModelRuntime.generate !== "function") throw new Error("Der lokale LNI-Neural-Core-Adapter ist unvollständig.");
             window.LiveOSHIA.connect(module.localModelRuntime, module.MODEL_INFO);
             return window.LiveOSHIA;
